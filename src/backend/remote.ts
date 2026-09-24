@@ -71,6 +71,7 @@ export async function remote(commandName:string,args:any={}){
  if(commandName==='reset'){reset();await ready();return true;}
  if(commandName==='registers')return (await checked<any>('snapshot')).registers;
  if(commandName==='readMemory'){
+  if(s.project?.kind!=='mock')return checked('readMemory',args);
   const space=args.space??'cpu';if(!['cpu','vram','rom'].includes(space))throw Error('Unknown memory space');
   const start=args.address,length=args.length??64,snapshot=await checked<any>('snapshot'),limit=snapshot[space].length;
   if(!Number.isInteger(start)||!Number.isInteger(length)||start<0||length<1||length>4096||start+length>limit)throw Error('Invalid memory range (max 4096 bytes)');

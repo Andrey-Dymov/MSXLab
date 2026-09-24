@@ -43,7 +43,7 @@
   const interruptPending=cpu.eval('(function(){return !!ackINT;})');
   const boundary=cpu.eval('(function(){return T===0 && (prefix===0 || prefix===7);})');
   let watchpoints=[],insideCPU=false,editingMemory=false,writeWatch=[],lastWrites=[],trackWrites=false,executingAddress=0,executingKind='instruction',executingKnown=false,profiling=false,counts={},callCounts={},callSites={},callsRecorded=false,pendingReason='pause',pendingAccess=null;
-  const originalRead=bus.read,originalInput=bus.input,originalOutput=bus.output;
+  const originalRead=bus.read,originalWrite=bus.write,originalInput=bus.input,originalOutput=bus.output;
   const {createActivity}=await import('./activity.js');const activity=createActivity();
   const {createCallTimeline}=await import('./call-timeline.js');const callTimeline=createCallTimeline();
   let ioTrace=[];
@@ -52,13 +52,14 @@
   function rememberIO(port,value,access){if(!insideCPU)return;if(trackWrites){ioTrace.push({port,value,access,pc:executingAddress,pcKnown:executingKnown});if(ioTrace.length>500)ioTrace.shift();}if(matches('io',port&255,access)){watchStop('I/O '+access+' watchpoint',{space:'io',address:port&255,port,access,value});}}
   let originTracking=false,originCounts=new Map(),originOverflow=false,originEpoch=0;
   function rememberOrigin(space,address){if(!originTracking||!insideCPU||editingMemory)return;const key=space+':'+address+':'+(executingKnown&&executingKind==='instruction'?executingAddress:'unknown');if(originCounts.has(key))originCounts.set(key,originCounts.get(key)+1);else if(originCounts.size<100000)originCounts.set(key,1);else originOverflow=true;}
-  bus.setWriteMonitor((address,value)=>{rememberOrigin('cpu',address);if(!editingMemory&&insideCPU)activity.add('write',address);if(editingMemory||!insideCPU||(!trackWrites&&!writeWatch.length&&!watchpoints.length))return;const before=originalRead.call(bus,address);if(before!==value){lastWrites.push({space:'cpu',address,value,before,pc:executingAddress,pcKnown:executingKnown});if(lastWrites.length>500)lastWrites.shift();}if(writeWatch.includes(address)||matches('cpu',address,'write')){watchStop('write watchpoint',{space:'cpu',address,access:'write',before,value});}});
-  bus.read=function(address){const value=originalRead.call(bus,address);if(insideCPU)activity.add('read',address);if(insideCPU&&matches('cpu',address,'read')){watchStop('read watchpoint',{space:'cpu',address,access:'read',value});}return value;};
-  bus.input=function(port){if(insideCPU&&activity.enabled&&(port&255)===0x98)activity.add('vramRead',(vdp.eval('vramPointer')-1)&16383);const value=originalInput.call(bus,port);rememberIO(port,value,'read');return value;};
-  bus.output=function(port,value){if(insideCPU&&activity.enabled&&(port&255)===0x98)activity.add('vramWrite',vdp.eval('vramPointer')&16383);if(!trackWrites&&!watchpoints.length&&!originTracking){originalOutput.call(bus,port,value);return;}const addr=(port&255)===0x98?vdp.eval('vramPointer')&16383:-1;const before=addr>=0?vdp.eval('vram')[addr]:0;originalOutput.call(bus,port,value);rememberIO(port,value,'write');if(insideCPU&&addr>=0){rememberOrigin('vram',addr);if(before!==value){lastWrites.push({space:'vram',address:addr,before,value,pc:executingAddress,pcKnown:executingKnown});if(lastWrites.length>500)lastWrites.shift();}if(matches('vram',addr,'write')){watchStop('VRAM write watchpoint',{space:'vram',address:addr,access:'write',before,value});}}};
+  const monitorWrite=(address,value)=>{rememberOrigin('cpu',address);if(!editingMemory&&insideCPU)activity.add('write',address);if(editingMemory||!insideCPU||(!trackWrites&&!writeWatch.length&&!watchpoints.length))return;const before=originalRead.call(bus,address);if(before!==value){lastWrites.push({space:'cpu',address,value,before,pc:executingAddress,pcKnown:executingKnown});if(lastWrites.length>500)lastWrites.shift();}if(writeWatch.includes(address)||matches('cpu',address,'write')){watchStop('write watchpoint',{space:'cpu',address,access:'write',before,value});}};
+  const monitoredWrite=function(address,value){monitorWrite(address,value);return originalWrite.call(bus,address,value);};
+  const monitoredRead=function(address){const value=originalRead.call(bus,address);if(insideCPU)activity.add('read',address);if(insideCPU&&matches('cpu',address,'read')){watchStop('read watchpoint',{space:'cpu',address,access:'read',value});}return value;};
+  const monitoredInput=function(port){if(insideCPU&&activity.enabled&&(port&255)===0x98)activity.add('vramRead',(vdp.eval('vramPointer')-1)&16383);const value=originalInput.call(bus,port);rememberIO(port,value,'read');return value;};
+  const monitoredOutput=function(port,value){if(insideCPU&&activity.enabled&&(port&255)===0x98)activity.add('vramWrite',vdp.eval('vramPointer')&16383);if(!trackWrites&&!watchpoints.length&&!originTracking){originalOutput.call(bus,port,value);return;}const addr=(port&255)===0x98?vdp.eval('vramPointer')&16383:-1;const before=addr>=0?vdp.eval('vram')[addr]:0;originalOutput.call(bus,port,value);rememberIO(port,value,'write');if(insideCPU&&addr>=0){rememberOrigin('vram',addr);if(before!==value){lastWrites.push({space:'vram',address:addr,before,value,pc:executingAddress,pcKnown:executingKnown});if(lastWrites.length>500)lastWrites.shift();}if(matches('vram',addr,'write')){watchStop('VRAM write watchpoint',{space:'vram',address:addr,access:'write',before,value});}}};
   let original=cpu.busClockPulses,hold=false,mode='run',breakpoints=[],temporary=null,skipAddress=null,pendingPause=false,hit=null,seq=0,trace=[],captureTrace=false,startedAt=0,stepStarted=false;
   const regs=()=>{const r=cpu.saveState();return {...r,R:(r.R&127)|(r.R7||0)};};const video=()=>vdp.eval('({frame:frame,line:currentScanline})');
-  const supported=()=>!regs().r8&&regs().tcm===1;
+  const supported=cpu.eval('(function(){return !r800 && z80ClockMulti===1;})');
   const boundaryState=()=>({registers:regs(),video:video(),time:performance.now()});
   function stop(reason,address){hold=true;mode='pause';pendingPause=false;temporary=null;const access=pendingAccess;if(access?.access==='write'&&access.space!=='io')access.after=access.space==='cpu'?originalRead.call(bus,access.address):vdp.eval('vram')[access.address];hit={reason,address,video:video(),...(access?{access}: {})};pendingAccess=null;machine.userPause(true);queueMicrotask(publish);}
   function conditionMatches(condition){
@@ -69,8 +70,8 @@
   }
   function tick(pulses){
    if(hold)return;
+   if(mode==='run'&&!pendingPause&&!temporary&&!breakpoints.some(b=>b.enabled)&&!captureTrace&&!trackWrites&&!writeWatch.length&&!watchpoints.some(w=>w.enabled!==false)&&!profiling&&!callTimeline.active&&!activity.enabled&&!originTracking){executingKnown=false;insideCPU=true;try{original.call(cpu,pulses);}finally{insideCPU=false;}return;}
    if(!supported()){stop('Unsupported CPU speed/mode',regs().PC);return;}
-   if(mode==='run'&&!pendingPause&&!temporary&&!breakpoints.some(b=>b.enabled)&&!captureTrace&&!trackWrites&&!writeWatch.length&&!watchpoints.length&&!profiling&&!callTimeline.active&&!activity.enabled&&!originTracking){executingKnown=false;insideCPU=true;try{original.call(cpu,pulses);}finally{insideCPU=false;}return;}
    for(let i=0;i<pulses;i++){
     const atBoundary=boundary();const pc=pcValue();
     if(atBoundary){
@@ -99,16 +100,34 @@
    }
    if(temporary && !pendingPause && performance.now()-startedAt>5000){pendingPause=true;pendingReason='run-to timeout';}
   }
+  // Ordinary execution uses the original bus functions, including cartridge
+  // write monitors. Debug hooks are installed only for explicit collection.
+  let hookMask=-1;
+  function syncBusHooks(){
+   const active=watchpoints.some(w=>w.enabled!==false);
+   const mask=(activity.enabled?1:0)|(active?2:0)|(trackWrites?4:0)|(writeWatch.length?8:0)|(originTracking?16:0);
+   if(mask===hookMask)return;hookMask=mask;
+   bus.read=activity.enabled||active?monitoredRead:originalRead;
+   bus.write=activity.enabled||active||trackWrites||writeWatch.length||originTracking?monitoredWrite:originalWrite;
+   bus.input=activity.enabled||active||trackWrites?monitoredInput:originalInput;
+   bus.output=activity.enabled||active||trackWrites||originTracking?monitoredOutput:originalOutput;
+  }
   function install(){original=cpu.busClockPulses;cpu.busClockPulses=tick;vdp.eval('cpuBusClockPulses = cpu.busClockPulses');}
   install();
   function snapshot(){return {memorySlots:memorySlots.snapshot(),callTimeline:callTimeline.snapshot(),activity:activity.snapshot(),sound:{registers:psgRegisters(),capturing:musicActive,frames:musicEndFrame,samples:musicSamples.length,fps:musicFPS},seq:++seq,status:hold||machine.eval('userPaused')?'paused':'running',rom,registers:regs(),cpu:Array.from({length:65536},(_,i)=>bus.read(i)),vram:vdp.eval('Array.from(vram.slice(0,16384))'),vdpRegisters:vdp.eval('Array.from(register)'),video:video(),hit,trace,capabilities:{step:supported(),stepOver:supported(),breakpoints:supported()},recording:{active:recording,replaying,events:events.length,frames:Math.max(0,video().frame-startFrame)},lastWrites,ioTrace,counts,calls:{totals:callCounts,sites:callSites,recorded:callsRecorded},monitoring:{writes:trackWrites,profile:profiling,trace:captureTrace},engine:engine.name,pages:Array.from({length:4},(_,i)=>{let slot=bus.getSlotForAddress(i*16384),number=String((bus.getPrimarySlotConfig()>>(i*2))&3);if(slot.getSubSlotForAddress){number+='.'+((slot.getSecondarySlotConfig()>>(i*2))&3);slot=slot.getSubSlotForAddress(i*16384);}return {start:i*16384,end:i*16384+16383,slot:number,format:slot.format?.name||'Unknown'};})};}
-  function publish(){send('snapshot',{snapshot:snapshot()});}
+  let lastPublishedStatus,lastPublishedCollecting=false;
+  const collecting=()=>activity.enabled||profiling||captureTrace||trackWrites||originTracking||callTimeline.active||musicActive||recording||replaying;
+  function publish(){const value=snapshot();lastPublishedStatus=value.status;lastPublishedCollecting=collecting();send('snapshot',{snapshot:value});}
+  function publishWhileCollecting(){
+   const status=hold||machine.eval('userPaused')?'paused':'running';
+   if(status!==lastPublishedStatus||(status==='running'&&collecting())||lastPublishedCollecting!==collecting())publish();
+  }
   function run(){skipAddress=regs().PC;hold=false;mode='run';hit=null;pendingPause=false;pendingAccess=null;pendingReason='pause';temporary=null;machine.userPause(false);}
   const keyboard=WMSX.room.keyboard,originalKey=keyboard.processMSXKey,originalVideoPulse=machine.videoClockPulse;
   let recording=false,replaying=false,events=[],recordState=null,recordKeyboard=null,startFrame=0,endFrame=0,replayIndex=0;
   keyboard.processMSXKey=function(key,pressed){if(recording){events.push({frame:video().frame-startFrame,key,pressed});if(events.length>=10000){recording=false;endFrame=Math.max(1,video().frame-startFrame);}}return originalKey.call(keyboard,key,pressed);};
   machine.videoClockPulse=function(){if(replaying){const frame=video().frame-startFrame;while(replayIndex<events.length&&events[replayIndex].frame<=frame){const e=events[replayIndex++];originalKey.call(keyboard,e.key,e.pressed);}if(frame>=endFrame){replaying=false;keyboard.releaseControllers();pendingPause=true;pendingReason='replay completed';}}const result=originalVideoPulse.call(machine);sampleMusic();return result;};
-  function restoreMachine(saved){originCounts.clear();originOverflow=false;originEpoch++;callTimeline.reset();activity.reset();musicActive=false;musicSamples=[];musicEndFrame=0;musicLastFrame=-1;lastWrites=[];ioTrace=[];trace=[];counts={};callCounts={};callSites={};callsRecorded=false;executingKnown=false;cpu.busClockPulses=original;machine.loadState(saved);install();hold=!!machine.eval('userPaused');temporary=null;pendingPause=false;pendingAccess=null;pendingReason='pause';hit=null;mode=hold?'pause':'run';}
+  function restoreMachine(saved){hookMask=-1;originCounts.clear();originOverflow=false;originEpoch++;callTimeline.reset();activity.reset();musicActive=false;musicSamples=[];musicEndFrame=0;musicLastFrame=-1;lastWrites=[];ioTrace=[];trace=[];counts={};callCounts={};callSites={};callsRecorded=false;executingKnown=false;cpu.busClockPulses=original;machine.loadState(saved);install();hold=!!machine.eval('userPaused');temporary=null;pendingPause=false;pendingAccess=null;pendingReason='pause';hit=null;mode=hold?'pause':'run';}
   const setRegisterValue=cpu.eval(`(function(name,value){
    switch(name){
     case 'AF':toAF(value);break;case 'BC':toBC(value);break;
@@ -163,13 +182,18 @@
     else if(command==='trace'){captureTrace=!!args;trace=[];}
     else if(command==='compareSnapshot'){originTracking=args?.record!==false;result={...snapshot(),writeOrigins:{counts:Object.fromEntries(originCounts),overflow:originOverflow,epoch:originEpoch}};}
     else if(command==='readSlotMemory'){result=memorySlots.read(args);}
+    else if(command==='readMemory'){
+     const space=args?.space??'cpu',address=args?.address,length=args?.length??64,limit=space==='cpu'?65536:space==='vram'?16384:space==='rom'?rom.length:0;
+     if(!['cpu','vram','rom'].includes(space)||!Number.isInteger(address)||!Number.isInteger(length)||address<0||length<1||length>4096||address+length>limit)throw Error('Invalid memory range (max 4096 bytes)');
+     result={space,address,bytes:space==='cpu'?Array.from({length},(_,i)=>originalRead.call(bus,address+i)):space==='rom'?rom.slice(address,address+length):vdp.eval('Array.from(vram.slice('+address+','+(address+length)+'))')};
+    }
     else if(command==='snapshot'){result=snapshot();}
     else if(command==='inspect'){const c=document.querySelector('canvas');if(!c)throw Error('Screen is not ready');if(!hold&&!machine.eval('userPaused'))throw Error('Pause before inspection');result={png:c.toDataURL('image/png'),state:snapshot(),width:c.width,height:c.height};}
     else if(command==='capture'){const c=document.querySelector('canvas');if(!c)throw Error('Screen is not ready');result=c.toDataURL('image/png');}
     else throw Error('Unknown engine command');
-    send('reply',{id,result});if(command!=='snapshot'&&command!=='capture'&&command!=='readSlotMemory')publish();
+    syncBusHooks();send('reply',{id,result});if(!['snapshot','capture','readSlotMemory','readMemory','saveState','musicRead','exportRecording'].includes(command))publish();
    }catch(error){send('reply',{id,error:String(error.message||error)});}
   });
-  send('ready',{project:projectId});publish();setInterval(publish,300);
+  send('ready',{project:projectId});publish();setInterval(publishWhileCollecting,300);
  }catch(error){send('error',{message:String(error.message||error)});document.body.textContent='Engine error: '+error.message;}
 })();
