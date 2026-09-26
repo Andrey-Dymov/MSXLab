@@ -9,24 +9,33 @@
   if(project.launch?.dataDisk)WMSX.DISKB_URL='/projects/'+encodeURIComponent(projectId)+'/data/tables.dsk';
   WMSX.VDP_TYPE=project.launch?.vdp==='V9938'?2:-1;
   WMSX.AUTO_START=false;WMSX.MACHINE=project.machine||'MSX1E';WMSX.CARTRIDGE2_URL=project.secondaryRom?'/projects/'+encodeURIComponent(projectId)+'/'+project.secondaryRom:'';WMSX.CARTRIDGE1_URL=project.rom?'/projects/'+encodeURIComponent(projectId)+'/'+project.rom:'';if(project.disk){WMSX.DISKA_URL='/projects/'+encodeURIComponent(projectId)+'/'+project.disk;WMSX.PRESETS='DISK';}if(project.basicRun)WMSX.BASIC_RUN=project.basicRun;WMSX.SCREEN_FULLSCREEN_MODE=-2;WMSX.SCREEN_CONTROL_BAR=0;WMSX.AUTO_POWER_ON_DELAY=0;
+  if(project.launch?.dos2HardDisk){
+   WMSX.PRESETS='DOS2,DISK,RAM128';
+   WMSX.HARDDISK_URL='/projects/'+encodeURIComponent(projectId)+'/data/target.dsk';
+   WMSX.DISKA_URL=project.launch.dataDisk?'/projects/'+encodeURIComponent(projectId)+'/data/tables.dsk':'';
+   WMSX.DISKB_URL=project.disk?'/projects/'+encodeURIComponent(projectId)+'/'+project.disk:'';
+   WMSX.EXTENSIONS={DISK:2,HARDDISK:1,RAMMAPPER:1};
+  }
   // Dynamic loading happens after DOM ready, so launch explicitly.
   WMSX.start();
   let tries=0;while(!WMSX.room?.machine?.powerIsOn){if(++tries>200)throw Error('Engine boot timed out');await new Promise(r=>setTimeout(r,50));}
   const rom=project.rom?Array.from(new Uint8Array(await fetch('/projects/'+encodeURIComponent(projectId)+'/'+project.rom).then(r=>r.arrayBuffer()))):[];
   const machine=WMSX.room.machine,cpu=machine.eval('cpu'),vdp=machine.eval('vdp'),bus=machine.eval('bus');
   const {createMemorySlots}=await import('./memory-slots.js');const memorySlots=createMemorySlots(bus,()=>[WMSX.CARTRIDGE1_SLOT,WMSX.CARTRIDGE2_SLOT]);
-  if(project.launch?.dataDisk){
+  if(project.launch?.dataDisk||project.launch?.dos2HardDisk){
    const drive=WMSX.room.diskDrive,write=drive.writeSectorsFromSlot.bind(drive);
    drive.writeSectorsFromSlot=function(d,sector,count,slot,address){
     const result=write(d,sector,count,slot,address);
-    if(result&&d===1){
+    const target=project.launch?.dos2HardDisk&&d===2;
+    const source=project.launch?.dataDisk&&d===(project.launch?.dos2HardDisk?0:1);
+    if(result&&(target||source)){
      const disk=drive.getDriveStack(1)[drive.getCurrentDiskNum(1)];
      // Complete the host write before DOS receives success. This also
      // preserves write order and makes immediate project switching safe.
      try{
       for(let offset=0;offset<count;offset+=32){
        const n=Math.min(32,count-offset),body=new Uint8Array(disk.content.slice((sector+offset)*512,(sector+offset+n)*512));
-       const request=new XMLHttpRequest();request.open('POST','/api/data-disk?project='+encodeURIComponent(projectId)+'&sector='+(sector+offset),false);request.setRequestHeader('X-MSXLab-Disk','1');request.send(body);
+       const request=new XMLHttpRequest();request.open('POST','/api/data-disk?project='+encodeURIComponent(projectId)+'&sector='+(sector+offset)+(target?'&target=1':''),false);request.setRequestHeader('X-MSXLab-Disk','1');request.send(body);
        if(request.status!==200)throw Error('Host data disk write failed');
       }
      }catch(error){console.error(error);return false;}

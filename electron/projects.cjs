@@ -31,7 +31,7 @@ async function updateBuild(project,source){
  // Publish immutable complete bundles first; only then switch project.json.
  // A failure before that final atomic rename leaves the previous program AND disk selected.
  const builds=path.join(dir,'builds');await fs.mkdir(builds,{recursive:true});
- const bundleHash=crypto.createHash('sha256').update(bytes).update(disk||Buffer.alloc(0)).update(secondary||Buffer.alloc(0)).update(JSON.stringify({engine:project.engine,engineSha256,machine:project.machine,kind,...(project.launch?.vdp?{vdp:project.launch.vdp}:{}),...(project.launch?.dataDisk?{dataDisk:true}:{})})).digest('hex');
+ const bundleHash=crypto.createHash('sha256').update(bytes).update(disk||Buffer.alloc(0)).update(secondary||Buffer.alloc(0)).update(JSON.stringify({engine:project.engine,engineSha256,machine:project.machine,kind,...(project.launch?.vdp?{vdp:project.launch.vdp}:{}),...(project.launch?.dataDisk?{dataDisk:true}:{}),...(project.launch?.dos2HardDisk?{dos2HardDisk:true}:{})})).digest('hex');
  next.launchHash=bundleHash;
  const relative='builds/'+bundleHash,bundle=path.join(dir,relative),stage=path.join(builds,'.stage-'+crypto.randomUUID());
  await fs.mkdir(stage);

@@ -78,7 +78,7 @@ const url=new URL(req.url,'http://localhost');const pathname=decodeURIComponent(
   if(pathname==='/api/data-disk'){
    if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-msxlab-disk']!=='1'){res.writeHead(403);res.end();return;}
    const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>32768){res.writeHead(413);res.end();return;}chunks.push(chunk);}
-   await require('./data-disk.cjs').write(projectDir(url.searchParams.get('project')),Number(url.searchParams.get('sector')),Buffer.concat(chunks));res.end('ok');return;
+   await require('./data-disk.cjs').write(projectDir(url.searchParams.get('project')),Number(url.searchParams.get('sector')),Buffer.concat(chunks),url.searchParams.get('target')==='1');res.end('ok');return;
   }
   if(pathname==='/api/projects'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(await listProjects()));return;}
   if(pathname.startsWith('/engines/')){base=path.join(ROOT,'engines');relative=pathname.slice(9);}
