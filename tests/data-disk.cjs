@@ -13,6 +13,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=req
  assert.equal(target[512],9);assert.equal(target[0],0);assert.equal(target[1024],0);
  assert.deepEqual(await fs.readFile(path.join(dir,'data/tables.dsk')),disk);
  await assert.rejects(write(dir,32768,Buffer.alloc(512),true));
+ const {prepareDOS2}=require('../electron/data-disk.cjs');
+ const boot=Buffer.alloc(737280,7);await fs.writeFile(path.join(dir,'boot.dsk'),boot);
+ const hard=await fs.readFile(path.join(dir,'data/target.dsk'));hard.writeUInt32LE(1,454);hard.writeUInt32LE(1440,458);await fs.writeFile(path.join(dir,'data/target.dsk'),hard);
+ await prepareDOS2(dir,{disk:'boot.dsk',launch:{dos2HardDisk:true}});
+ const archives=await fs.readdir(path.join(dir,'data/results'));assert.equal(archives.length,1);
+ assert.deepEqual(await fs.readFile(path.join(dir,'data/results',archives[0])),hard.subarray(512,512+737280));
+ assert.deepEqual((await fs.readFile(path.join(dir,'data/target.dsk'))).subarray(512,512+737280),boot);
+ await prepareDOS2(dir,{disk:'boot.dsk',launch:{dos2HardDisk:true}});
+ assert.equal((await fs.readdir(path.join(dir,'data/results'))).length,1);
+ assert.deepEqual(await fs.readFile(path.join(dir,'data/tables.dsk')),disk);
  await fs.writeFile(path.join(dir,'project.json'),'{}');await assert.rejects(write(dir,0,Buffer.alloc(512)));
  console.log('PASS: persistent sector writes preserve order and reject invalid/unconfigured writes');
 }finally{await fs.rm(dir,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1;});

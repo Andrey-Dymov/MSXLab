@@ -13,7 +13,7 @@
    WMSX.PRESETS='DOS2,DISK,RAM128';
    WMSX.HARDDISK_URL='/projects/'+encodeURIComponent(projectId)+'/data/target.dsk';
    WMSX.DISKA_URL=project.launch.dataDisk?'/projects/'+encodeURIComponent(projectId)+'/data/tables.dsk':'';
-   WMSX.DISKB_URL=project.disk?'/projects/'+encodeURIComponent(projectId)+'/'+project.disk:'';
+   WMSX.DISKB_URL='';
    WMSX.EXTENSIONS={DISK:2,HARDDISK:1,RAMMAPPER:1};
   }
   // Dynamic loading happens after DOM ready, so launch explicitly.
