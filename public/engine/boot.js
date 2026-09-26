@@ -29,7 +29,7 @@
     const target=project.launch?.dos2HardDisk&&d===2;
     const source=project.launch?.dataDisk&&d===(project.launch?.dos2HardDisk?0:1);
     if(result&&(target||source)){
-     const disk=drive.getDriveStack(1)[drive.getCurrentDiskNum(1)];
+     const disk=drive.getDriveStack(d)[drive.getCurrentDiskNum(d)];
      // Complete the host write before DOS receives success. This also
      // preserves write order and makes immediate project switching safe.
      try{
