@@ -414,3 +414,4 @@
 .source-build-actions button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:30px;min-height:30px;border:1px solid #8899aa55;border-radius:5px}
 .source-build-actions .source-build-run{color:#409cd5;background:#409cd51a}
 .source-build-settings{padding:8px}.source-build-settings label{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.selection-dialog{max-height:90vh;overflow:auto}.ai-label-suggestions{margin:12px 0}.ai-label-suggestions label{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #8884}.selection-dialog .ai-label-suggestions input{width:auto;flex:none;margin:3px 0}.ai-label-suggestions label span{display:block;overflow-wrap:anywhere}.ai-label-suggestions strong{display:block;margin-bottom:4px}
