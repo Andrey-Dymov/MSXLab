@@ -163,7 +163,15 @@
    const {id,command,args}=event.data;
    try {
     let result=true;
-    if(command==='writeMemory'){result=writeMemory(args);}
+    if(command==='diskImage'){
+     if(!['A','B'].includes(args?.drive))throw Error('Choose disk A or B');
+     const d=project.launch?.dos2HardDisk?(args.drive==='A'?2:0):(args.drive==='A'?0:1),drive=WMSX.room.diskDrive;
+     const disk=drive.getDriveStack(d)?.[drive.getCurrentDiskNum(d)];
+     if(!disk?.content)throw Error('No disk in drive '+args.drive);
+     if(disk.content.length>32*1024*1024)throw Error('Disk too large');
+     result=Array.from(disk.content);
+    }
+    else if(command==='writeMemory'){result=writeMemory(args);}
     else if(command==='setRegister'){requireStopped();const limits={AF:65535,BC:65535,DE:65535,HL:65535,IX:65535,IY:65535,SP:65535,PC:65535,AF2:65535,BC2:65535,DE2:65535,HL2:65535,A:255,F:255,B:255,C:255,I:255,R:255};if(!Object.hasOwn(limits,args?.name)||!Number.isInteger(args.value)||args.value<0||args.value>limits[args.name])throw Error('Invalid register or value');setRegisterValue(args.name,args.value);hit=null;result=regs();}
     else if(command==='run')run();
     else if(command==='pause'){if(!hold){pendingPause=true;machine.userPause(false);}}

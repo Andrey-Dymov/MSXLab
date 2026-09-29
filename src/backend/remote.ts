@@ -9,6 +9,14 @@ async function checked<T=unknown>(name:string,args?:unknown){const result=await 
 export async function remote(commandName:string,args:any={}){
  if(automationCommands.includes(commandName))return automation(commandName,args,remote);
  const s=store.get();
+ if(commandName==='exportDiskFiles'){
+  if(!s.project||!window.desktop)throw Error('No project');
+  const bytes=await checked<number[]>('diskImage',{drive:args.drive});
+  if(store.get().session!==s.session)throw Error('Session changed');
+  const result=await window.desktop.exportDiskFiles(args.drive,bytes);
+  store.set({notice:`${result.files} файлов: ${result.path}`});return result;
+ }
+
  if(['listCheckpoints','saveCheckpoint','restoreCheckpoint'].includes(commandName)){
   if(!s.project||!s.snapshot)throw Error('Project is not ready');const p=s.project;
   const files=(await window.desktop!.listSessions(p.id)).filter(n=>n==='checkpoint'||n.startsWith('checkpoint-'));

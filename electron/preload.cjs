@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('desktop',{
+ exportDiskFiles:(drive,bytes)=>ipcRenderer.invoke('disk:export-files',drive,bytes),
  importSource:()=>ipcRenderer.invoke('compiler:import'),
  readCompiler:id=>ipcRenderer.invoke('compiler:read',id),
  saveCompiler:(id,input)=>ipcRenderer.invoke('compiler:save',id,input),
