@@ -72,7 +72,7 @@ async function chat(config, messages, { apiKey, fetchImpl = fetch } = {}) {
       body: JSON.stringify({ model: checked.models[i], messages, stream: false }), signal: AbortSignal.timeout(checked.timeoutMs)
     });
     if (!response.ok) {
-      if ([429, 500, 502, 503, 504].includes(response.status) && i + 1 < checked.models.length) continue;
+      if (([400, 404, 422, 429].includes(response.status) || response.status >= 500) && i + 1 < checked.models.length) continue;
       throw Error('AI request failed (HTTP ' + response.status + ')');
     }
     const data = await response.json(), text = data.choices?.[0]?.message?.content;
