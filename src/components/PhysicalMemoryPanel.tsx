@@ -1,3 +1,5 @@
+import {dataContext} from '../backend/data-context';
+import {DataTypeAnalysis} from './DataTypeAnalysis';
 import {AssemblyRowMenu} from './AssemblyRowMenu';
 import {useOpenView} from '../state/panelActions';
 import {scopeLabel} from '../i18n/display';
@@ -14,7 +16,7 @@ import {LabelEditor} from './LabelEditor';
 import type {Label} from '../backend/types';
 import {createPortal} from 'react-dom';
 import {Fragment,createContext,useContext,useEffect,useState,useRef,useLayoutEffect,type ReactNode} from 'react';
-import {useDebugger,command,toggleBreakpoint} from '../state/debugger';
+import {useDebugger,command,toggleBreakpoint,store} from '../state/debugger';
 import {usePanelSetting} from '../state/panelSettings';
 import {decode,disassemble,hex,parseAddress} from '../backend/disassemble';
 type Source = 'cpu'|'vram'|'rom';
@@ -47,6 +49,7 @@ export function MemorySourcePicker({space='cpu',onChange,assembly=false}:{space?
 }
 function PhysicalMemory({kind}:{kind:string}){
  const openView=useOpenView(),[rowMenu,setRowMenu]=useState<{address:number;size:number;x:number;y:number;code:boolean}|null>(null);
+ const [dataAnalysis,setDataAnalysis]=useState<{input:ReturnType<typeof dataContext>;scope:Label['memoryScope'];project:string;session:number}|null>(null);
  const scrollRef=useRef<HTMLDivElement>(null),landing=useRef<'top'|'bottom'|null>(null),wheel=useRef({time:0,locked:false,total:0,direction:0});
  const [editing,setEditing]=useState<Label|null>(null);
  const [selected,setSelected]=useState<number[]>([]);const anchor=useRef<number|null>(null);
@@ -92,7 +95,7 @@ function PhysicalMemory({kind}:{kind:string}){
  };
  const menuLabel=rowMenu?scopedLabels.filter(l=>l.address<=rowMenu.address&&l.end>=rowMenu.address).sort((a,b)=>Number(b.address===rowMenu.address)-Number(a.address===rowMenu.address)||(a.end-a.address)-(b.end-b.address))[0]:undefined;
  const readable=slot&&slot.kind!=='empty'&&slot.start!==null;
- return <>{rowMenu&&<AssemblyRowMenu {...rowMenu} close={()=>setRowMenu(null)} showLabel={menuLabel?()=>openView('labels',{revealLabelId:menuLabel.id}):undefined} edit={()=>editAt(rowMenu.address,rowMenu.address+rowMenu.size-1)} breakpoint={rowMenu.code?()=>toggleBreakpoint(rowMenu.address,scope):undefined}/>}<SelectionActions scrollContainer={scrollRef} rows={chosen} memoryScope={scope} onAddLabel={()=>{const first=chosen[0],last=chosen.at(-1)!;setEditing({id:crypto.randomUUID(),name:'',type:'DATA',space:'cpu',address:first.address,end:last.address+last.size-1,comment:'',memoryScope:scope});}}/><div className="panel-tools"><form onSubmit={e=>{e.preventDefault();const n=parseAddress(where);if(n!==null)go(n);}}><input aria-label={tr("Адрес в выбранном слоте")} value={where} onChange={e=>setWhere(e.target.value)} style={{width:80}}/><button>→</button></form><button disabled={offset===0} onClick={()=>kind==='assembly'?move(-1):setOffset(Math.max(0,offset-512))}>↑</button><button disabled={kind==='assembly'?!(rows.at(-1)&&rows.at(-1)!.address+rows.at(-1)!.size<end):offset+512>=16384} onClick={()=>kind==='assembly'?move(1):setOffset(offset+512)}>↓</button><MemorySourcePicker assembly={kind==='assembly'}/>
+ return <>{dataAnalysis&&<DataTypeAnalysis input={dataAnalysis.input} close={()=>setDataAnalysis(null)} apply={proposal=>{const current=store.get();if(current.project?.id!==dataAnalysis.project||current.session!==dataAnalysis.session){setDataAnalysis(null);return;}const old=current.project.labels.find(l=>l.space==='cpu'&&l.address===proposal.address&&sameScope(l.memoryScope,dataAnalysis.scope));setEditing({...old,...proposal,id:old?.id||crypto.randomUUID(),space:'cpu',memoryScope:dataAnalysis.scope,aiRole:'symbol',extentUnknown:false});setDataAnalysis(null);}}/>}{rowMenu&&<AssemblyRowMenu {...rowMenu} analyzeData={s.project&&current?()=>setDataAnalysis({input:dataContext(memory,rowMenu.address,scopedLabels),scope,project:s.project!.id,session:s.session}):undefined} close={()=>setRowMenu(null)} showLabel={menuLabel?()=>openView('labels',{revealLabelId:menuLabel.id}):undefined} edit={()=>editAt(rowMenu.address,rowMenu.address+rowMenu.size-1)} breakpoint={rowMenu.code?()=>toggleBreakpoint(rowMenu.address,scope):undefined}/>}<SelectionActions scrollContainer={scrollRef} rows={chosen} memoryScope={scope} onAddLabel={()=>{const first=chosen[0],last=chosen.at(-1)!;setEditing({id:crypto.randomUUID(),name:'',type:'DATA',space:'cpu',address:first.address,end:last.address+last.size-1,comment:'',memoryScope:scope});}}/><div className="panel-tools"><form onSubmit={e=>{e.preventDefault();const n=parseAddress(where);if(n!==null)go(n);}}><input aria-label={tr("Адрес в выбранном слоте")} value={where} onChange={e=>setWhere(e.target.value)} style={{width:80}}/><button>→</button></form><button disabled={offset===0} onClick={()=>kind==='assembly'?move(-1):setOffset(Math.max(0,offset-512))}>↑</button><button disabled={kind==='assembly'?!(rows.at(-1)&&rows.at(-1)!.address+rows.at(-1)!.size<end):offset+512>=16384} onClick={()=>kind==='assembly'?move(1):setOffset(offset+512)}>↓</button><MemorySourcePicker assembly={kind==='assembly'}/>
  {slot?.bankCount&&<label>{tr("Банк")}{" "}<select aria-label={tr("Банк RAM")} value={bank} onChange={e=>setBank(Number(e.target.value))}>{Array.from({length:slot.bankCount},(_,i)=><option key={i} value={i}>{i}</option>)}</select></label>}
 </div>
  <p className="panel-message">{tr("Слот")}{" "}{id}{slot?.bankCount?tr(" · банк {p0}",{p0:(bank)}):''} · {slot?.activePages.includes(page)&&(!slot.bankCount||slot.banks?.[page]===bank)?tr("подключён к CPU в этом окне"):tr("не подключён к CPU в этом окне")}{tr(". Только чтение. Выбор не переключает память игры.")}</p>

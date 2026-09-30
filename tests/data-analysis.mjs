@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {createServer} from 'vite';
+const parse=createRequire(import.meta.url)('../electron/data-analysis.cjs').parse;
+const server=await createServer({server:{middlewareMode:true}});try{
+ const {dataContext}=await server.ssrLoadModule('/src/backend/data-context.ts');
+ const memory=Array(65536).fill(0),put=(a,b)=>b.forEach((v,i)=>memory[a+i]=v),label=(address,end,type,name)=>({id:name,address,end,type,name,space:'cpu',comment:'Описание'});
+ put(0x1000,[0x21,0,0x80,0xc9]);put(0x2010,[0x2a,0,0x80,0xc9]);
+ const labels=[label(0x1000,0x1003,'PROC','READ_TABLE'),label(0x2000,0x2013,'PROC','PROC_2000'),label(0x8020,0x8030,'PROC','NEXT_CODE')];
+ const context=dataContext(memory,0x8000,labels);assert.equal(context.length,32);assert.equal(context.end,0x801f);assert.equal(context.references.length,2);assert.equal(context.references[0].function.name,'READ_TABLE');assert.equal(context.references[1].code.length,17);assert.equal(context.references[1].code.at(-1).address,'$2010');assert.equal(context.references[1].candidate,false);
+ assert.equal(dataContext(memory,0x8000,[]).length,512);assert.equal(dataContext(memory,0xffff,[]).length,1);
+ assert.equal(dataContext(memory,0x8000,[label(0x8000,0x8005,'DATA DB','EXISTING')]).length,6);
+ for(let i=0;i<10;i++){put(0x3000+i*4,[0x21,0,0x80,0xc9]);labels.push(label(0x3000+i*4,0x3003+i*4,'PROC','READER_'+i));}assert.equal(dataContext(memory,0x8000,labels).references.length,5);
+ const result={type:'DATA DW',name:'VALUE_TABLE',length:32,title:'Таблица исходных значений',description:'Слова значений',analysis:'Ссылки читают слова'};assert.equal(parse(JSON.stringify(result),32).length,32);assert.throws(()=>parse(JSON.stringify({...result,length:33}),32));assert.throws(()=>parse(JSON.stringify({...result,type:'PROC'}),32));
+ console.log('PASS data limits, next code and typed data boundaries, 5 references, named procedures, 16 previous lines for unnamed procedures, model range/type validation');
+}finally{await server.close();}
