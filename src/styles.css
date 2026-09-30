@@ -419,3 +419,4 @@
 
 .assembly-description .assembly-annotation.annotation-procedure,.assembly-description .assembly-annotation.annotation-procedure strong{font-weight:700}
 .assembly-description .assembly-annotation.annotation-comment{color:#a0a5ad;font-weight:400}
+.assembly-description .assembly-annotation.annotation-comment{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
