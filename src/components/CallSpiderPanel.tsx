@@ -71,7 +71,6 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
   setAnalyzing(node.address);setAnalysisError('');
   try{
    const input=procedureAnalysisInput(node.address,before.project.labels,before.snapshot);
-   go(node);
    const result=await window.desktop!.analyzeAssembly(input.context);
    const current=store.get();
    if(current.project?.id!==before.project.id||current.session!==before.session||!current.snapshot)throw Error('Проект или сеанс изменился. Повторите анализ.');
