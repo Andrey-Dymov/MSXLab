@@ -452,3 +452,5 @@
 .assembly-question-answer{padding:10px;border:1px solid #8292a344;border-radius:5px;max-height:45vh;overflow:auto;line-height:1.5}.assembly-question-answer>strong{display:block;margin-bottom:10px}.assembly-question-answer>div{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .call-spider-canvas .spider-edge-call,.spider-legend .spider-edge-call{color:#5798d4}.call-spider-canvas .spider-edge-jp,.spider-legend .spider-edge-jp{color:#bd83d9}.call-spider-canvas .spider-edge-jr,.spider-legend .spider-edge-jr{color:#cf993e}.call-spider-canvas>svg>path.spider-edge-call,.call-spider-canvas>svg>path.spider-edge-jp,.call-spider-canvas>svg>path.spider-edge-jr{stroke:currentColor}.spider-legend{display:flex;gap:12px;flex-wrap:wrap}
+
+.code-table tr.reference-source{background:#70bd7833;box-shadow:inset 0 -1px #70bd7899}[data-theme=light] .code-table tr.reference-source{background:#e0f3dc;box-shadow:inset 0 -1px #83b979}
