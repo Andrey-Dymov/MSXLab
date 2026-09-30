@@ -6,8 +6,8 @@ try{
  const ld={address:0x103,size:2,bytes:[14,9],kind:'code',text:'LD C,09',labels:[]};
  const call={address:0x105,size:3,bytes:[205,5,0],kind:'code',text:'CALL 0005',labels:[{id:'comment',type:'COMMENT',name:'note',address:0x105,end:0x107,comment:'Project note'}]};
  const entries=resolveAnnotations(call,[ld,call],{dos:true});
- assert.equal(entries.length,2);assert.equal(entries[0].description,'Project note');assert.equal(entries[1].name,'BDOS · _STROUT');
- assert.equal(resolveAnnotations(call,[call],{dos:true})[1].name,'BDOS');
+ assert.equal(entries.length,2);assert.equal(entries[1].description,'Project note');assert.equal(entries[0].name,'BDOS · _STROUT');
+ assert.equal(resolveAnnotations(call,[call],{dos:true})[0].name,'BDOS');
  assert(!resolveAnnotations(call,[ld,call]).some(e=>e.id.startsWith('dos:')));
  assert.equal(resolveAnnotations({...call,kind:'data'},[ld,call],{dos:true}).length,1);
  assert.equal(resolveAnnotations(call,[ld,call],{dos:true,hideRangeComments:true}).length,1);
@@ -15,6 +15,8 @@ try{
  assert.equal(resolveAnnotations(single,[single],{hideRangeComments:true})[0].description,'Project note');
  const named={...call,labels:[{...call.labels[0],type:'LABEL'}]};
  assert.equal(resolveAnnotations(named,[named],{hideRangeComments:true})[0].description,'Project note');
+ const mixed={...call,labels:['COMMENT','LABEL','DATA DW','PROC','AREA'].map((type,i)=>({...call.labels[0],id:String(i),type}))};
+ assert.deepEqual(resolveAnnotations(mixed,[mixed]).map(x=>x.labelType),['AREA','PROC','DATA DW','LABEL','COMMENT']);
  const out={address:0,size:2,bytes:[211,152],kind:'code',text:'OUT (98),A',labels:[]};
  assert(resolveAnnotations(out,[out]).some(e=>e.origin==='reference'));
  console.log('PASS: common annotation model, project comments, DOS context, unknown C, data, hardware ports');

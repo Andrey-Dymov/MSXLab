@@ -3,6 +3,15 @@ import type {Label,Snapshot} from './types';
 import {symbolizeInstruction} from './library';
 import {dosFunctions,dosReferenceSource} from './dosReference';
 export interface Annotation {labelType?:string;id:string;name:string;description:string;source:string;detail?:string;origin:'project'|'reference'}
+function annotationPriority(entry:Annotation){
+ const type=entry.labelType;
+ if(type==='AREA')return 0;
+ if(type==='PROC')return 1;
+ if(type&&/^(DATA(?: |$)|SCREEN$|MUSIC$)/.test(type))return 2;
+ if(type==='COMMENT')return 5;
+ return entry.origin==='project'?3:4;
+}
+function ordered(entries:Annotation[]){return entries.sort((a,b)=>annotationPriority(a)-annotationPriority(b));}
 export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{hideRangeComments?:boolean;dos?:boolean;snapshot?:Snapshot;labels?:Label[]}={}):Annotation[]{
  const result:Annotation[]=[];
  for(const label of row.labels){
@@ -10,7 +19,7 @@ export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{h
   const showName=label.type!=='COMMENT'&&(label.address!==row.address||label.type==='AREA');
   if(showName||label.comment)result.push({id:label.id,labelType:label.type.toUpperCase(),name:showName?label.name:'',description:label.comment,source:'Метки проекта',origin:'project',detail:`${label.type} · $${label.address.toString(16)}–$${label.end.toString(16)}`});
  }
- if(row.kind!=='code')return result;
+ if(row.kind!=='code')return ordered(result);
  if(options.dos&&/^CALL (?:\$)?0005$/.test(row.text)){
   const previous=rows[rows.indexOf(row)-1];
   const value=previous?.kind==='code'&&previous.address+previous.size===row.address&&previous.bytes.length===2&&previous.bytes[0]===14?previous.bytes[1]:undefined;
@@ -20,5 +29,5 @@ export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{h
   const symbol=symbolizeInstruction(row,options.labels||[],options.snapshot);
   if(symbol&&symbol.source!=='Project')result.push({id:'reference:'+symbol.address+':'+symbol.name,name:symbol.name,description:symbol.description.trim(),source:symbol.source,origin:'reference'});
  }
- return result;
+ return ordered(result);
 }
