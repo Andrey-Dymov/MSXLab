@@ -16,5 +16,18 @@ try{
  assert(callSpider(memory,labels,0x2000,undefined,1).omitted>0);
  put(0x3000,[0xc9,0xcd,0,0x50]);const dead=callSpider(memory,labels,0x3000);assert(!dead.nodes.some(n=>n.layer===1&&n.address===0x5000));
  const rstMemory=Array(256).fill(0);rstMemory[0x10]=0xef;rstMemory[0x28]=0xc9;assert(callSpider(rstMemory,[label(0x10,0x10),label(0x28,0x28)],0x28).nodes.some(n=>n.address===0x10&&n.layer===-1));
+ const jumps=Array(65536).fill(0),write=(a,b)=>b.forEach((v,i)=>jumps[a+i]=v);
+ write(0x0f00,[0xc3,0,0x10]);write(0x1000,[0xc3,0,0x20]);write(0x1100,[0xcd,0,0x20,0xc9]);
+ write(0x1fe0,[0x18,0x0e]);write(0x1ff0,[0x18,0x0e]);write(0x2000,[0xc2,0,0x30,0x20,0x0b,0xcd,0,0x30,0xc9]);
+ write(0x2010,[0x18,0x0e]);write(0x2020,[0xc9]);write(0x3000,[0xc9]);write(0x2100,[0x10,0xfe,0xc9]);
+ write(0x2200,[0x21,0xc3,0,0x20,0xc9]);write(0x2300,[0xc3,0,0x20]);
+ const jumpLabels=[label(0x0f00,0x0f02),label(0x1000,0x1002),label(0x1100,0x1103),label(0x1fe0,0x1fe1),label(0x1ff0,0x1ff1),label(0x2000,0x2008),label(0x2010,0x2011),label(0x2020,0x2020),label(0x3000,0x3000),label(0x2100,0x2102),label(0x2200,0x2204),label(0x2300,0x2302,'DATA DB')];
+ const mixed=callSpider(jumps,jumpLabels,0x2000);
+ assert(mixed.nodes.some(n=>n.layer===-2&&n.address===0x0f00));assert(mixed.nodes.some(n=>n.layer===-2&&n.address===0x1fe0));
+ for(const [address,kind] of [[0x1000,'jp'],[0x1100,'call'],[0x1ff0,'jr']])assert(mixed.edges.some(e=>e.from==='-1:'+address+':false'&&e.kind===kind));
+ assert.deepEqual(mixed.edges.filter(e=>e.from===mixed.root.id&&e.to==='1:12288:false').map(e=>e.kind).sort(),['call','jp']);
+ assert(mixed.edges.some(e=>e.from===mixed.root.id&&e.kind==='jr'));assert(mixed.nodes.some(n=>n.layer===2&&n.address===0x2020));
+ assert(!mixed.nodes.some(n=>n.layer===-1&&(n.address===0x2200||n.address===0x2300)));
+ const loop=callSpider(jumps,jumpLabels,0x2100);assert(loop.edges.some(e=>e.kind==='jr'&&e.sites.includes(0x2100)),'Signed DJNZ loop must be included');
  console.log('PASS two levels each direction, conditional CALL and RST, caller sites, containing procedure, candidate marking, data and operand exclusion, recursion and limits');
 }finally{await server.close();}
