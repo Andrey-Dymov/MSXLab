@@ -17,7 +17,7 @@ module.exports = function parseAssemblyResult(raw) {
   if(end<address||role!=='symbol'&&item.end==null)continue;
   const key=[address,end,type,role].join(':');
   if(seen.has(key)||names.has(item.name))continue;seen.add(key);names.add(item.name);
-  suggestions.push({address,end,type,role,extentUnknown,name:item.name,comment:item.description.trim().slice(0,2000),explanation:typeof item.explanation==='string'?item.explanation.trim().slice(0,4000):''});
+  suggestions.push({address,end,type,role,extentUnknown,name:item.name,comment:item.description.trim().slice(0,2000),explanation:''});
  }
  return {text:result.analysis,suggestions};
 };
