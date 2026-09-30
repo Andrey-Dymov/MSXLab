@@ -2,13 +2,13 @@ import type {ResearchRow} from './research';
 import type {Label,Snapshot} from './types';
 import {symbolizeInstruction} from './library';
 import {dosFunctions,dosReferenceSource} from './dosReference';
-export interface Annotation {id:string;name:string;description:string;source:string;detail?:string;origin:'project'|'reference'}
+export interface Annotation {labelType?:string;id:string;name:string;description:string;source:string;detail?:string;origin:'project'|'reference'}
 export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{hideRangeComments?:boolean;dos?:boolean;snapshot?:Snapshot;labels?:Label[]}={}):Annotation[]{
  const result:Annotation[]=[];
  for(const label of row.labels){
   if(options.hideRangeComments&&label.type.toUpperCase()==='COMMENT'&&label.end>label.address&&label.aiRole!=='action')continue;
   const showName=label.type!=='COMMENT'&&(label.address!==row.address||label.type==='AREA');
-  if(showName||label.comment)result.push({id:label.id,name:showName?label.name:'',description:label.comment,source:'Метки проекта',origin:'project',detail:`${label.type} · $${label.address.toString(16)}–$${label.end.toString(16)}`});
+  if(showName||label.comment)result.push({id:label.id,labelType:label.type.toUpperCase(),name:showName?label.name:'',description:label.comment,source:'Метки проекта',origin:'project',detail:`${label.type} · $${label.address.toString(16)}–$${label.end.toString(16)}`});
  }
  if(row.kind!=='code')return result;
  if(options.dos&&/^CALL (?:\$)?0005$/.test(row.text)){
