@@ -1723,5 +1723,7 @@
   "ai.key": "API-sleutel",
   "ai.keyPresent": "Een sleutel is ingesteld voor het opgeslagen API-adres.",
   "ai.keyMissing": "Geen sleutel ingesteld voor dit API-adres.",
-  "ai.keyHelp": "Laat leeg om de opgeslagen sleutel te behouden. Nieuwe sleutels worden lokaal met systeemversleuteling opgeslagen en niet met projecten geëxporteerd."
+  "ai.keyHelp": "Laat leeg om de opgeslagen sleutel te behouden. Nieuwe sleutels worden lokaal met systeemversleuteling opgeslagen en niet met projecten geëxporteerd.",
+  "DUAD · Listing": "DUAD · Listing",
+  "Открыть в DUAD": "Openen in DUAD"
 }

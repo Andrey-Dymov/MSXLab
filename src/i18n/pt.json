@@ -1723,5 +1723,7 @@
   "ai.key": "Chave de API",
   "ai.keyPresent": "Há uma chave para o endereço de API salvo.",
   "ai.keyMissing": "Nenhuma chave configurada para este endereço.",
-  "ai.keyHelp": "Deixe vazio para manter a chave salva. Novas chaves são armazenadas localmente com criptografia do sistema e não são exportadas com os projetos."
+  "ai.keyHelp": "Deixe vazio para manter a chave salva. Novas chaves são armazenadas localmente com criptografia do sistema e não são exportadas com os projetos.",
+  "DUAD · Listing": "DUAD · Listagem",
+  "Открыть в DUAD": "Abrir no DUAD"
 }

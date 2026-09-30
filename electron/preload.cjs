@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('desktop',{
  exportMidi:(id,bytes)=>ipcRenderer.invoke('music:export-midi',id,bytes),
  exportMusic:(id,text)=>ipcRenderer.invoke('music:export',id,text),
  exportLabels:id=>ipcRenderer.invoke('research:export',id),
+ exportListing:(id,text)=>ipcRenderer.invoke('research:export-listing',id,text),
  archiveLabels:(id,name,text)=>ipcRenderer.invoke('research:archive',id,name,text),
  launchProfile:(id,action,args)=>ipcRenderer.invoke('launch:profile',id,action,args),
  pickLaunchFile:()=>ipcRenderer.invoke('launch:pick'),

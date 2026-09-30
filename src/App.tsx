@@ -94,7 +94,7 @@ export default function App() {
   const existing=api.getPanel(id)||api.panels.find(p=>p.params?.kind===id);
   const targetId=existing&&!duplicate?existing.id:duplicate?`${id}-${crypto.randomUUID()}`:id;
   if(existing&&!duplicate)existing.api.setActive();
-  else api.addPanel({id:targetId,component:'panel',title:t(panels.find(p=>p[0]===id)![1]),params:{kind:id},...(['assets','music'].includes(id)&&api.getPanel('disassembler')?{position:{referencePanel:'disassembler',direction:'within' as const}}:{})});
+  else api.addPanel({id:targetId,component:'panel',title:t(panels.find(p=>p[0]===id)![1]),params:{kind:id},...(['assets','music','duad'].includes(id)&&api.getPanel('disassembler')?{position:{referencePanel:'disassembler',direction:'within' as const}}:{})});
   revealPanel(targetId);
   setMenu(false);
  }

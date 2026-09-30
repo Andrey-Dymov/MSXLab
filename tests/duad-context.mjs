@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+const server=await createServer({server:{middlewareMode:true}});
+try{
+ const {visibleCpuLabels,collectExistingSymbols,collectTypedRanges,mergeGeneratedSymbols}=await server.ssrLoadModule('/src/backend/duad-context.ts');
+ const snapshot={memorySlots:{primaryConfig:0,columns:[{primary:0,secondary:null,activePages:[0]},{primary:3,secondary:2,activePages:[1,2,3],bankCount:8,banks:[0,4,5,6]}]}};
+ const label=(address,name,type='LABEL',extra={})=>({id:name,address,end:address,name,type,space:'cpu',comment:'',...extra});
+ const mapped={primary:3,secondary:2,bank:4},hidden={primary:3,secondary:2,bank:5};
+ const labels=[label(0x4000,'VISIBLE','PROC',{memoryScope:mapped}),label(0x4000,'HIDDEN','PROC',{memoryScope:hidden}),label(0x4010,'long_name_one'),label(0x4020,'LONG_NAME_TWO'),label(0x4030,'SHORT'),label(0x4040,'КОМАНДА'),label(0x4050,'COMMENT','COMMENT'),label(0x4060,'VIDEO','AREA'),label(0x4070,'VRAM','LABEL',{space:'vram'}),label(0x4030,'ALIAS','DATA DB')];
+ const before=JSON.stringify(labels),symbols=collectExistingSymbols({labels},snapshot);
+ assert.equal(visibleCpuLabels(labels,snapshot).some(l=>l.name==='HIDDEN'),false);
+ assert.deepEqual(symbols.symbols.map(s=>s.name),['VISIBL','LONG_N','ALIAS','VIDEO']);
+ assert.ok(symbols.warnings.some(s=>s.includes('Имена совпадают')));
+ assert.ok(symbols.warnings.some(s=>s.includes('ASCII')));
+ assert.ok(symbols.warnings.some(s=>s.includes('дополнительное имя')));
+ assert.equal(JSON.stringify(labels),before);
+ const data=[label(0x7ffe,'CROSS','DATA DB',{end:0x8002,memoryScope:mapped}),label(0x9000,'WORD','DATA DW',{end:0x9003}),label(0x9010,'TEXT','DATA MSG',{end:0x9019}),label(0x9020,'THEME','AREA',{end:0x9040}),label(0x9050,'BIG','DATA DW',{end:0x9051,dataFormat:'hex16be'}),label(0x9060,'INVALID','DATA DB',{end:0x905f})];
+ const typed=collectTypedRanges(data,snapshot);
+ assert.deepEqual(typed.typedRanges,[{start:0x7ffe,end:0x7fff,type:1},{start:0x9000,end:0x9003,type:2},{start:0x9010,end:0x9019,type:3}]);
+ assert.equal(typed.warnings.length,2);
+ assert.equal(data[0].end,0x8002);
+ const old=[label(0x4000,'OTHER_BANK','PROC',{memoryScope:hidden}),label(0x5000,'MY_COMMENT','COMMENT'),label(0x6000,'MY_PROC','PROC')],oldText=JSON.stringify(old);
+ const merged=mergeGeneratedSymbols(old,[{address:0x4000,name:'L04000'},{address:0x4000,name:'L04000'},{address:0x5000,name:'L05000'},{address:0x6000,name:'L06000'},{address:0x8000,name:'L08000'},{address:0x9000,name:'CUSTOM'},{address:70000,name:'L00000'}],snapshot);
+ assert.equal(merged.added,2);assert.equal(merged.labels.length,5);assert.equal(merged.warnings.length,2);
+ assert.equal(JSON.stringify(old),oldText);assert.equal(merged.labels[0],old[0]);
+ assert.deepEqual(merged.labels.find(l=>l.name==='L04000').memoryScope,mapped);
+ assert.deepEqual(merged.labels.find(l=>l.name==='L08000').memoryScope,{primary:3,secondary:2,bank:5});
+ assert.equal(merged.labels.find(l=>l.name==='L04000').type,'LABEL');assert.equal(merged.labels.find(l=>l.name==='L04000').end,0x4000);
+ const simple=mergeGeneratedSymbols([],[{address:0x1234,name:'l01234'}]);assert.equal(simple.added,1);assert.equal(simple.labels[0].memoryScope,undefined);
+ assert.equal(mergeGeneratedSymbols([label(0x2000,'L03000')],[{address:0x3000,name:'L03000'}]).added,0);
+ console.log('PASS DUAD context: active scope/bank, name collisions, typed page clipping, no AREA reservation, immutable safe generated-symbol merge');
+}finally{await server.close();}
