@@ -448,3 +448,5 @@
 .debug-table tr.label-revealed-row{background:#3794ff33;box-shadow:inset 3px 0 #3794ff;outline:1px solid #3794ff88;outline-offset:-1px}
 
 .label-context-menu>button{gap:9px;align-items:center}.label-context-menu>button>svg,.label-context-caption>svg{flex:none;opacity:.85}.label-context-caption{display:flex;align-items:center;gap:9px}
+
+.assembly-question-answer{padding:10px;border:1px solid #8292a344;border-radius:5px;max-height:45vh;overflow:auto;line-height:1.5}.assembly-question-answer>strong{display:block;margin-bottom:10px}.assembly-question-answer>div{white-space:pre-wrap;overflow-wrap:anywhere}
