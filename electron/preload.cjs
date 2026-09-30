@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('desktop',{
  saveCompiler:(id,input)=>ipcRenderer.invoke('compiler:save',id,input),
  buildSource:(id,input)=>ipcRenderer.invoke('compiler:build',id,input),
  onRefresh:handler=>{const listener=(_event,shortcut)=>handler(shortcut);ipcRenderer.on('view:refresh',listener);return()=>ipcRenderer.removeListener('view:refresh',listener);},
+ suggestLabelNames:text=>ipcRenderer.invoke('ai:label-name',text),
  analyzeAssembly:text=>ipcRenderer.invoke('ai:assembly',text),
  readAiConfig:()=>ipcRenderer.invoke('ai:read'),
  saveAiConfig:config=>ipcRenderer.invoke('ai:save',config),
