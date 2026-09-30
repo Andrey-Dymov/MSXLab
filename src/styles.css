@@ -465,3 +465,5 @@
 .spider-node-address{display:flex;align-items:center;gap:6px;margin-top:auto;max-width:100%;white-space:nowrap}.spider-node-address code{margin-top:0}.spider-section-badge{font:10px/1.2 sans-serif;padding:2px 5px;border-radius:4px;background:#8b929b30;color:#c2c8d0;overflow:hidden;text-overflow:ellipsis}.spider-node-address small{opacity:.6}[data-theme=light] .spider-section-badge{background:#dce0e5;color:#626b77}
 
 .spider-node-actions{display:flex;flex-direction:column;align-self:center;margin-right:3px}.spider-node-actions button{padding:4px;margin:0}.spider-ai-busy{animation:spider-ai-spin 1s linear infinite}@keyframes spider-ai-spin{to{transform:rotate(360deg)}}
+
+.assembly-target-ai{display:inline-flex;vertical-align:middle;padding:0 3px;margin-left:3px;min-height:0;color:inherit;opacity:.8}.assembly-target-ai:hover{opacity:1}

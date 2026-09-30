@@ -1,9 +1,9 @@
 import {useMemo,useState,useRef,useLayoutEffect,useEffect,useId} from 'react';
 import {Sparkles,LoaderCircle,ArrowUpRight,Minus,Plus,Scan,Maximize2,MousePointer2,History,ChevronLeft,ChevronRight} from 'lucide-react';
-import {useDebugger,select,store,updateProject} from '../state/debugger';
+import {useDebugger,select} from '../state/debugger';
 import {useOpenView} from '../state/panelActions';
 import {usePanelSetting} from '../state/panelSettings';
-import {procedureAnalysisInput,applyProcedureAnalysis} from '../backend/procedure-analysis';
+import {useProcedureAnalysis} from '../state/useProcedureAnalysis';
 import {callSpider,type SpiderNode} from '../backend/callSpider';
 import {labelSections,type LabelSection} from '../backend/labelSections';
 import {hex,decode} from '../backend/disassemble';
@@ -11,7 +11,7 @@ import {t as tr} from '../i18n';
 const sectionCaptions:Record<LabelSection,string>={bios:'BIOS',basic:'BASIC',disk:'DOS',program:'Программа',system:'Сист. переменные',hardware:'Порты',other:'Прочее'};
 type HistoryEntry={address:number;name:string;zoom:number;left:number;top:number};
 export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
- const [analyzing,setAnalyzing]=useState<number|null>(null),[analysisError,setAnalysisError]=useState('');
+ const {analyzing,error:analysisError,analyze}=useProcedureAnalysis();
  const s=useDebugger(),open=useOpenView(),viewport=useRef<HTMLDivElement>(null);
  const [follow,setFollow]=usePanelSetting('followSelection',true),[center,setCenter]=usePanelSetting('centerAddress',s.selected),[zoom,setZoom]=useState(.85),[limit,setLimit]=useState(24);
  const historyList=useRef<HTMLDivElement>(null);
@@ -66,22 +66,6 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  useLayoutEffect(()=>{if(historyList.current)historyList.current.scrollTop=0;},[history.at(-1)?.address]);
  function rememberView(){const entry=historyRef.current.entries[historyRef.current.index],scroll=viewport.current;if(entry&&scroll){entry.zoom=zoom;entry.left=scroll.scrollLeft;entry.top=scroll.scrollTop;persistHistory();}}
  function visit(index:number){rememberView();const state=historyRef.current,entry=state.entries[index];if(!entry)return;state.index=index;persistHistory();restoredView.current={...entry};setHistoryIndex(index);setZoom(entry.zoom);setCenter(entry.address);select(entry.address);}
- async function analyzeNode(node:SpiderNode){
-  if(analyzing!==null)return;const before=store.get();if(!before.project||!before.snapshot)return;
-  setAnalyzing(node.address);setAnalysisError('');
-  try{
-   const input=procedureAnalysisInput(node.address,before.project.labels,before.snapshot);
-   const result=await window.desktop!.analyzeAssembly(input.context);
-   const current=store.get();
-   if(current.project?.id!==before.project.id||current.session!==before.session||!current.snapshot)throw Error('Проект или сеанс изменился. Повторите анализ.');
-   const mapping=(snapshot:typeof before.snapshot)=>JSON.stringify([snapshot?.pages,snapshot?.memorySlots]);
-   if(mapping(current.snapshot)!==mapping(before.snapshot)||input.rows.some(row=>row.bytes.some((byte,index)=>current.snapshot!.cpu[row.address+index]!==byte)))throw Error('Код или карта памяти изменились во время анализа. Повторите запрос.');
-   const rootLabels=(labels:typeof before.project.labels)=>JSON.stringify(labels.filter(l=>l.space==='cpu'&&l.address===input.address));
-   if(rootLabels(current.project.labels)!==rootLabels(before.project.labels))throw Error('Разметка этого адреса изменилась во время анализа. Повторите запрос.');
-   updateProject({labels:applyProcedureAnalysis(current.project.labels,input,result,current.snapshot)});
-   setRefresh(value=>value+1);
-  }catch(error){setAnalysisError(String(error).replace(/^Error: /,''));}finally{setAnalyzing(null);}
- }
  function focus(node:SpiderNode){rememberView();restoredView.current=null;setCenter(node.address);select(node.address);}
  function go(node:SpiderNode){select(node.address);window.dispatchEvent(new CustomEvent('msxlab:panel-popup',{detail:''}));open('disassembler',{fixedAddress:node.address,followPC:false});window.dispatchEvent(new CustomEvent('msxlab:assembly-entry',{detail:{address:node.address}}));}
  function edgeCommands(sites:number[],kind:string){return [...new Set(sites.map(site=>{const match=/^(CALL|JP|JR|DJNZ|RST)(?:\s+(NZ|Z|NC|C|PO|PE|P|M),)?/.exec(decode(s.snapshot!.cpu,site).text);return match?match[1]+(match[2]?','+match[2]:''):kind.toUpperCase();}))];}
@@ -96,6 +80,6 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  onPointerCancel={()=>{pan.current=null;setDragging(false);}}><div style={{width:width*zoom,height:height*zoom,position:'relative'}}><div className="call-spider-canvas" style={{width,height,transform:`scale(${zoom})`}}>
  <svg width={width} height={height} aria-label={tr("Команды связей")}><defs>{(['call','jp','jr'] as const).map(kind=><marker key={kind} id={marker+'-'+kind} className={'spider-edge-'+kind} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker>)}</defs>{graph.edges.map((edge,i)=>{const from=layout.get(edge.from)!,to=layout.get(edge.to)!,x1=from.x+220,y1=from.y+37,x2=to.x,y2=to.y+37,parallel=graph.edges.filter(e=>e.from===edge.from&&e.to===edge.to),curve=(parallel.indexOf(edge)-(parallel.length-1)/2)*40;return <g key={i} className={'spider-edge-'+edge.kind}><path className={'spider-edge-'+edge.kind+(edge.candidate?' spider-candidate-edge':'')} d={`M ${x1} ${y1} C ${x1+45} ${y1+curve}, ${x2-45} ${y2+curve}, ${x2} ${y2}`} markerEnd={`url(#${marker}-${edge.kind})`}><title>{edge.kind.toUpperCase()+' · '}{edge.sites.map(a=>'$'+hex(a)).join(', ')}</title></path><text className="spider-edge-label" x={(x1+x2)/2} y={(y1+y2)/2+curve*.75-5} textAnchor="middle">{edgeCommands(edge.sites,edge.kind).map((command,j,commands)=><tspan key={command} x={(x1+x2)/2} dy={j===0?-(commands.length-1)*12:12}>{command}</tspan>)}</text></g>;})}</svg>
  {[-2,-1,0,1,2].map(layer=><div key={layer} className="spider-layer-title" style={{left:30+(layer+2)*280}}>{tr(layer===0?'Текущая процедура':layer<0?'Вызывают':'Вызывает')}{layer!==0?' · '+Math.abs(layer):''}</div>)}
- {graph.nodes.map(node=>{const p=layout.get(node.id)!;const connected=graph.edges.filter(e=>e.from===node.id||e.to===node.id);return <div key={node.id} className={'spider-node '+(node.layer===0?'spider-root':node.layer<0?'spider-caller':'spider-callee')+(node.siteOnly?' spider-candidate':'')} style={{left:p.x,top:p.y}}><button className="spider-node-main" title={[node.name,node.title,node.description,tr('Нажмите, чтобы сделать центром дерева')].filter(Boolean).join('\n')} onClick={()=>focus(node)} onDoubleClick={()=>go(node)}><strong>{node.name}</strong><span>{node.title||node.description}</span><div className="spider-node-address"><code>${hex(node.address)}</code><span className="spider-section-badge" title={tr(labelSections.find(section=>section.id===node.section)!.name)}>{tr(sectionCaptions[node.section])}</span>{node.siteOnly&&<small title={tr('место перехода')}>↗</small>}</div></button><div className="spider-node-actions">{!node.named&&<button className="spider-node-ai" disabled={analyzing!==null} title={tr('Найти процедуру, проанализировать ИИ и сохранить')} aria-label={tr('Распознать процедуру ИИ')+' $'+hex(node.address)} onClick={()=>void analyzeNode(node)}>{analyzing===node.address?<LoaderCircle size={16} className="spider-ai-busy"/>:<Sparkles size={16}/>}</button>}<button className="spider-node-go" title={tr('Открыть в ассемблере')+' · '+connected.flatMap(e=>e.sites).map(a=>'$'+hex(a)).join(', ')} aria-label={tr('Открыть в ассемблере')+' '+node.name} onClick={()=>go(node)}><ArrowUpRight size={16}/></button></div></div>;})}
+ {graph.nodes.map(node=>{const p=layout.get(node.id)!;const connected=graph.edges.filter(e=>e.from===node.id||e.to===node.id);return <div key={node.id} className={'spider-node '+(node.layer===0?'spider-root':node.layer<0?'spider-caller':'spider-callee')+(node.siteOnly?' spider-candidate':'')} style={{left:p.x,top:p.y}}><button className="spider-node-main" title={[node.name,node.title,node.description,tr('Нажмите, чтобы сделать центром дерева')].filter(Boolean).join('\n')} onClick={()=>focus(node)} onDoubleClick={()=>go(node)}><strong>{node.name}</strong><span>{node.title||node.description}</span><div className="spider-node-address"><code>${hex(node.address)}</code><span className="spider-section-badge" title={tr(labelSections.find(section=>section.id===node.section)!.name)}>{tr(sectionCaptions[node.section])}</span>{node.siteOnly&&<small title={tr('место перехода')}>↗</small>}</div></button><div className="spider-node-actions">{!node.named&&<button className="spider-node-ai" disabled={analyzing!==null} title={tr('Найти процедуру, проанализировать ИИ и сохранить')} aria-label={tr('Распознать процедуру ИИ')+' $'+hex(node.address)} onClick={()=>void analyze(node.address)}>{analyzing===node.address?<LoaderCircle size={16} className="spider-ai-busy"/>:<Sparkles size={16}/>}</button>}<button className="spider-node-go" title={tr('Открыть в ассемблере')+' · '+connected.flatMap(e=>e.sites).map(a=>'$'+hex(a)).join(', ')} aria-label={tr('Открыть в ассемблере')+' '+node.name} onClick={()=>go(node)}><ArrowUpRight size={16}/></button></div></div>;})}
  </div></div></div></div><div className="spider-footer"><span className="spider-legend"><span className="spider-edge-call">● CALL / RST</span><span className="spider-edge-jp">● JP</span><span className="spider-edge-jr">● JR / DJNZ</span></span>{graph.edges.some(e=>e.candidate)&&<span>{tr('Пунктир — найденный вызов или переход вне размеченной процедуры.')}</span>}{!graph.edges.length&&<span>{tr('Прямые вызовы и переходы не найдены.')}</span>}{graph.omitted>0&&<button onClick={()=>setLimit(n=>n+24)}>{tr('Показать больше связей')} · {graph.omitted}</button>}</div></>;
 }
