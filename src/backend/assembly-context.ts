@@ -1,3 +1,4 @@
+import {assemblyCallContext} from './assembly-calls';
 import {scopeMatches,scopeCaption} from './memoryScope';
 import {hex} from './disassemble';
 import {resolveSymbol,symbolizeInstruction} from './library';
@@ -20,5 +21,5 @@ export function assemblyContext(rows:ResearchRow[],labels:Label[],snapshot?:Snap
   if(pointer){const address=parseInt(pointer[1],16),entry=resolveSymbol(address,'cpu',labels,snapshot);if(entry)lines.push(`Адрес данных: ${entry.name} = $${hex(address)}${entry.description?' — '+entry.description:''}`);}
   return lines.join('\n');
  }).join('\n\n');
- return context+'\n\nКод выделенной области:\n'+code;
+ return context+(snapshot?'\n\n'+assemblyCallContext(rows,labels,snapshot):'')+'\n\nКод выделенной области:\n'+code;
 }
