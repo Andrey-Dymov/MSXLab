@@ -28,13 +28,15 @@ function DisassemblerPanelCPU(){useLanguage();
  useEffect(()=>()=>store.set({hoverReference:undefined}),[]);const openView=useOpenView();const [follow,setFollow]=usePanelSetting('followPC',false);const [fixed,setFixed]=usePanelSetting<number|null>('fixedAddress',null);
  const [operands,setOperands]=usePanelSetting<'symbols'|'addresses'>('operandDisplay','symbols');
  const [mode,setMode]=usePanelSetting<'annotated'|'code'|'procedure'>('listingMode','annotated');const [limit,setLimit]=useState(300);const [editing,setEditing]=useState<Label|null>(null);
+ const [buffer,setBuffer]=useState<{origin:number;chunks:{start:number;end:number}[]}|null>(null);
+ const preserveScroll=useRef<{address:number;top:number;step:number}|null>(null);
  const [selectionEnd,setSelectionEnd]=useState<number|null>(null),[endMessage,setEndMessage]=useState('');
  const [selectedRows,setSelectedRows]=useState<number[]>([]);const rangeAnchor=useRef<number|null>(null);
  const ownSelection=useRef<number|null>(null),[selectionAddress,setSelectionAddress]=useState(s.selected);
  const loadedRows=useRef<ResearchRow[]>([]);
  useEffect(()=>{if(ownSelection.current===s.selected&&s.space==='cpu'){ownSelection.current=null;return;}ownSelection.current=null;setSelectedRows([]);rangeAnchor.current=null;if(s.space==='cpu'){
   setFollow(false);
-  if(!loadedRows.current.some(r=>s.selected>=r.address&&s.selected<r.address+r.size)){setSelectionEnd(null);setFixed(null);setSelectionAddress(s.selected);}
+  if(!loadedRows.current.some(r=>s.selected>=r.address&&s.selected<r.address+r.size)){setBuffer(null);setSelectionEnd(null);setFixed(null);setSelectionAddress(s.selected);}
  }},[s.selected,s.space,s.session]);
  const address=follow?s.snapshot?.registers.PC??s.selected:fixed??selectionAddress;
  const visibleLabels=(s.project?.labels||[]).filter(l=>scopeMatches(l.memoryScope,l.address,s.snapshot));const index=researchIndex(visibleLabels);const proc=index.procedureAt(address),data=index.dataAt(address),block=mode==='procedure'?proc||data:data||proc;
@@ -43,14 +45,16 @@ function DisassemblerPanelCPU(){useLanguage();
  useEffect(()=>{if(mode==='procedure'&&s.space==='cpu'){if(proc&&s.selected>=proc.address&&s.selected<=proc.end)setLimit(n=>Math.max(n,s.selected-proc.address+1));else setMode('annotated');}},[s.selected,s.space,mode,proc?.id]);
  const rows=useMemo<ResearchRow[]>(()=>{
   if(!s.snapshot)return [];
+  if(buffer?.origin===address&&selectionEnd===null)return buffer.chunks.flatMap(chunk=>researchListing(s.snapshot!.cpu,chunk.start,index,4096,chunk.end));
   if(mode==='code')return disassemble(s.snapshot.cpu,address,selectionEnd===null?512:4096).filter(r=>r.address<Math.min(65536,Math.max((Math.floor(address/512)+1)*512,selectionEnd===null?0:selectionEnd+513))).map(r=>({...r,kind:'code',labels:index.labelsIn(r.address,r.address+r.size)}));
   if(mode==='procedure'&&!proc)return [];
   return researchListing(s.snapshot.cpu,mode==='procedure'?proc!.address:address,index,mode==='procedure'?limit:selectionEnd===null?512:4096,mode==='procedure'?proc!.end:65535).filter(r=>mode==='procedure'||r.address<Math.min(65536,Math.max((Math.floor(address/512)+1)*512,selectionEnd===null?0:selectionEnd+513)));
- },[s.snapshot,address,index,mode,proc,limit,selectionEnd]);
+ },[s.snapshot,address,index,mode,proc,limit,selectionEnd,buffer]);
  loadedRows.current=rows;
  const [revealRequest,setRevealRequest]=useState(0);
  const scrollRef=useRef<HTMLDivElement>(null),scrollLanding=useRef<'top'|'bottom'|null>(null);
- useEffect(()=>{const jump=(event:Event)=>{const target=(event as CustomEvent<{address:number}>).detail.address;if(!Number.isInteger(target))return;setFollow(false);setRevealRequest(n=>n+1);if(!loadedRows.current.some(r=>target>=r.address&&target<r.address+r.size)){setSelectionEnd(null);setFixed(null);setSelectionAddress(target);}setSelectedRows([]);rangeAnchor.current=null;};window.addEventListener('msxlab:assembly-entry',jump);return()=>window.removeEventListener('msxlab:assembly-entry',jump);},[setFollow,setFixed]);
+ useEffect(()=>{const jump=(event:Event)=>{const target=(event as CustomEvent<{address:number}>).detail.address;if(!Number.isInteger(target))return;setFollow(false);setRevealRequest(n=>n+1);if(!loadedRows.current.some(r=>target>=r.address&&target<r.address+r.size)){setBuffer(null);setSelectionEnd(null);setFixed(null);setSelectionAddress(target);}setSelectedRows([]);rangeAnchor.current=null;};window.addEventListener('msxlab:assembly-entry',jump);return()=>window.removeEventListener('msxlab:assembly-entry',jump);},[setFollow,setFixed]);
+ useLayoutEffect(()=>{const saved=preserveScroll.current,node=scrollRef.current;if(!saved||!node)return;const row=node.querySelector<HTMLElement>(`tr[data-address="${saved.address}"]`);if(row)node.scrollTop+=row.getBoundingClientRect().top-saved.top+saved.step;preserveScroll.current=null;},[buffer]);
  const wheelState=useRef({time:0,locked:false,total:0,direction:0});
  useLayoutEffect(()=>{const node=scrollRef.current;if(node&&scrollLanding.current){node.scrollTop=scrollLanding.current==='bottom'?node.scrollHeight:0;scrollLanding.current=null;}},[address,limit,mode]);
  useLayoutEffect(()=>{
@@ -62,7 +66,7 @@ function DisassemblerPanelCPU(){useLanguage();
   const top=bounds.top+viewport.clientTop,bottom=top+viewport.clientHeight;
   if(rect.top<top)viewport.scrollTop+=rect.top-top;
   else if(rect.bottom>bottom)viewport.scrollTop+=rect.height>viewport.clientHeight?rect.top-top:rect.bottom-bottom;
- },[s.selected,s.space,address,limit,mode,revealRequest,rows[0]?.address,rows.at(-1)?.address]);
+ },[s.selected,s.space,address,limit,mode,revealRequest]);
  function edgeWheel(event:React.WheelEvent<HTMLDivElement>){
   if(event.ctrlKey||event.metaKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY||!rows.length)return;
   const state=wheelState.current,now=performance.now(),direction=Math.sign(event.deltaY),node=event.currentTarget;
@@ -73,22 +77,31 @@ function DisassemblerPanelCPU(){useLanguage();
   state.total+=Math.abs(event.deltaY)*(event.deltaMode===1?16:event.deltaMode===2?node.clientHeight:1);
   if(state.total<45)return;
   state.locked=true;state.total=0;
-  const last=rows.at(-1)!;
-  if(direction>0&&mode==='procedure'&&proc&&last.address+last.size<=proc.end){setLimit(n=>n+300);return;}
-  const target=direction<0?previousSection:mode==='procedure'?nextSection:sections.find(l=>l.address>last.address);
-  scrollLanding.current=direction<0?'bottom':'top';
-  if(mode==='procedure'&&target){goSection(target);return;}
-  const next=direction<0?Math.max(0,(Math.ceil(address/512)-1)*512):last.address+last.size;
-  if(next>=65536||next===address){scrollLanding.current=null;return;}go(next);
+  const first=rows[0],last=rows.at(-1)!;
+  const chunks=buffer?.origin===address?buffer.chunks:[{start:first.address,end:last.address+last.size-1}];
+  const visible=Array.from(node.querySelectorAll<HTMLElement>('tr[data-address]')).find(el=>el.getBoundingClientRect().bottom>node.getBoundingClientRect().top);
+  if(!visible)return;
+  let nextChunks:{start:number;end:number}[];
+  if(direction<0){
+   const end=chunks[0].start-1;if(end<0)return;
+   const start=Math.max(0,(Math.ceil(chunks[0].start/512)-1)*512);
+   nextChunks=[{start,end},...chunks].slice(0,2);
+  }else{
+   const start=chunks.at(-1)!.end+1;if(start>=65536)return;
+   const extra=researchListing(s.snapshot!.cpu,start,index,512,Math.min(65535,start+511));if(!extra.length)return;
+   nextChunks=[...chunks,{start,end:extra.at(-1)!.address+extra.at(-1)!.size-1}].slice(-2);
+  }
+  preserveScroll.current={address:Number(visible.dataset.address),top:visible.getBoundingClientRect().top,step:direction*24};
+  setSelectionEnd(null);setFollow(false);if(mode==='procedure')setMode('annotated');setBuffer({origin:address,chunks:nextChunks});
  }
  const chosenRows=rows.filter(r=>selectedRows.includes(r.address));
  const sections=index.all.filter(l=>/^(PROC|AREA|SECTION|SCREEN|MUSIC|DATA(?:\s.*)?)$/i.test(l.type));
  const section=sections.filter(l=>l.address<=address&&l.end>=address).sort((a,b)=>(a.end-a.address)-(b.end-b.address))[0];
  const anchor=section?.address??address,previousSection=sections.filter(l=>l.address<anchor).at(-1),nextSection=sections.find(l=>l.address>anchor);
  function goSection(l:Label){if(mode==='procedure'&&l.type.toUpperCase()!=='PROC')setMode('annotated');go(l.address);}
- function go(n:number){setEndMessage('');setSelectedRows([]);rangeAnchor.current=null;ownSelection.current=null;setFollow(false);setRevealRequest(v=>v+1);if(!rows.some(r=>n>=r.address&&n<r.address+r.size)){setSelectionEnd(null);setSelectionAddress(n);setFixed(null);}select(n);}
+ function go(n:number){setEndMessage('');setSelectedRows([]);rangeAnchor.current=null;ownSelection.current=null;setFollow(false);setRevealRequest(v=>v+1);if(!rows.some(r=>n>=r.address&&n<r.address+r.size)){setBuffer(null);setSelectionEnd(null);setSelectionAddress(n);setFixed(null);}select(n);}
  function selectProcedure(){
-  if(!s.snapshot)return;const start=rows.find(r=>r.address<=s.selected&&r.address+r.size>s.selected)?.address??s.selected;
+  setBuffer(null);  if(!s.snapshot)return;const start=rows.find(r=>r.address<=s.selected&&r.address+r.size>s.selected)?.address??s.selected;
   const range=findProcedureEnd(s.snapshot.cpu,start,visibleLabels);
   if(!range){setEndMessage('Конец не найден: переходы неоднозначны или достигнут предел поиска.');return;}
   const chosen=researchListing(s.snapshot.cpu,range.start,index,4096,range.end);
