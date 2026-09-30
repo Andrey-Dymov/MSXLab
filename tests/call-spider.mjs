@@ -29,5 +29,9 @@ try{
  assert(mixed.edges.some(e=>e.from===mixed.root.id&&e.kind==='jr'));assert(mixed.nodes.some(n=>n.layer===2&&n.address===0x2020));
  assert(!mixed.nodes.some(n=>n.layer===-1&&(n.address===0x2200||n.address===0x2300)));
  const loop=callSpider(jumps,jumpLabels,0x2100);assert(loop.edges.some(e=>e.kind==='jr'&&e.sites.includes(0x2100)),'Signed DJNZ loop must be included');
+ const continuations=Array(65536).fill(0);continuations[0x8743]=0x28;continuations[0x8744]=0x18;continuations[0x8745]=0xc9;continuations[0x875d]=0xc9;
+ const continuationLabels=[{...label(0x8734,0x8768,'LABEL'),name:'REENTRY_PARAMETER_POINT'},{...label(0x875d,0x875d,'LABEL'),name:'CONTINUATION_GATE'}];
+ const destination=callSpider(continuations,continuationLabels,0x875d),source=callSpider(continuations,continuationLabels,0x8743);
+ const ancestor=destination.nodes.find(n=>n.layer===-1&&n.address===0x8743);assert(ancestor?.siteOnly,'Unknown procedure boundary must remain marked as a candidate');assert.equal(ancestor.name,'REENTRY_PARAMETER_POINT+15');assert.equal(ancestor.name,source.root.name,'Known symbol name must not change when caller becomes center');assert(source.nodes.some(n=>n.layer===1&&n.name==='CONTINUATION_GATE'));
  console.log('PASS two levels each direction, conditional CALL and RST, caller sites, containing procedure, candidate marking, data and operand exclusion, recursion and limits');
 }finally{await server.close();}

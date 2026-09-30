@@ -16,7 +16,7 @@ export function callSpider(memory:number[],labels:Label[],address:number,snapsho
  const rootAddress=rootLabel?.address??address;
  const node=(target:number,layer:number,siteOnly=false):SpiderNode=>{
   const label=active.find(l=>l.address===target&&l.type!=='COMMENT');const symbol=resolveSymbol(target,'cpu',active,snapshot);
-  return {id:layer+':'+target+':'+siteOnly,address:target,layer,siteOnly,name:siteOnly?'Переход из $'+target.toString(16).toUpperCase().padStart(4,'0'):label?.name||symbol?.name||'$'+target.toString(16).toUpperCase().padStart(4,'0'),title:label?labelTitle(label):'',description:label?labelDescription(label):symbol?.description||''};
+  return {id:layer+':'+target+':'+siteOnly,address:target,layer,siteOnly,name:label?.name||symbol?.name||(siteOnly?'Переход из $':'$')+target.toString(16).toUpperCase().padStart(4,'0'),title:label?labelTitle(label):'',description:label?labelDescription(label):symbol?.description||''};
  };
  const root=node(rootAddress,0),nodes:SpiderNode[]=[root],edges:SpiderEdge[]=[];
  const decoded=new Map<number,{sites:number;target:number;kind:SpiderEdgeKind}[]>();
