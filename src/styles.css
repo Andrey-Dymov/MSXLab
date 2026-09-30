@@ -434,3 +434,10 @@
 
 :root:not([data-theme=light]) .code-table td .assembly-symbol.assembly-symbol-library{color:#c3a1ed}
 [data-theme=light] .code-table td .assembly-symbol.assembly-symbol-library{color:#8b55b5}
+.debug-table .label-section-row>td{max-width:none;padding:0;background:#303640;border-top:1px solid #69758555;border-bottom:1px solid #69758533;overflow:visible}
+.label-section-row button{width:100%;padding:6px 8px;color:#d4e0ee;gap:7px;text-align:left}
+.label-section-row button span{margin-left:auto;font-size:10px;opacity:.7}
+[data-theme=light] .debug-table .label-section-row>td{background:#edf1f6;border-color:#d5dde7}
+[data-theme=light] .label-section-row button{color:#445a74}
+.shared-label-section>summary{padding:5px 8px;background:#303640;color:#d4e0ee;cursor:pointer}
+[data-theme=light] .shared-label-section>summary{background:#edf1f6;color:#445a74}
