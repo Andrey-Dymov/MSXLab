@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {mergeSameAddressLabels,labelAddressKey} from '../src/backend/labelMerge.js';
+const label=(id,type,end,extra={})=>({id,type,end,name:id,address:0x8734,space:'cpu',title:'',description:id+' details',comment:id+' details',...extra});
+const input=[label('entry','LABEL',0x8734),label('action','COMMENT',0x8744,{aiRole:'action',title:'Передача параметра и проверка результата'}),label('group','COMMENT',0x8768,{aiRole:'group',title:'Проверяемый цикл обработки данных'})];
+const result=mergeSameAddressLabels(input);assert.equal(result.length,1);assert.equal(result[0].id,'entry');assert.equal(result[0].type,'LABEL');assert.equal(result[0].end,0x8768);assert.equal(result[0].title,'Проверяемый цикл обработки данных');
+for(const l of input)assert(result[0].description.includes(l.description));assert.equal(result[0].mergedAnnotations.length,3);assert.equal(input[0].end,0x8734);assert.deepEqual(mergeSameAddressLabels(result),result);
+const proc=mergeSameAddressLabels([label('proc','PROC',0x8740),label('wide','COMMENT',0x8800)]);assert.equal(proc[0].end,0x8740);assert.equal(proc[0].mergedAnnotations.find(l=>l.id==='wide').end,0x8800);
+const data=mergeSameAddressLabels([label('word','DATA DW',0x8735),label('wide','COMMENT',0x8800)]);assert.equal(data[0].end,0x8735);
+const unknown=mergeSameAddressLabels([label('unknown','PROC',0x8734,{extentUnknown:true}),label('body','COMMENT',0x8744)]);assert.equal(unknown[0].extentUnknown,true);assert.equal(unknown[0].end,0x8734);
+const scoped=[label('a','LABEL',0x8734,{memoryScope:{primary:1,secondary:null}}),label('b','LABEL',0x8734,{memoryScope:{primary:2,secondary:null}}),label('bank','LABEL',0x8734,{memoryScope:{primary:1,secondary:null,bank:1}}),label('vram','LABEL',0x8734,{space:'vram'})];assert.equal(mergeSameAddressLabels(scoped).length,4);assert.equal(new Set(scoped.map(labelAddressKey)).size,4);
+assert.equal(mergeSameAddressLabels([label('generic','DATA',0x8735),label('proc','PROC',0x8740)])[0].type,'PROC');
+console.log('PASS same-address merging, type priorities, group titles, ranges, archived originals, scope separation, immutability and idempotence');

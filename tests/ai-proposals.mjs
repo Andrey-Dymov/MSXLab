@@ -8,6 +8,6 @@ try{
  assert.deepEqual(uniqueProposals(items,[]).map(x=>x.type),['PROC','COMMENT']);
  assert.deepEqual(uniqueProposals([...items].reverse(),[]).map(x=>x.type),['PROC','COMMENT']);
  assert.equal(uniqueProposals(items,[{...item(0x8774,'LABEL'),space:'cpu'}]).length,1);
- assert.equal(uniqueProposals(items,[{...item(0x8774,'COMMENT'),space:'cpu',aiRole:'summary'}]).length,2);
+ assert.equal(uniqueProposals(items,[{...item(0x8774,'COMMENT'),space:'cpu',aiRole:'summary'}]).length,1);
  console.log('PASS proposal priorities and existing-label protection');
 }finally{await server.close();}

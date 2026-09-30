@@ -9,7 +9,7 @@ export function proposalPriority(type:string){
 }
 /** One new annotation per start address; existing user annotations are preserved. */
 export function uniqueProposals(items:AiSuggestion[],labels:Label[],scope?:MemoryScope){
- const existing=labels.filter(l=>l.space==='cpu'&&sameScope(l.memoryScope,scope)&&l.aiRole!=='summary');
+ const existing=labels.filter(l=>l.space==='cpu'&&sameScope(l.memoryScope,scope));
  const chosen=new Map<number,AiSuggestion>();
  for(const item of items){
   if(existing.some(l=>l.address===item.address||l.name===item.name))continue;

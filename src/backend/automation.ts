@@ -1,3 +1,4 @@
+import {labelAddressKey} from './labelMerge.js';
 import {store,command,updateProject,flushResearch} from '../state/debugger';
 import type {Snapshot,Label} from './types';
 type Call=(name:string,args?:any)=>Promise<any>;
@@ -59,7 +60,7 @@ export async function automation(name:string,args:any,call:Call):Promise<unknown
    if(raw.title!==undefined&&(typeof raw.title!=='string'||raw.title.length>500)||raw.description!==undefined&&(typeof raw.description!=='string'||raw.description.length>20000))throw Error('Invalid label text');
    if(raw.aiRole!==undefined&&!['symbol','group','action','summary'].includes(raw.aiRole))throw Error('Invalid label role');
    const label:Label={id,...(raw.aiRole!==undefined?{aiRole:raw.aiRole}:{}),name:raw.name.trim(),comment:raw.description??raw.comment,...(raw.title!==undefined?{title:raw.title}:{}),description:raw.description??raw.comment,space:raw.space,type:raw.type,address:raw.address,end:raw.end,...(raw.memoryScope?{memoryScope:raw.memoryScope}:{})};const i=next.findIndex(l=>l.id===id);if(i<0)next.push(label);else next[i]={...next[i],...label};
-  }check();updateProject({labels:next});await flushResearch();undo={project,session,before,after:JSON.stringify(next)};return reply({saved:true,ids:[...ids]});
+  }check();updateProject({labels:next});await flushResearch();const saved=store.get().project!.labels;undo={project,session,before,after:JSON.stringify(saved)};return reply({saved:true,ids:[...new Set(next.filter(l=>ids.has(l.id)).map(l=>saved.find(item=>labelAddressKey(item)===labelAddressKey(l))!.id))]});
  }
  if(name==='undoResearch'){if(!undo||undo.project!==project||undo.session!==session)throw Error('No research undo for this session');if(JSON.stringify(store.get().project!.labels)!==undo.after)throw Error('Labels changed since API edit; undo refused');updateProject({labels:undo.before});await flushResearch();undo=null;return reply({restored:true});}
  throw Error('Unsupported automation command');
