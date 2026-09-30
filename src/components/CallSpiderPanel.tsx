@@ -1,4 +1,4 @@
-import {useMemo,useState,useRef,useLayoutEffect,useId} from 'react';
+import {useMemo,useState,useRef,useLayoutEffect,useEffect,useId} from 'react';
 import {ArrowUpRight,Minus,Plus,Scan,Maximize2,MousePointer2,History,ChevronLeft,ChevronRight} from 'lucide-react';
 import {useDebugger,select} from '../state/debugger';
 import {useOpenView} from '../state/panelActions';
@@ -14,6 +14,10 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  const [dragging,setDragging]=useState(false);
  const [history,setHistory]=useState<HistoryEntry[]>([]),[historyIndex,setHistoryIndex]=useState(-1);
  const historyRef=useRef<{entries:HistoryEntry[];index:number;project?:string}>({entries:[],index:-1});
+ const persistence=useRef<{timer?:ReturnType<typeof setTimeout>;key?:string;value?:string}>({});
+ function flushHistory(){const pending=persistence.current;if(pending.timer)clearTimeout(pending.timer);pending.timer=undefined;if(pending.key&&pending.value){void window.desktop?.savePreference?.(pending.key,pending.value).catch(()=>{});pending.key=undefined;pending.value=undefined;}}
+ function persistHistory(){const state=historyRef.current;if(!state.project)return;const key='msxlab.call-spider-history.'+state.project,value=JSON.stringify({entries:state.entries,index:state.index});try{localStorage.setItem(key,value);}catch{}const pending=persistence.current;if(pending.key&&pending.key!==key)flushHistory();if(pending.timer)clearTimeout(pending.timer);pending.key=key;pending.value=value;pending.timer=setTimeout(flushHistory,200);}
+ useEffect(()=>{window.addEventListener('pagehide',flushHistory);return()=>{window.removeEventListener('pagehide',flushHistory);flushHistory();};},[]);
  const restoredView=useRef<HistoryEntry|null>(null);
  const marker=useId().replaceAll(':','');
  const address=follow&&s.space==='cpu'?s.selected:center;
@@ -30,13 +34,20 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  useLayoutEffect(()=>{
   if(!graph)return;
   const state=historyRef.current;
-  if(state.project!==s.project?.id){state.entries=[];state.index=-1;state.project=s.project?.id;restoredView.current=null;}
+  if(state.project!==s.project?.id){
+   flushHistory();state.entries=[];state.index=-1;state.project=s.project?.id;restoredView.current=null;
+   try{const saved=JSON.parse(localStorage.getItem('msxlab.call-spider-history.'+state.project)||'null');
+    if(Array.isArray(saved?.entries)){state.entries=saved.entries.filter((entry:HistoryEntry)=>Number.isInteger(entry?.address)&&entry.address>=0&&entry.address<=65535&&typeof entry.name==='string'&&Number.isFinite(entry.zoom)&&entry.zoom>=.15&&entry.zoom<=1.5&&Number.isFinite(entry.left)&&entry.left>=0&&Number.isFinite(entry.top)&&entry.top>=0).slice(-50);state.index=Math.max(0,Math.min(state.entries.length-1,Number.isInteger(saved.index)?saved.index:state.entries.length-1));
+     const entry=state.entries[state.index];if(entry?.address===graph.root.address){restoredView.current={...entry};setZoom(entry.zoom);}else state.index=state.entries.length-1;
+    }
+   }catch{}
+  }
   if(state.entries[state.index]?.address!==graph.root.address){
    restoredView.current=null;
-   state.entries=[...state.entries.slice(0,state.index+1),{address:graph.root.address,name:graph.root.name,zoom,left:0,top:0}].slice(-30);
+   state.entries=[...state.entries.slice(0,state.index+1),{address:graph.root.address,name:graph.root.name,zoom,left:0,top:0}].slice(-50);
    state.index=state.entries.length-1;
   }
-  setHistory([...state.entries]);setHistoryIndex(state.index);
+  setHistory([...state.entries]);setHistoryIndex(state.index);persistHistory();
  },[graph?.root.address,s.project?.id]);
  useLayoutEffect(()=>{
   const scroll=viewport.current;if(!scroll)return;
@@ -46,8 +57,8 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
   const observer=new ResizeObserver(revealCenter);observer.observe(scroll);
   return ()=>observer.disconnect();
  },[graph?.root.address,zoom,height]);
- function rememberView(){const entry=historyRef.current.entries[historyRef.current.index],scroll=viewport.current;if(entry&&scroll){entry.zoom=zoom;entry.left=scroll.scrollLeft;entry.top=scroll.scrollTop;}}
- function visit(index:number){rememberView();const state=historyRef.current,entry=state.entries[index];if(!entry)return;state.index=index;restoredView.current={...entry};setHistoryIndex(index);setZoom(entry.zoom);setCenter(entry.address);select(entry.address);}
+ function rememberView(){const entry=historyRef.current.entries[historyRef.current.index],scroll=viewport.current;if(entry&&scroll){entry.zoom=zoom;entry.left=scroll.scrollLeft;entry.top=scroll.scrollTop;persistHistory();}}
+ function visit(index:number){rememberView();const state=historyRef.current,entry=state.entries[index];if(!entry)return;state.index=index;persistHistory();restoredView.current={...entry};setHistoryIndex(index);setZoom(entry.zoom);setCenter(entry.address);select(entry.address);}
  function focus(node:SpiderNode){rememberView();restoredView.current=null;setCenter(node.address);select(node.address);}
  function go(node:SpiderNode){select(node.address);window.dispatchEvent(new CustomEvent('msxlab:panel-popup',{detail:''}));open('disassembler',{fixedAddress:node.address,followPC:false});window.dispatchEvent(new CustomEvent('msxlab:assembly-entry',{detail:{address:node.address}}));}
  if(!graph)return <p className="panel-message">{tr('Загрузите проект для просмотра дерева вызовов.')}</p>;

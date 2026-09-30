@@ -34,5 +34,11 @@ try{
  await history.getByRole('button',{name:'Назад',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='PROCESS_KEYBOARD_INPUT');
  const restored=await page.locator('.call-spider-scroll').evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}));assert.deepEqual(restored,savedView,'Returning must restore the previous map position');
  await page.screenshot({path:'/tmp/msxlab-call-spider-history.png'});
- await page.getByTitle('Открыть в большом окне',{exact:true}).click();assert.equal(await page.evaluate(()=>window.spiderExpanded),true);assert.deepEqual(errors,[]);console.log('PASS browser: five layers, fit, node navigation, recenter, expand, no runtime errors; screenshot /tmp/msxlab-call-spider.png');
+ await page.getByTitle('Открыть в большом окне',{exact:true}).click();assert.equal(await page.evaluate(()=>window.spiderExpanded),true);
+ for(let i=0;i<55;i++){await page.evaluate(address=>window.spiderTest.select(address),0x6000+i*16);await page.waitForFunction(address=>document.querySelector('.spider-root code')?.textContent==='$'+address.toString(16).toUpperCase(),0x6000+i*16);}
+ assert.equal(await history.locator('div>button').count(),50,'Keep only 50 visits');
+ const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('msxlab.call-spider-history.fixture')));assert.equal(stored.entries.length,50);assert.equal(stored.entries.at(-1).address,0x6360);
+ await page.reload();await page.locator('.spider-root').waitFor();assert.equal(await history.locator('div>button').count(),50,'History must survive a new session');
+ assert.ok(await history.getByTitle('$6360 · $6360',{exact:true}).count());await history.getByTitle('$6360 · $6360',{exact:true}).click();await page.waitForFunction(()=>document.querySelector('.spider-root code')?.textContent==='$6360');
+assert.deepEqual(errors,[]);console.log('PASS browser: five layers, fit, node navigation, recenter, expand, no runtime errors; screenshot /tmp/msxlab-call-spider.png');
 }finally{await browser?.close();await server?.close();await fs.unlink(fixture).catch(()=>{});await fs.unlink('tests/.call-spider-test.html').catch(()=>{});}
