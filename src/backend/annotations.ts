@@ -20,6 +20,14 @@ export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{h
   if(showName||label.comment)result.push({id:label.id,labelType:label.type.toUpperCase(),name:showName?label.name:'',description:label.comment,source:'Метки проекта',origin:'project',detail:`${label.type} · $${label.address.toString(16)}–$${label.end.toString(16)}`});
  }
  if(row.kind!=='code')return ordered(result);
+ const immediate=/^(?:LD (?:[ABCDEHL]|IX[HL]|IY[HL]|\(HL\)|\(I[XY][+-][0-9A-F]{2}\)),|(?:ADD|ADC|SBC) A,|(?:SUB|AND|OR|XOR|CP) )\$?([0-9A-F]{2})$/.exec(row.text);
+ if(immediate){
+  const value=parseInt(immediate[1],16);
+  if(value>=0x20&&value<=0x7e){
+   const character=String.fromCharCode(value).replaceAll('\\','\\\\').replaceAll("'","\\'");
+   result.push({id:'ascii-immediate',name:'',description:"'"+character+"'",source:'ASCII',origin:'reference',detail:'$'+immediate[1]+' · печатный символ ASCII'});
+  }
+ }
  if(options.dos&&/^CALL (?:\$)?0005$/.test(row.text)){
   const previous=rows[rows.indexOf(row)-1];
   const value=previous?.kind==='code'&&previous.address+previous.size===row.address&&previous.bytes.length===2&&previous.bytes[0]===14?previous.bytes[1]:undefined;

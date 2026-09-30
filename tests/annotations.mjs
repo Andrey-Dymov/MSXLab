@@ -17,6 +17,9 @@ try{
  assert.equal(resolveAnnotations(named,[named],{hideRangeComments:true})[0].description,'Project note');
  const mixed={...call,labels:['COMMENT','LABEL','DATA DW','PROC','AREA'].map((type,i)=>({...call.labels[0],id:String(i),type}))};
  assert.deepEqual(resolveAnnotations(mixed,[mixed]).map(x=>x.labelType),['AREA','PROC','DATA DW','LABEL','COMMENT']);
+ for(const [text,expected] of [['LD A,41',"'A'"],['LD C,26',"'&'"],['CP 20',"' '"],['LD (IX+01),42',"'B'"],['LD C,1A',undefined],['LD A,7F',undefined],['LD HL,0041',undefined],['JR $0041',undefined],['OUT (41),A',undefined]]){
+  const row={...ld,text,labels:[]};assert.equal(resolveAnnotations(row,[row]).find(e=>e.id==='ascii-immediate')?.description,expected);
+ }
  const out={address:0,size:2,bytes:[211,152],kind:'code',text:'OUT (98),A',labels:[]};
  assert(resolveAnnotations(out,[out]).some(e=>e.origin==='reference'));
  console.log('PASS: common annotation model, project comments, DOS context, unknown C, data, hardware ports');
