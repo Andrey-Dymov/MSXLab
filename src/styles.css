@@ -431,3 +431,6 @@
 [data-theme=light] .label-context-menu>button:hover{background:#deedfa}
 .label-context-menu>button:focus-visible{background:#39769d;color:#fff}
 [data-theme=light] .label-context-menu>button:focus-visible{background:#deedfa;color:#243c57}
+
+:root:not([data-theme=light]) .code-table td .assembly-symbol.assembly-symbol-library{color:#c3a1ed}
+[data-theme=light] .code-table td .assembly-symbol.assembly-symbol-library{color:#8b55b5}
