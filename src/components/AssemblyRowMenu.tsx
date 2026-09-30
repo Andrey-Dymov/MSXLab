@@ -1,0 +1,11 @@
+import {createPortal} from 'react-dom';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {hex} from '../backend/disassemble';
+import {t as tr} from '../i18n';
+export function AssemblyRowMenu({address,x,y,close,showLabel,edit,breakpoint}:{address:number;x:number;y:number;close:()=>void;showLabel?:()=>void;edit:()=>void;breakpoint?:()=>void}){
+ const menu=useRef<HTMLDivElement>(null),[position,setPosition]=useState({left:x,top:y});
+ useLayoutEffect(()=>{const r=menu.current?.getBoundingClientRect();if(r)setPosition({left:Math.max(8,Math.min(x,innerWidth-r.width-8)),top:Math.max(8,Math.min(y,innerHeight-r.height-8))});},[x,y]);
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape')close();};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[close]);
+ function action(fn:()=>void){close();fn();}
+ return createPortal(<><div className="label-context-dismiss" onMouseDown={close} onContextMenu={e=>{e.preventDefault();close();}}/><div className="label-context-menu" role="menu" aria-label={tr('Действия со строкой ассемблера')} style={position} ref={menu}><strong>${hex(address)}</strong><button role="menuitem" disabled={!showLabel} title={!showLabel?tr('Для этой строки ещё нет метки'):undefined} onClick={()=>showLabel&&action(showLabel)}>{tr('Показать в списке меток')}</button><button role="menuitem" onClick={()=>action(edit)}>{tr('Создать / редактировать метку')}</button>{breakpoint&&<button role="menuitem" onClick={()=>action(breakpoint)}>{tr('Включить / выключить точку останова')}</button>}</div></>,document.body);
+}
