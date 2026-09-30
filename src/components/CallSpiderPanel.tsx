@@ -24,7 +24,7 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  const height=Math.max(350,Math.max(...[-2,-1,1,2].map(layer=>graph?.nodes.filter(n=>n.layer===layer).length||0))*94+90),width=1400;
  const layout=useMemo(()=>{
   const positions=new Map<string,{x:number;y:number}>();
-  for(const layer of [-2,-1,0,1,2]){const nodes=graph?.nodes.filter(n=>n.layer===layer)||[];nodes.forEach((n,i)=>positions.set(n.id,{x:30+(layer+2)*280,y:height*(i+1)/(nodes.length+1)-37}));}
+  for(const layer of [-2,-1,0,1,2]){const nodes=graph?.nodes.filter(n=>n.layer===layer)||[];nodes.forEach((n,i)=>positions.set(n.id,{x:30+(layer+2)*280,y:height/2+(i-(nodes.length-1)/2)*94-37}));}
   return positions;
  },[graph,height]);
  useLayoutEffect(()=>{
