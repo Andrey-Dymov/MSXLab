@@ -11,7 +11,7 @@ try{
 
 
  const label=page.locator('[data-label-id="label-128"]');await label.waitFor();
- await label.getByRole('button',{name:'ИИ название PROC_128',exact:true}).click();
+ await page.locator('[data-address="33281"]').click({button:'right'});assert.equal(await page.getByRole('menuitem',{name:'ИИ название',exact:true}).count(),0,'Unnamed instruction must not rename its containing procedure');await page.keyboard.press('Escape');await page.locator('.assembly-label').filter({hasText:'PROC_128:'}).click({button:'right'});await page.getByRole('menuitem',{name:'ИИ название',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'ИИ название',exact:true});await dialog.getByText('RENAMED_PROCEDURE',{exact:true}).waitFor();await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
  await page.locator('.panel-body:not(.panel-labels) .assembly-label').filter({hasText:'RENAMED_PROCEDURE:'}).waitFor();
  const command=page.locator('[data-address="33284"] .assembly-command-code');assert.ok((await command.innerText()).includes('RENAMED_PROCEDURE'),'CALL must reflect rename without another snapshot');
