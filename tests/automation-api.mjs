@@ -4,7 +4,8 @@ import {stripTypeScriptTypes} from 'node:module';
 let state={project:{id:'test',labels:[]},session:1,snapshot:{cpu:[1,2],vram:[0,0],rom:[0,0],seq:1,registers:{PC:0},memorySlots:{columns:[]}}};
 let fail=false;const calls=[],engineCalls=[];
 globalThis.__automationMock={store:{get:()=>state},command:async (name,args)=>{engineCalls.push({name,args});return name==='snapshot'?structuredClone(state.snapshot):name==='capture'?'data:image/png;base64,test':{bytes:[3]};},updateProject:p=>Object.assign(state.project,p),flushResearch:async()=>{if(fail)throw Error('save failed');}};
-let source=fs.readFileSync('src/backend/automation.ts','utf8').replace("import {store,command,updateProject,flushResearch} from '../state/debugger';","const {store,command,updateProject,flushResearch}=globalThis.__automationMock;");
+const mergeUrl='data:text/javascript;base64,'+Buffer.from(fs.readFileSync('src/backend/labelMerge.js','utf8')).toString('base64');
+let source=fs.readFileSync('src/backend/automation.ts','utf8').replace("'./labelMerge.js'",JSON.stringify(mergeUrl)).replace("import dataFormats from '../data/data-formats.json';",'const dataFormats='+fs.readFileSync('src/data/data-formats.json','utf8')+';').replace("import {store,command,updateProject,flushResearch} from '../state/debugger';","const {store,command,updateProject,flushResearch}=globalThis.__automationMock;");
 const {automation}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(source)).toString('base64'));
 const call=async(name,args)=>{calls.push({name,args});return {status:'paused'};};
 const api=(name,args={})=>automation(name,args,call);
@@ -16,6 +17,7 @@ await api('markInitialState');assert.deepEqual(calls.pop(),{name:'saveCheckpoint
 await api('restartProject');assert.equal(calls.pop().name,'loadProject');
 const label={id:'x',name:'TEST',space:'cpu',type:'DATA',address:1,end:1,comment:'Test'};
 await api('upsertLabels',{labels:[label]});assert.equal(state.project.labels[0].name,'TEST');await api('undoResearch');assert.equal(state.project.labels.length,0);
+await api('upsertLabels',{labels:[{...label,type:'DATA MSG',dataFormat:'ascii'}]});assert.equal(state.project.labels[0].dataFormat,'ascii');await api('undoResearch');await assert.rejects(api('upsertLabels',{labels:[{...label,type:'DATA MSG',dataFormat:'hex16le'}]}),/format/);
 await assert.rejects(api('upsertLabels',{labels:[{...label,address:-1}]}),/address/);
 await assert.rejects(api('upsertLabels',{labels:[{...label,memoryScope:{primary:4,secondary:null}}]}),/slot/);
 await api('upsertLabels',{labels:[label]});state.project.labels[0].name='manual';await assert.rejects(api('undoResearch'),/changed/);

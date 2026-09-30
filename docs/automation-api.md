@@ -64,7 +64,8 @@ not an atomic timestamp across all panels. Use `apiCapabilities` for the support
 - `upsertLabels {labels:[{id?,name,comment,space,type,address,end,memoryScope?}]}`:
   validates all entries before saving; existing ID updates, absent ID creates UUID.
   Optional scope is `{primary,secondary:null|0..3,bank?:0..255}` and requires cpu.
-  Accepted types: PROC, DATA, COMMENT, AREA, LABEL, DATA DB, DATA DW.
+  Accepted types: PROC, DATA, COMMENT, AREA, LABEL, DATA DB, DATA DW, DATA MSG.
+  Optional `dataFormat` selects a supported panel format matching the label type (for example ASCII strings or little-endian words).
   CPU limits 64K, other spaces use current snapshot sizes. Up to 500 entries.
 - `undoResearch {}`: one-level undo of the last successful label operation, in the
   same project/session; refuses if labels changed since (including manual edits).
