@@ -10,6 +10,11 @@ try{
  assert.equal(resolveAnnotations(call,[call],{dos:true})[1].name,'BDOS');
  assert(!resolveAnnotations(call,[ld,call]).some(e=>e.id.startsWith('dos:')));
  assert.equal(resolveAnnotations({...call,kind:'data'},[ld,call],{dos:true}).length,1);
+ assert.equal(resolveAnnotations(call,[ld,call],{dos:true,hideRangeComments:true}).length,1);
+ const single={...call,labels:[{...call.labels[0],end:call.address}]};
+ assert.equal(resolveAnnotations(single,[single],{hideRangeComments:true})[0].description,'Project note');
+ const named={...call,labels:[{...call.labels[0],type:'LABEL'}]};
+ assert.equal(resolveAnnotations(named,[named],{hideRangeComments:true})[0].description,'Project note');
  const out={address:0,size:2,bytes:[211,152],kind:'code',text:'OUT (98),A',labels:[]};
  assert(resolveAnnotations(out,[out]).some(e=>e.origin==='reference'));
  console.log('PASS: common annotation model, project comments, DOS context, unknown C, data, hardware ports');
