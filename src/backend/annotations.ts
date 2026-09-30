@@ -16,7 +16,7 @@ function ordered(entries:Annotation[]){return entries.sort((a,b)=>annotationPrio
 export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{hideRangeComments?:boolean;dos?:boolean;snapshot?:Snapshot;labels?:Label[]}={}):Annotation[]{
  const result:Annotation[]=[];
  for(const label of row.labels){
-  if(options.hideRangeComments&&label.type.toUpperCase()==='COMMENT'&&label.end>label.address&&label.aiRole!=='action')continue;
+  if(options.hideRangeComments&&label.type.toUpperCase()==='COMMENT'&&label.end>label.address&&!['action','group'].includes(label.aiRole||''))continue;
   const showName=label.type!=='COMMENT'&&(label.address!==row.address||label.type==='AREA');
   if(showName||label.comment)result.push({id:label.id,labelType:label.type.toUpperCase(),name:showName?label.name:'',title:labelTitle(label),description:labelDescription(label),source:'Метки проекта',origin:'project',detail:`${label.type} · $${label.address.toString(16)}–$${label.end.toString(16)}`});
  }

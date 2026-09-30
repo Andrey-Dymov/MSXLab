@@ -18,3 +18,5 @@ assert.equal(typed.suggestions.length,3);assert.equal(typed.suggestions[0].exten
 assert.equal(typed.suggestions[2].end,0x8717);
 const separated=parse(JSON.stringify({title:'Проверка состояния экрана',analysis:'Сравнивает режим и возвращает флаги.',labels:[{...good,title:'Граница рабочей области',description:'Хранит адрес верхней границы для дальнейшей обработки.'}]}));
 assert.equal(separated.title,'Проверка состояния экрана');assert.equal(separated.suggestions[0].title,'Граница рабочей области');assert.equal(separated.suggestions[0].description,'Хранит адрес верхней границы для дальнейшей обработки.');
+
+const internalGroup=parse(JSON.stringify({analysis:'Итог',labels:[{...good,type:'COMMENT',role:'group',end:'BDBF'}]}));assert.equal(internalGroup.suggestions[0].type,'COMMENT');assert.equal(internalGroup.suggestions[0].role,'group');

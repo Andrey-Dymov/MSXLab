@@ -10,7 +10,7 @@ module.exports = function parseAssemblyResult(raw) {
   const address=parseInt(item.address.replace(/^(?:0x|\$)/i,''),16);
   const type=item.type||'LABEL',role=item.role||'symbol';
   if(!types.has(type)||!['group','action','symbol'].includes(role))continue;
-  if(role==='group'&&type!=='AREA'||role==='action'&&type!=='COMMENT')continue;
+  if(role==='group'&&!['AREA','COMMENT'].includes(type)||role==='action'&&type!=='COMMENT')continue;
   const extentUnknown=type==='PROC'&&item.end==null;
   let end=address;
   if(item.end!=null){if(typeof item.end!=='string'||!/^[0-9a-f]{4}$/i.test(item.end))continue;end=parseInt(item.end,16);}
