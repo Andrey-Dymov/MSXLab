@@ -1,3 +1,4 @@
+import {findProcedureEnd} from '../backend/procedure-end';
 import {t as tr} from '../i18n';
 import {StandardReference} from './StandardReference';
 import {t,useLanguage} from '../i18n';
@@ -7,7 +8,7 @@ import {createPortal} from 'react-dom';
 import {MemoryScope,MemorySourcePicker} from './PhysicalMemoryPanel';
 import {ProgramMap} from './ProgramMap';
 import {SelectionActions} from './SelectionActions';
-import {Settings,Map,MousePointer2,Crosshair,List,Tags,Play,ChevronRight,ArrowUp,ArrowDown,ChevronsUp,SquarePen,PanelTop} from 'lucide-react';
+import {ScanLine,Settings,Map,MousePointer2,Crosshair,List,Tags,Play,ChevronRight,ArrowUp,ArrowDown,ChevronsUp,SquarePen,PanelTop} from 'lucide-react';
 import {symbolizeInstruction} from '../backend/library';
 import {useOpenView} from '../state/panelActions';
 import {labelView} from '../backend/labelView';
@@ -27,19 +28,21 @@ function DisassemblerPanelCPU(){useLanguage();
  useEffect(()=>()=>store.set({hoverReference:undefined}),[]);const openView=useOpenView();const [follow,setFollow]=usePanelSetting('followPC',false);const [fixed,setFixed]=usePanelSetting<number|null>('fixedAddress',null);
  const [operands,setOperands]=usePanelSetting<'symbols'|'addresses'>('operandDisplay','symbols');
  const [mode,setMode]=usePanelSetting<'annotated'|'code'|'procedure'>('listingMode','annotated');const [limit,setLimit]=useState(300);const [editing,setEditing]=useState<Label|null>(null);
+ const [autoRange,setAutoRange]=useState<{start:number;end:number}|null>(null),[endMessage,setEndMessage]=useState('');
  const [selectedRows,setSelectedRows]=useState<number[]>([]);const rangeAnchor=useRef<number|null>(null);
  const ownSelection=useRef<number|null>(null),[selectionAddress,setSelectionAddress]=useState(s.selected);
- useEffect(()=>{if(ownSelection.current===s.selected&&s.space==='cpu'){ownSelection.current=null;return;}ownSelection.current=null;setSelectedRows([]);rangeAnchor.current=null;if(s.space==='cpu')setSelectionAddress(s.selected);},[s.selected,s.space,s.session]);
+ useEffect(()=>{if(ownSelection.current===s.selected&&s.space==='cpu'){ownSelection.current=null;return;}ownSelection.current=null;setAutoRange(null);setSelectedRows([]);rangeAnchor.current=null;if(s.space==='cpu')setSelectionAddress(s.selected);},[s.selected,s.space,s.session]);
  const address=follow?s.snapshot?.registers.PC??s.selected:fixed??selectionAddress;
  const visibleLabels=(s.project?.labels||[]).filter(l=>scopeMatches(l.memoryScope,l.address,s.snapshot));const index=researchIndex(visibleLabels);const proc=index.procedureAt(address),data=index.dataAt(address),block=mode==='procedure'?proc||data:data||proc;
  useEffect(()=>{setLimit(300);},[proc?.id,s.project?.id]);
  useEffect(()=>{setEditing(null);},[s.project?.id]);
  const rows=useMemo<ResearchRow[]>(()=>{
   if(!s.snapshot)return [];
+  if(autoRange)return researchListing(s.snapshot.cpu,autoRange.start,index,4096,autoRange.end);
   if(mode==='code')return disassemble(s.snapshot.cpu,address,512).filter(r=>r.address<(Math.floor(address/512)+1)*512).map(r=>({...r,kind:'code',labels:index.labelsIn(r.address,r.address+r.size)}));
   if(mode==='procedure'&&!proc)return [];
   return researchListing(s.snapshot.cpu,mode==='procedure'?proc!.address:address,index,mode==='procedure'?limit:512,mode==='procedure'?proc!.end:65535).filter(r=>mode==='procedure'||r.address<(Math.floor(address/512)+1)*512);
- },[s.snapshot,address,index,mode,proc,limit]);
+ },[s.snapshot,address,index,mode,proc,limit,autoRange]);
  const scrollRef=useRef<HTMLDivElement>(null),scrollLanding=useRef<'top'|'bottom'|null>(null);
  useEffect(()=>{const jump=(event:Event)=>{const target=(event as CustomEvent<{address:number}>).detail.address;if(!Number.isInteger(target))return;ownSelection.current=null;setFollow(false);setFixed(null);setSelectionAddress(target);setSelectedRows([]);rangeAnchor.current=null;scrollLanding.current='top';if(scrollRef.current)scrollRef.current.scrollTop=0;};window.addEventListener('msxlab:assembly-entry',jump);return()=>window.removeEventListener('msxlab:assembly-entry',jump);},[setFollow,setFixed]);
  const wheelState=useRef({time:0,locked:false,total:0,direction:0});
@@ -67,7 +70,14 @@ function DisassemblerPanelCPU(){useLanguage();
  const section=sections.filter(l=>l.address<=address&&l.end>=address).sort((a,b)=>(a.end-a.address)-(b.end-b.address))[0];
  const anchor=section?.address??address,previousSection=sections.filter(l=>l.address<anchor).at(-1),nextSection=sections.find(l=>l.address>anchor);
  function goSection(l:Label){if(mode==='procedure'&&l.type.toUpperCase()!=='PROC')setMode('annotated');go(l.address);}
- function go(n:number){setSelectedRows([]);rangeAnchor.current=null;ownSelection.current=null;setSelectionAddress(n);setFollow(false);setFixed(null);select(n);}
+ function go(n:number){setAutoRange(null);setEndMessage('');setSelectedRows([]);rangeAnchor.current=null;ownSelection.current=null;setSelectionAddress(n);setFollow(false);setFixed(null);select(n);}
+ function selectProcedure(){
+  if(!s.snapshot)return;const start=rows.find(r=>r.address<=s.selected&&r.address+r.size>s.selected)?.address??s.selected;
+  const range=findProcedureEnd(s.snapshot.cpu,start,visibleLabels);
+  if(!range){setEndMessage('Конец не найден: переходы неоднозначны или достигнут предел поиска.');return;}
+  const chosen=researchListing(s.snapshot.cpu,range.start,index,4096,range.end);
+  setFollow(false);setAutoRange(range);setSelectedRows(chosen.map(r=>r.address));rangeAnchor.current=start;setEndMessage('Выделено до $'+hex(range.end));
+ }
  function chooseRow(r:ResearchRow,event:React.MouseEvent){
   const primary=rows.find(x=>s.selected>=x.address&&s.selected<x.address+x.size)?.address;
   let next:number[],main=r.address;
@@ -78,6 +88,7 @@ function DisassemblerPanelCPU(){useLanguage();
  }
  return <><SelectionActions scrollContainer={scrollRef} rows={chosenRows} onAddLabel={()=>{const first=chosenRows[0],last=chosenRows.at(-1)!,c=s.snapshot?.memorySlots?.columns.find(c=>c.activePages.includes(first.address>>>14));setEditing({id:crypto.randomUUID(),name:'',type:'DATA',space:'cpu',address:first.address,end:last.address+last.size-1,comment:'',memoryScope:c?{primary:c.primary,secondary:c.secondary,...(c.bankCount?{bank:c.banks?.[first.address>>>14]}:{})}:undefined});}}/><AddressBar value={address} onGo={n=>{setFollow(false);setFixed(n);select(n);}}>
   <MemorySourcePicker assembly/>
+  <button title={tr("Выделить до конца процедуры · RET или внешний переход")} aria-label={tr("Выделить до конца процедуры")} disabled={!s.snapshot} onClick={selectProcedure}><ScanLine size={16}/></button>
   <button title={tr("Карта программы")} aria-label={tr("Карта программы")} onClick={()=>setMapOpen(true)}><Map size={16}/></button>
   <button aria-label={tr("Previous described block")} title={previousSection?tr("Предыдущий блок: ")+previousSection.name:tr("Предыдущий участок · $0200")} disabled={!previousSection&&address===0} onClick={()=>previousSection?goSection(previousSection):go(Math.max(0,(Math.ceil(address/512)-1)*512))}><ArrowUp size={16}/></button><button aria-label={tr("Next described block")} title={nextSection?tr("Следующий блок: ")+nextSection.name:tr("Следующий участок · $0200")} disabled={!nextSection&&(!rows.length||rows.at(-1)!.address+rows.at(-1)!.size>=65536)} onClick={()=>nextSection?goSection(nextSection):rows.length&&go(rows.at(-1)!.address+rows.at(-1)!.size)}><ArrowDown size={16}/></button>
   <button title={tr("Выполнить до выбранного адреса")} aria-label={tr("Run to selection")} disabled={!s.snapshot} onClick={()=>command('until',{address:s.selected})}><Play size={16}/></button>
@@ -87,6 +98,7 @@ function DisassemblerPanelCPU(){useLanguage();
   <label className="compact-tool-select" title={tr("Режим дизассемблера")}><List size={16}/>{" "}{tr("Вид")}{" "}<select aria-label={tr("Listing mode")} value={mode} onChange={e=>setMode(e.target.value as typeof mode)}><option value="annotated">{t("Код + данные")}</option><option value="procedure">{t("Процедура")}</option><option value="code">{t("Код")}</option></select></label>
   <label className="compact-tool-select" title={tr("Показывать имена или адреса")}><Tags size={16}/>{" "}{tr("Операнды")}{" "}<select aria-label={tr("Operand display")} value={operands} onChange={e=>setOperands(e.target.value as typeof operands)}><option value="symbols">{t("Имена")}</option><option value="addresses">{t("Адреса")}</option></select></label>
 </div></>,document.body)}
+ {endMessage&&<p className="panel-message">{endMessage}</p>}
  {s.project?.researchMismatch&&<div className="project-warning">{tr("Labels belong to another build. Verify the ranges or use Raw Z80.")}</div>}
  {index.containing(s.selected).filter(l=>l.type==='COMMENT'&&l.aiRole!=='action'&&l.end>l.address).map(l=><div key={l.id} className="procedure-context"><strong>{tr("Описание блока")}</strong> <span>${hex(l.address)}–${hex(l.end)} · {l.end-l.address+1}{" "}{tr("bytes")}</span><button title={tr("Редактировать описание блока")} onClick={()=>setEditing(l)}><SquarePen size={16}/></button><p>{l.comment}</p></div>)}
  {block&&<div className="procedure-context"><div><strong>{block.type} · {block.name}</strong> <span>${hex(block.address)}–${hex(block.end)} · {block.end-block.address+1}{" "}{tr("bytes · +$")}{hex(address-block.address)}</span><button title={tr("К началу блока")} aria-label={tr("Block start")} onClick={()=>go(block.address)}><ChevronsUp size={16}/></button><button title={tr("Редактировать блок")} aria-label={tr("Edit block")} onClick={()=>setEditing(block)}><SquarePen size={16}/></button><button title={tr("Открыть просмотрщик блока")} aria-label={tr("Open block view")} onClick={()=>{const view=labelView(block);openView(view.kind,view.preferences);}}><PanelTop size={16}/></button></div>{block.comment&&<p>{block.comment}</p>}{data&&proc&&mode!=='procedure'&&<small>{tr("Inside procedure")}{" "}{proc.name} · ${hex(proc.address)}–${hex(proc.end)}</small>}</div>}
