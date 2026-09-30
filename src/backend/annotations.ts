@@ -1,8 +1,9 @@
+import {labelTitle,labelDescription} from './labelText';
 import type {ResearchRow} from './research';
 import type {Label,Snapshot} from './types';
 import {symbolizeInstruction} from './library';
 import {dosFunctions,dosReferenceSource} from './dosReference';
-export interface Annotation {labelType?:string;id:string;name:string;description:string;source:string;detail?:string;origin:'project'|'reference'}
+export interface Annotation {title?:string;labelType?:string;id:string;name:string;description:string;source:string;detail?:string;origin:'project'|'reference'}
 function annotationPriority(entry:Annotation){
  const type=entry.labelType;
  if(type==='AREA')return 0;
@@ -17,7 +18,7 @@ export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{h
  for(const label of row.labels){
   if(options.hideRangeComments&&label.type.toUpperCase()==='COMMENT'&&label.end>label.address&&label.aiRole!=='action')continue;
   const showName=label.type!=='COMMENT'&&(label.address!==row.address||label.type==='AREA');
-  if(showName||label.comment)result.push({id:label.id,labelType:label.type.toUpperCase(),name:showName?label.name:'',description:label.comment,source:'Метки проекта',origin:'project',detail:`${label.type} · $${label.address.toString(16)}–$${label.end.toString(16)}`});
+  if(showName||label.comment)result.push({id:label.id,labelType:label.type.toUpperCase(),name:showName?label.name:'',title:labelTitle(label),description:labelDescription(label),source:'Метки проекта',origin:'project',detail:`${label.type} · $${label.address.toString(16)}–$${label.end.toString(16)}`});
  }
  if(row.kind!=='code')return ordered(result);
  const immediate=/^(?:LD (?:[ABCDEHL]|IX[HL]|IY[HL]|\(HL\)|\(I[XY][+-][0-9A-F]{2}\)),|(?:ADD|ADC|SBC) A,|(?:SUB|AND|OR|XOR|CP) )\$?([0-9A-F]{2})$/.exec(row.text);

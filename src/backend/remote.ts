@@ -45,7 +45,7 @@ export async function remote(commandName:string,args:any={}){
   if(args.space!==undefined&&!['cpu','vram','rom'].includes(args.space))throw Error('Unknown memory space');
   if(args.query!==undefined&&typeof args.query!=='string'||args.type!==undefined&&typeof args.type!=='string')throw Error('Query and type must be strings');
   if(commandName==='readLabels'){
-   const query=(args.query||'').toLowerCase();const labels=s.project.labels.filter(l=>(!args.space||l.space===args.space)&&(!args.type||l.type===args.type.toUpperCase())&&(args.address===undefined||l.address<=args.address&&l.end>=args.address)&&(!query||(l.name+' '+l.comment).toLowerCase().includes(query)));
+   const query=(args.query||'').toLowerCase();const labels=s.project.labels.filter(l=>(!args.space||l.space===args.space)&&(!args.type||l.type===args.type.toUpperCase())&&(args.address===undefined||l.address<=args.address&&l.end>=args.address)&&(!query||(l.name+' '+(l.title||'')+' '+(l.description??l.comment)).toLowerCase().includes(query)));
    return {project:s.project.id,total:labels.length,offset,labels:labels.slice(offset,offset+limit).map(l=>({...l,length:l.end-l.address+1}))};
   }
   if(args.space!==undefined&&args.space!=='cpu')throw Error('Code analysis uses CPU memory');if(args.address!==undefined&&args.address>65535)throw Error('Invalid CPU address');

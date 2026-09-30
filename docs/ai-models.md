@@ -23,3 +23,5 @@ configured model. Authentication failures (401/403) stop immediately. No prompt,
 endpoint or output-contract changes are required for this WaveSpeed setup.
 
 Official model reference: https://developers.openai.com/api/docs/models/gpt-6-luna
+
+Метки имеют отдельные поля `title` (короткий заголовок) и `description` (полное описание). Старое `comment` сохраняется для совместимости. При загрузке старого проекта тексты переносятся без потерь, перед изменением создаётся копия в `research/backups`. Общие комментарии с ролью `summary` объединяются с единственной PROC/AREA на том же адресе и в том же пространстве/слоте. Комментарии действий остаются отдельными. Ответ анализа содержит `title`, `analysis` и предложения с `title`/`description`; итог сохраняется в описании основной метки.

@@ -27,19 +27,19 @@ export function parseLabels(text:string):LabelImport {
   const end=legacy?(row.endAddressHex?hexValue(row.endAddressHex):Number.isFinite(length)&&length>0?Number(address)+length-1:address):row.end??address;
   const space=legacy?row.source==='VRAM'?'vram':row.source==='ROM'?'rom':row.source===undefined||row.source==='MEM'?'cpu':null:row.space??'cpu';
   const max=space==='cpu'?65535:space==='vram'?131071:16777215;
-  if(!['cpu','vram','rom'].includes(space as string)||!Number.isInteger(address)||!Number.isInteger(end)||Number(address)<0||Number(end)<Number(address)||Number(end)>max||typeof row.name!=='string'||!row.name.trim()||row.name.length>500||typeof row.type!=='undefined'&&typeof row.type!=='string'||typeof row.comment!=='undefined'&&typeof row.comment!=='string'){
+  if(!['cpu','vram','rom'].includes(space as string)||!Number.isInteger(address)||!Number.isInteger(end)||Number(address)<0||Number(end)<Number(address)||Number(end)>max||typeof row.name!=='string'||!row.name.trim()||row.name.length>500||typeof row.type!=='undefined'&&typeof row.type!=='string'||typeof row.comment!=='undefined'&&typeof row.comment!=='string'||row.title!==undefined&&(typeof row.title!=='string'||row.title.length>500)||row.description!==undefined&&(typeof row.description!=='string'||row.description.length>20000)){
    result.issues.push(`Row ${i+1}: invalid name, space, address, range or text`);return;
   }
   if(row.screen!==undefined){const c=row.screen as Label['screen'];if(!c||typeof c.format!=='string'||!Number.isInteger(c.romBase)||c.romBase<0||c.romBase>65535||!Number.isInteger(c.halfMapTable)||c.halfMapTable<0||c.halfMapTable>65528){result.issues.push(`Row ${i+1}: invalid screen settings`);return;}}
   if(row.music!==undefined&&!validMusicBlock(row.music)){result.issues.push(`Row ${i+1}: invalid music settings`);return;}
   if(row.textProfile!==undefined&&!validTextProfile(row.textProfile)){result.issues.push(`Row ${i+1}: invalid text settings`);return;}
-  result.labels.push({textProfile:validTextProfile(row.textProfile)?row.textProfile:undefined,screen:row.screen as Label['screen'],music:validMusicBlock(row.music)?row.music:undefined,id:crypto.randomUUID(),name:row.name.trim(),address:Number(address),end:Number(end),space:space as Space,type:String(row.type||'LABEL').trim().toUpperCase(),comment:String(row.comment||'')});
+  result.labels.push({textProfile:validTextProfile(row.textProfile)?row.textProfile:undefined,screen:row.screen as Label['screen'],music:validMusicBlock(row.music)?row.music:undefined,id:crypto.randomUUID(),name:row.name.trim(),address:Number(address),end:Number(end),space:space as Space,type:String(row.type||'LABEL').trim().toUpperCase(),title:typeof row.title==='string'?row.title:undefined,description:typeof row.description==='string'?row.description:undefined,comment:String(row.description??row.comment??'')});
  });
  return result;
 }
 export const labelKey=(l:Label)=>JSON.stringify([l.space,l.address,l.type,l.name]);
 export function mergeLabels(existing:Label[],incoming:Label[],replace=false){
  const labels=[...existing];const positions=new Map(labels.map((l,i)=>[labelKey(l),i]));let added=0,updated=0,skipped=0;
- for(const row of incoming){const key=labelKey(row),pos=positions.get(key);if(pos===undefined){positions.set(key,labels.length);labels.push(row);added++;}else if(replace&&(labels[pos].end!==row.end||labels[pos].comment!==row.comment||JSON.stringify(labels[pos].music)!==JSON.stringify(row.music)||JSON.stringify(labels[pos].screen)!==JSON.stringify(row.screen)||JSON.stringify(labels[pos].textProfile)!==JSON.stringify(row.textProfile))){labels[pos]={...row,id:labels[pos].id};updated++;}else skipped++;}
+ for(const row of incoming){const key=labelKey(row),pos=positions.get(key);if(pos===undefined){positions.set(key,labels.length);labels.push(row);added++;}else if(replace&&(labels[pos].end!==row.end||labels[pos].comment!==row.comment||labels[pos].title!==row.title||labels[pos].description!==row.description||JSON.stringify(labels[pos].music)!==JSON.stringify(row.music)||JSON.stringify(labels[pos].screen)!==JSON.stringify(row.screen)||JSON.stringify(labels[pos].textProfile)!==JSON.stringify(row.textProfile))){labels[pos]={...row,id:labels[pos].id};updated++;}else skipped++;}
  return {labels:labels.sort((a,b)=>a.address-b.address),added,updated,skipped};
 }

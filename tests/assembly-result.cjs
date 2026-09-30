@@ -16,3 +16,5 @@ const typed=parse(JSON.stringify({analysis:'Итог',labels:[
 {...good,address:'8000',name:'WRONG',type:'BOGUS'}]}));
 assert.equal(typed.suggestions.length,3);assert.equal(typed.suggestions[0].extentUnknown,true);
 assert.equal(typed.suggestions[2].end,0x8717);
+const separated=parse(JSON.stringify({title:'Проверка состояния экрана',analysis:'Сравнивает режим и возвращает флаги.',labels:[{...good,title:'Граница рабочей области',description:'Хранит адрес верхней границы для дальнейшей обработки.'}]}));
+assert.equal(separated.title,'Проверка состояния экрана');assert.equal(separated.suggestions[0].title,'Граница рабочей области');assert.equal(separated.suggestions[0].description,'Хранит адрес верхней границы для дальнейшей обработки.');

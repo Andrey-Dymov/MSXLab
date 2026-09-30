@@ -1,3 +1,4 @@
+import {labelTooltip} from './labelText';
 import {scopeMatches} from './memoryScope';
 import raw from '../data/library.json';
 import type {Label,Snapshot} from './types';
@@ -11,7 +12,7 @@ for(const item of raw.entries){const e=item as LibraryEntry;if(!e.id||!e.name||!
 export const commonPatterns=library.filter((e):e is PatternEntry=>e.type==='pattern');
 export function resolveSymbol(address:number,space:SymbolEntry['space'],labels:Label[],snapshot?:Pick<Snapshot,'pages'|'memorySlots'>&Partial<Pick<Snapshot,'cpu'>>){
  const project=labels.filter(l=>scopeMatches(l.memoryScope,address,snapshot)&&l.space===space&&!['COMMENT','AREA'].includes(l.type.toUpperCase())&&l.address<=address&&l.end>=address).sort((a,b)=>Number(!!b.memoryScope)-Number(!!a.memoryScope)||Number(b.address===address)-Number(a.address===address)||(a.end-a.address)-(b.end-b.address)||a.id.localeCompare(b.id))[0];
- if(project)return {name:project.name+(address===project.address?'':'+'+(address-project.address)),description:project.comment,source:'Project',address};
+ if(project)return {name:project.name+(address===project.address?'':'+'+(address-project.address)),description:labelTooltip(project),source:'Project',address};
  const matches=library.filter((e):e is SymbolEntry=>e.type==='symbol'&&e.space===space&&address>=e.address&&address<e.address+e.length&&(e.scope!=='bios'||!!snapshot?.pages.some(p=>address>=p.start&&address<=p.end&&/BIOS/i.test(p.format))));
  matches.sort((a,b)=>Number(b.address===address)-Number(a.address===address)||a.length-b.length||a.id.localeCompare(b.id));const symbol=matches[0];
  if(!symbol&&snapshot?.cpu&&snapshot.pages.some(p=>address>=p.start&&address<=p.end&&/BIOS/i.test(p.format))){
