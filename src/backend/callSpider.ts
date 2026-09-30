@@ -3,8 +3,9 @@ import {findProcedureEnd} from './procedure-end';
 import {scopeMatches} from './memoryScope';
 import {resolveSymbol} from './library';
 import {labelTitle,labelDescription} from './labelText';
+import {labelSection,type LabelSection} from './labelSections';
 import type {Label,Snapshot} from './types';
-export interface SpiderNode {id:string;address:number;name:string;title:string;description:string;layer:number;siteOnly:boolean}
+export interface SpiderNode {id:string;address:number;name:string;title:string;description:string;layer:number;siteOnly:boolean;section:LabelSection}
 export type SpiderEdgeKind='call'|'jp'|'jr';
 export interface SpiderEdge {kind:SpiderEdgeKind;from:string;to:string;sites:number[];candidate:boolean}
 export function callSpider(memory:number[],labels:Label[],address:number,snapshot?:Snapshot,limit=24){
@@ -16,7 +17,7 @@ export function callSpider(memory:number[],labels:Label[],address:number,snapsho
  const rootAddress=rootLabel?.address??address;
  const node=(target:number,layer:number,siteOnly=false):SpiderNode=>{
   const label=active.find(l=>l.address===target&&l.type!=='COMMENT');const symbol=resolveSymbol(target,'cpu',active,snapshot);
-  return {id:layer+':'+target+':'+siteOnly,address:target,layer,siteOnly,name:label?.name||symbol?.name||(siteOnly?'Переход из $':'$')+target.toString(16).toUpperCase().padStart(4,'0'),title:label?labelTitle(label):'',description:label?labelDescription(label):symbol?.description||''};
+  return {id:layer+':'+target+':'+siteOnly,address:target,layer,siteOnly,section:labelSection(label||owner(target)||{id:'',name:'',address:target,end:target,space:'cpu',type:'LABEL',comment:''},snapshot),name:label?.name||symbol?.name||(siteOnly?'Переход из $':'$')+target.toString(16).toUpperCase().padStart(4,'0'),title:label?labelTitle(label):'',description:label?labelDescription(label):symbol?.description||''};
  };
  const root=node(rootAddress,0),nodes:SpiderNode[]=[root],edges:SpiderEdge[]=[];
  const decoded=new Map<number,{sites:number;target:number;kind:SpiderEdgeKind}[]>();
