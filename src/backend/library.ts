@@ -23,10 +23,13 @@ export function resolveSymbol(address:number,space:SymbolEntry['space'],labels:L
 }
 export function symbolizeInstruction(row:Instruction,labels:Label[],snapshot?:Pick<Snapshot,'pages'|'memorySlots'>&Partial<Pick<Snapshot,'cpu'>>){
  let expression:RegExp|undefined,space:SymbolEntry['space']='cpu';
+ const immediate=/^LD (?:HL|DE|BC|IX|IY),\$?[0-9A-F]{4}$/.test(row.text);
  if(row.target!==undefined)expression=/\$?[0-9A-F]+$/;
  else if(/^(IN|OUT)\b/.test(row.text)){expression=/(?<=\()\$?[0-9A-F]{2}(?=\))/;space='io';}
+ else if(immediate)expression=/\$?[0-9A-F]{4}$/;
  else expression=/(?<=\()\$?[0-9A-F]{4}(?=\))/;
  const match=expression.exec(row.text);if(!match)return undefined;
  const address=row.target??parseInt(match[0].replace('$',''),16),symbol=resolveSymbol(address,space,labels,snapshot);if(!symbol)return undefined;
+ if(immediate&&(symbol.source!=='Project'||!labels.some(l=>l.address===address&&l.space==='cpu'&&!['COMMENT','AREA'].includes(l.type.toUpperCase())&&scopeMatches(l.memoryScope,address,snapshot))))return undefined;
  return {...symbol,before:row.text.slice(0,match.index),after:row.text.slice(match.index+match[0].length)};
 }
