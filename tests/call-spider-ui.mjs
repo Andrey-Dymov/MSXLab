@@ -21,5 +21,18 @@ try{
  await page.getByRole('button',{name:'Вместить',exact:true}).click();await page.screenshot({path:'/tmp/msxlab-call-spider.png'});
  await page.getByRole('button',{name:'Открыть в ассемблере UPDATE_KEY_STATE',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.spiderOpened),{kind:'disassembler',preferences:{fixedAddress:0x3000,followPC:false}});
  await page.evaluate(()=>window.spiderTest.select(0x2000));await page.locator('.spider-root strong').filter({hasText:'PROCESS_KEYBOARD_INPUT'}).waitFor();await page.locator('.spider-node-main').filter({hasText:'UPDATE_KEY_STATE'}).first().click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='UPDATE_KEY_STATE');
+ const history=page.getByRole('complementary',{name:'История процедур'});
+ assert.ok(await history.locator('div>button').count()>=2);
+ await history.getByRole('button',{name:'Назад',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='PROCESS_KEYBOARD_INPUT');
+ await history.getByRole('button',{name:'Вперёд',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='UPDATE_KEY_STATE');
+ await history.getByTitle('PROCESS_KEYBOARD_INPUT · $2000',{exact:true}).last().click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='PROCESS_KEYBOARD_INPUT');
+ await page.getByRole('button',{name:'Увеличить',exact:true}).click();
+ await page.locator('.call-spider-scroll').evaluate(el=>{el.scrollLeft=100;el.scrollTop=25;});await page.waitForTimeout(100);
+ const savedView=await page.locator('.call-spider-scroll').evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}));
+ await page.locator('.spider-node-main').filter({hasText:'UPDATE_KEY_STATE'}).first().click();
+ await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='UPDATE_KEY_STATE');
+ await history.getByRole('button',{name:'Назад',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='PROCESS_KEYBOARD_INPUT');
+ const restored=await page.locator('.call-spider-scroll').evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}));assert.deepEqual(restored,savedView,'Returning must restore the previous map position');
+ await page.screenshot({path:'/tmp/msxlab-call-spider-history.png'});
  await page.getByTitle('Открыть в большом окне',{exact:true}).click();assert.equal(await page.evaluate(()=>window.spiderExpanded),true);assert.deepEqual(errors,[]);console.log('PASS browser: five layers, fit, node navigation, recenter, expand, no runtime errors; screenshot /tmp/msxlab-call-spider.png');
 }finally{await browser?.close();await server?.close();await fs.unlink(fixture).catch(()=>{});await fs.unlink('tests/.call-spider-test.html').catch(()=>{});}

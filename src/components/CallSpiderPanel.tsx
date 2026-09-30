@@ -1,16 +1,20 @@
 import {useMemo,useState,useRef,useLayoutEffect,useId} from 'react';
-import {ArrowUpRight,Minus,Plus,Scan,Maximize2,MousePointer2} from 'lucide-react';
+import {ArrowUpRight,Minus,Plus,Scan,Maximize2,MousePointer2,History,ChevronLeft,ChevronRight} from 'lucide-react';
 import {useDebugger,select} from '../state/debugger';
 import {useOpenView} from '../state/panelActions';
 import {usePanelSetting} from '../state/panelSettings';
 import {callSpider,type SpiderNode} from '../backend/callSpider';
 import {hex} from '../backend/disassemble';
 import {t as tr} from '../i18n';
+type HistoryEntry={address:number;name:string;zoom:number;left:number;top:number};
 export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  const s=useDebugger(),open=useOpenView(),viewport=useRef<HTMLDivElement>(null);
  const [follow,setFollow]=usePanelSetting('followSelection',true),[center,setCenter]=usePanelSetting('centerAddress',s.selected),[zoom,setZoom]=useState(.85),[limit,setLimit]=useState(24);
  const pan=useRef<{pointer:number;x:number;y:number;left:number;top:number}|null>(null);
  const [dragging,setDragging]=useState(false);
+ const [history,setHistory]=useState<HistoryEntry[]>([]),[historyIndex,setHistoryIndex]=useState(-1);
+ const historyRef=useRef<{entries:HistoryEntry[];index:number;project?:string}>({entries:[],index:-1});
+ const restoredView=useRef<HistoryEntry|null>(null);
  const marker=useId().replaceAll(':','');
  const address=follow&&s.space==='cpu'?s.selected:center;
  // Refresh intentionally; changes to the emulated RAM should not constantly move the diagram.
@@ -24,19 +28,33 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
   return positions;
  },[graph,height]);
  useLayoutEffect(()=>{
+  if(!graph)return;
+  const state=historyRef.current;
+  if(state.project!==s.project?.id){state.entries=[];state.index=-1;state.project=s.project?.id;restoredView.current=null;}
+  if(state.entries[state.index]?.address!==graph.root.address){
+   restoredView.current=null;
+   state.entries=[...state.entries.slice(0,state.index+1),{address:graph.root.address,name:graph.root.name,zoom,left:0,top:0}].slice(-30);
+   state.index=state.entries.length-1;
+  }
+  setHistory([...state.entries]);setHistoryIndex(state.index);
+ },[graph?.root.address,s.project?.id]);
+ useLayoutEffect(()=>{
   const scroll=viewport.current;if(!scroll)return;
-  function revealCenter(){scroll!.scrollLeft=Math.max(0,700*zoom-scroll!.clientWidth/2);scroll!.scrollTop=Math.max(0,height*zoom/2-scroll!.clientHeight/2);}
+  function revealCenter(){if(restoredView.current){scroll!.scrollLeft=restoredView.current.left;scroll!.scrollTop=restoredView.current.top;return;}scroll!.scrollLeft=Math.max(0,700*zoom-scroll!.clientWidth/2);scroll!.scrollTop=Math.max(0,height*zoom/2-scroll!.clientHeight/2);}
   revealCenter();
   // Docked panels receive their final size after mounting and can be resized later.
   const observer=new ResizeObserver(revealCenter);observer.observe(scroll);
   return ()=>observer.disconnect();
  },[graph?.root.address,zoom,height]);
- function focus(node:SpiderNode){setCenter(node.address);select(node.address);}
+ function rememberView(){const entry=historyRef.current.entries[historyRef.current.index],scroll=viewport.current;if(entry&&scroll){entry.zoom=zoom;entry.left=scroll.scrollLeft;entry.top=scroll.scrollTop;}}
+ function visit(index:number){rememberView();const state=historyRef.current,entry=state.entries[index];if(!entry)return;state.index=index;restoredView.current={...entry};setHistoryIndex(index);setZoom(entry.zoom);setCenter(entry.address);select(entry.address);}
+ function focus(node:SpiderNode){rememberView();restoredView.current=null;setCenter(node.address);select(node.address);}
  function go(node:SpiderNode){select(node.address);window.dispatchEvent(new CustomEvent('msxlab:panel-popup',{detail:''}));open('disassembler',{fixedAddress:node.address,followPC:false});window.dispatchEvent(new CustomEvent('msxlab:assembly-entry',{detail:{address:node.address}}));}
  if(!graph)return <p className="panel-message">{tr('Загрузите проект для просмотра дерева вызовов.')}</p>;
- return <><div className="panel-tools spider-tools"><button aria-pressed={follow} title={tr('Следовать за выбранной командой')} onClick={()=>{setCenter(address);setFollow(!follow);}}><MousePointer2 size={16}/>{tr('Следовать')}</button><span>{tr('Глубина: 2 ← процедура → 2')}</span><button title={tr('Обновить по текущей памяти')} onClick={()=>setRefresh(v=>v+1)}><Scan size={16}/></button><button aria-label={tr('Уменьшить')} onClick={()=>setZoom(z=>Math.max(.15,z-.1))}><Minus size={16}/></button><span>{Math.round(zoom*100)}%</span><button aria-label={tr('Увеличить')} onClick={()=>setZoom(z=>Math.min(1.5,z+.1))}><Plus size={16}/></button><button title={tr('Показать всё дерево')} onClick={()=>setZoom(Math.max(.15,Math.min(1,((viewport.current?.clientWidth||1000)-20)/width,((viewport.current?.clientHeight||600)-20)/height)))}><Scan size={16}/>{tr('Вместить')}</button><button title={tr('Открыть в большом окне')} onClick={onExpand}><Maximize2 size={16}/></button></div>
+ return <><div className="panel-tools spider-tools"><button aria-pressed={follow} title={tr('Следовать за выбранной командой')} onClick={()=>{setCenter(address);setFollow(!follow);}}><MousePointer2 size={16}/>{tr('Следовать')}</button><span>{tr('Глубина: 2 ← процедура → 2')}</span><button title={tr('Обновить по текущей памяти')} onClick={()=>setRefresh(v=>v+1)}><Scan size={16}/></button><button aria-label={tr('Уменьшить')} onClick={()=>{restoredView.current=null;setZoom(z=>Math.max(.15,z-.1));}}><Minus size={16}/></button><span>{Math.round(zoom*100)}%</span><button aria-label={tr('Увеличить')} onClick={()=>{restoredView.current=null;setZoom(z=>Math.min(1.5,z+.1));}}><Plus size={16}/></button><button title={tr('Показать всё дерево')} onClick={()=>setZoom(Math.max(.15,Math.min(1,((viewport.current?.clientWidth||1000)-20)/width,((viewport.current?.clientHeight||600)-20)/height)))}><Scan size={16}/>{tr('Вместить')}</button><button title={tr('Открыть в большом окне')} onClick={onExpand}><Maximize2 size={16}/></button></div>
  <div className="spider-summary"><strong>{graph.root.name}</strong><span>${hex(graph.root.address)}</span><span>{tr('Слева — кто вызывает · справа — кого вызывает')}</span></div>
- <div className={'call-spider-scroll'+(dragging?' spider-dragging':'')} ref={viewport} title={tr('Перетащите фон мышью, чтобы передвинуть карту')}
+ <div className="spider-workspace"><aside className="spider-history" aria-label={tr('История процедур')}><header><History size={14}/><span>{tr('История')}</span><button aria-label={tr('Назад')} disabled={historyIndex<=0} onClick={()=>visit(historyIndex-1)}><ChevronLeft size={14}/></button><button aria-label={tr('Вперёд')} disabled={historyIndex>=history.length-1} onClick={()=>visit(historyIndex+1)}><ChevronRight size={14}/></button></header><div>{history.map((entry,index)=><button key={index} aria-current={index===historyIndex?'step':undefined} title={entry.name+' · $'+hex(entry.address)} onClick={()=>visit(index)}><code>${hex(entry.address)}</code><span>{entry.name}</span></button>)}</div></aside>
+ <div className={'call-spider-scroll' +(dragging?' spider-dragging':'')} ref={viewport} onScroll={rememberView} title={tr('Перетащите фон мышью, чтобы передвинуть карту')}
  onPointerDown={event=>{if(event.button!==0||(event.target as HTMLElement).closest('button'))return;const scroll=event.currentTarget;pan.current={pointer:event.pointerId,x:event.clientX,y:event.clientY,left:scroll.scrollLeft,top:scroll.scrollTop};scroll.setPointerCapture(event.pointerId);setDragging(true);event.preventDefault();}}
  onPointerMove={event=>{const start=pan.current;if(!start||start.pointer!==event.pointerId)return;event.currentTarget.scrollLeft=start.left+start.x-event.clientX;event.currentTarget.scrollTop=start.top+start.y-event.clientY;}}
  onPointerUp={event=>{if(pan.current?.pointer===event.pointerId){pan.current=null;setDragging(false);event.currentTarget.releasePointerCapture(event.pointerId);}}}
@@ -44,5 +62,5 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  <svg width={width} height={height} aria-hidden="true"><defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs>{graph.edges.map((edge,i)=>{const from=layout.get(edge.from)!,to=layout.get(edge.to)!,x1=from.x+220,y1=from.y+37,x2=to.x,y2=to.y+37;return <path key={i} className={edge.candidate?'spider-candidate-edge':''} d={`M ${x1} ${y1} C ${x1+45} ${y1}, ${x2-45} ${y2}, ${x2} ${y2}`} markerEnd={`url(#${marker})`}><title>{edge.sites.map(a=>'$'+hex(a)).join(', ')}</title></path>;})}</svg>
  {[-2,-1,0,1,2].map(layer=><div key={layer} className="spider-layer-title" style={{left:30+(layer+2)*280}}>{tr(layer===0?'Текущая процедура':layer<0?'Вызывают':'Вызывает')}{layer!==0?' · '+Math.abs(layer):''}</div>)}
  {graph.nodes.map(node=>{const p=layout.get(node.id)!;const connected=graph.edges.filter(e=>e.from===node.id||e.to===node.id);return <div key={node.id} className={'spider-node '+(node.layer===0?'spider-root':node.layer<0?'spider-caller':'spider-callee')+(node.siteOnly?' spider-candidate':'')} style={{left:p.x,top:p.y}}><button className="spider-node-main" title={[node.name,node.title,node.description,tr('Нажмите, чтобы сделать центром дерева')].filter(Boolean).join('\n')} onClick={()=>focus(node)} onDoubleClick={()=>go(node)}><strong>{node.name}</strong><span>{node.title||node.description}</span><code>${hex(node.address)}{node.siteOnly?' · '+tr('место вызова'):''}</code></button><button className="spider-node-go" title={tr('Открыть в ассемблере')+' · '+connected.flatMap(e=>e.sites).map(a=>'$'+hex(a)).join(', ')} aria-label={tr('Открыть в ассемблере')+' '+node.name} onClick={()=>go(node)}><ArrowUpRight size={16}/></button></div>;})}
- </div></div></div><div className="spider-footer">{graph.edges.some(e=>e.candidate)&&<span>{tr('Пунктир — найденный вызов вне размеченной процедуры.')}</span>}{!graph.edges.length&&<span>{tr('Прямые вызовы не найдены.')}</span>}{graph.omitted>0&&<button onClick={()=>setLimit(n=>n+24)}>{tr('Показать больше связей')} · {graph.omitted}</button>}</div></>;
+ </div></div></div></div><div className="spider-footer">{graph.edges.some(e=>e.candidate)&&<span>{tr('Пунктир — найденный вызов вне размеченной процедуры.')}</span>}{!graph.edges.length&&<span>{tr('Прямые вызовы не найдены.')}</span>}{graph.omitted>0&&<button onClick={()=>setLimit(n=>n+24)}>{tr('Показать больше связей')} · {graph.omitted}</button>}</div></>;
 }
