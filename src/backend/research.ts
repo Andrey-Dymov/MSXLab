@@ -16,7 +16,7 @@ export function researchIndex(labels:Label[],space:Space='cpu'){
  const next=(values:number[],address:number)=>{let lo=0,hi=values.length;while(lo<hi){const mid=(lo+hi)>>>1;if(values[mid]<=address)lo=mid+1;else hi=mid;}return values[lo]??65536;};
  const labelsIn=(start:number,end:number)=>{let lo=0,hi=all.length;while(lo<hi){const mid=(lo+hi)>>>1;if(all[mid].address<start)lo=mid+1;else hi=mid;}const result:Label[]=[];for(let i=lo;i<all.length&&all[i].address<end;i++)result.push(all[i]);return result;};
  const containing=(address:number)=>specific(all.filter(l=>l.address<=address&&l.end>=address));
- const orderedProcedures=specific([...procedures]),orderedData=specific([...data]);
+ const orderedProcedures=specific(procedures.filter(l=>!l.extentUnknown)),orderedData=specific([...data]);
  const procedureAt=(address:number)=>orderedProcedures.find(l=>l.address<=address&&l.end>=address);
  const dataAt=(address:number)=>orderedData.find(l=>l.address<=address&&l.end>=address);
  const symbolAt=(address:number)=>{const exact=(starts.get(address)||[]).filter(l=>l.type.toUpperCase()!=='COMMENT');return exact.find(isProcedure)||exact.find(isData)||exact.find(l=>l.type==='LABEL')||exact[0];};

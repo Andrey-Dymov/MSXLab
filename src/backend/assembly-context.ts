@@ -6,7 +6,7 @@ import type {Label,Snapshot} from './types';
 export function assemblyContext(rows:ResearchRow[],labels:Label[],snapshot?:Snapshot){
  return rows.map(row=>{
   const symbol=row.kind==='code'?symbolizeInstruction(row,labels,snapshot):undefined;
-  const lines=[`${hex(row.address)}: ${symbol?symbol.before+symbol.name+symbol.after:row.text}`];
+  const lines=[`Байты команды: ${hex(row.address)}–${hex(row.address+row.size-1)}`,`${hex(row.address)}: ${symbol?symbol.before+symbol.name+symbol.after:row.text}`];
   if(symbol){
    lines.push(`Числовые операнды для проверки: ${row.text}`);
    lines.push(`Ссылка: ${symbol.name} = $${hex(symbol.address)}${symbol.description?' — '+symbol.description:''}`);

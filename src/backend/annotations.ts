@@ -6,7 +6,7 @@ export interface Annotation {id:string;name:string;description:string;source:str
 export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{hideRangeComments?:boolean;dos?:boolean;snapshot?:Snapshot;labels?:Label[]}={}):Annotation[]{
  const result:Annotation[]=[];
  for(const label of row.labels){
-  if(options.hideRangeComments&&label.type.toUpperCase()==='COMMENT'&&label.end>label.address)continue;
+  if(options.hideRangeComments&&label.type.toUpperCase()==='COMMENT'&&label.end>label.address&&label.aiRole!=='action')continue;
   const showName=label.type!=='COMMENT'&&(label.address!==row.address||label.type==='AREA');
   if(showName||label.comment)result.push({id:label.id,name:showName?label.name:'',description:label.comment,source:'Метки проекта',origin:'project',detail:`${label.type} · $${label.address.toString(16)}–$${label.end.toString(16)}`});
  }
