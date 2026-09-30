@@ -31,21 +31,38 @@ function DisassemblerPanelCPU(){useLanguage();
  const [selectionEnd,setSelectionEnd]=useState<number|null>(null),[endMessage,setEndMessage]=useState('');
  const [selectedRows,setSelectedRows]=useState<number[]>([]);const rangeAnchor=useRef<number|null>(null);
  const ownSelection=useRef<number|null>(null),[selectionAddress,setSelectionAddress]=useState(s.selected);
- useEffect(()=>{if(ownSelection.current===s.selected&&s.space==='cpu'){ownSelection.current=null;return;}ownSelection.current=null;setSelectionEnd(null);setSelectedRows([]);rangeAnchor.current=null;if(s.space==='cpu')setSelectionAddress(s.selected);},[s.selected,s.space,s.session]);
+ const loadedRows=useRef<ResearchRow[]>([]);
+ useEffect(()=>{if(ownSelection.current===s.selected&&s.space==='cpu'){ownSelection.current=null;return;}ownSelection.current=null;setSelectedRows([]);rangeAnchor.current=null;if(s.space==='cpu'){
+  setFollow(false);
+  if(!loadedRows.current.some(r=>s.selected>=r.address&&s.selected<r.address+r.size)){setSelectionEnd(null);setFixed(null);setSelectionAddress(s.selected);}
+ }},[s.selected,s.space,s.session]);
  const address=follow?s.snapshot?.registers.PC??s.selected:fixed??selectionAddress;
  const visibleLabels=(s.project?.labels||[]).filter(l=>scopeMatches(l.memoryScope,l.address,s.snapshot));const index=researchIndex(visibleLabels);const proc=index.procedureAt(address),data=index.dataAt(address),block=mode==='procedure'?proc||data:data||proc;
  useEffect(()=>{setLimit(300);},[proc?.id,s.project?.id]);
  useEffect(()=>{setEditing(null);},[s.project?.id]);
+ useEffect(()=>{if(mode==='procedure'&&s.space==='cpu'){if(proc&&s.selected>=proc.address&&s.selected<=proc.end)setLimit(n=>Math.max(n,s.selected-proc.address+1));else setMode('annotated');}},[s.selected,s.space,mode,proc?.id]);
  const rows=useMemo<ResearchRow[]>(()=>{
   if(!s.snapshot)return [];
   if(mode==='code')return disassemble(s.snapshot.cpu,address,selectionEnd===null?512:4096).filter(r=>r.address<Math.min(65536,Math.max((Math.floor(address/512)+1)*512,selectionEnd===null?0:selectionEnd+513))).map(r=>({...r,kind:'code',labels:index.labelsIn(r.address,r.address+r.size)}));
   if(mode==='procedure'&&!proc)return [];
   return researchListing(s.snapshot.cpu,mode==='procedure'?proc!.address:address,index,mode==='procedure'?limit:selectionEnd===null?512:4096,mode==='procedure'?proc!.end:65535).filter(r=>mode==='procedure'||r.address<Math.min(65536,Math.max((Math.floor(address/512)+1)*512,selectionEnd===null?0:selectionEnd+513)));
  },[s.snapshot,address,index,mode,proc,limit,selectionEnd]);
+ loadedRows.current=rows;
+ const [revealRequest,setRevealRequest]=useState(0);
  const scrollRef=useRef<HTMLDivElement>(null),scrollLanding=useRef<'top'|'bottom'|null>(null);
- useEffect(()=>{const jump=(event:Event)=>{const target=(event as CustomEvent<{address:number}>).detail.address;if(!Number.isInteger(target))return;ownSelection.current=null;setFollow(false);setFixed(null);setSelectionAddress(target);setSelectedRows([]);rangeAnchor.current=null;scrollLanding.current='top';if(scrollRef.current)scrollRef.current.scrollTop=0;};window.addEventListener('msxlab:assembly-entry',jump);return()=>window.removeEventListener('msxlab:assembly-entry',jump);},[setFollow,setFixed]);
+ useEffect(()=>{const jump=(event:Event)=>{const target=(event as CustomEvent<{address:number}>).detail.address;if(!Number.isInteger(target))return;setFollow(false);setRevealRequest(n=>n+1);if(!loadedRows.current.some(r=>target>=r.address&&target<r.address+r.size)){setSelectionEnd(null);setFixed(null);setSelectionAddress(target);}setSelectedRows([]);rangeAnchor.current=null;};window.addEventListener('msxlab:assembly-entry',jump);return()=>window.removeEventListener('msxlab:assembly-entry',jump);},[setFollow,setFixed]);
  const wheelState=useRef({time:0,locked:false,total:0,direction:0});
  useLayoutEffect(()=>{const node=scrollRef.current;if(node&&scrollLanding.current){node.scrollTop=scrollLanding.current==='bottom'?node.scrollHeight:0;scrollLanding.current=null;}},[address,limit,mode]);
+ useLayoutEffect(()=>{
+  if(s.space!=='cpu')return;const viewport=scrollRef.current;
+  const row=rows.find(r=>s.selected>=r.address&&s.selected<r.address+r.size);
+  const element=row&&viewport?.querySelector<HTMLElement>(`tr[data-address="${row.address}"]`);
+  if(!viewport||!element)return;
+  const bounds=viewport.getBoundingClientRect(),rect=element.getBoundingClientRect();
+  const top=bounds.top+viewport.clientTop,bottom=top+viewport.clientHeight;
+  if(rect.top<top)viewport.scrollTop+=rect.top-top;
+  else if(rect.bottom>bottom)viewport.scrollTop+=rect.height>viewport.clientHeight?rect.top-top:rect.bottom-bottom;
+ },[s.selected,s.space,address,limit,mode,revealRequest,rows[0]?.address,rows.at(-1)?.address]);
  function edgeWheel(event:React.WheelEvent<HTMLDivElement>){
   if(event.ctrlKey||event.metaKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY||!rows.length)return;
   const state=wheelState.current,now=performance.now(),direction=Math.sign(event.deltaY),node=event.currentTarget;
@@ -69,7 +86,7 @@ function DisassemblerPanelCPU(){useLanguage();
  const section=sections.filter(l=>l.address<=address&&l.end>=address).sort((a,b)=>(a.end-a.address)-(b.end-b.address))[0];
  const anchor=section?.address??address,previousSection=sections.filter(l=>l.address<anchor).at(-1),nextSection=sections.find(l=>l.address>anchor);
  function goSection(l:Label){if(mode==='procedure'&&l.type.toUpperCase()!=='PROC')setMode('annotated');go(l.address);}
- function go(n:number){setSelectionEnd(null);setEndMessage('');setSelectedRows([]);rangeAnchor.current=null;ownSelection.current=null;setSelectionAddress(n);setFollow(false);setFixed(null);select(n);}
+ function go(n:number){setEndMessage('');setSelectedRows([]);rangeAnchor.current=null;ownSelection.current=null;setFollow(false);setRevealRequest(v=>v+1);if(!rows.some(r=>n>=r.address&&n<r.address+r.size)){setSelectionEnd(null);setSelectionAddress(n);setFixed(null);}select(n);}
  function selectProcedure(){
   if(!s.snapshot)return;const start=rows.find(r=>r.address<=s.selected&&r.address+r.size>s.selected)?.address??s.selected;
   const range=findProcedureEnd(s.snapshot.cpu,start,visibleLabels);
@@ -108,7 +125,7 @@ function DisassemblerPanelCPU(){useLanguage();
   if(r.block?.type==='DATA MSXHEADER'&&r.size===16)return <tr key={r.address}><td>{hex(r.address)}</td><td colSpan={4}><MSXHeader bytes={r.bytes} address={r.address} onGo={go}/></td></tr>;
   const symbol=r.kind==='code'?symbolizeInstruction(r,visibleLabels,s.snapshot||undefined):undefined;const referenced=reference&&reference.address>=r.address&&reference.address<r.address+r.size;const bp=s.project?.breakpoints.some(b=>b.enabled&&b.address===r.address&&scopeMatches(b.memoryScope,r.address,s.snapshot));const target=r.target===undefined?undefined:index.symbolAt(r.target);const rowNames=r.labels.filter(l=>l.address===r.address&&!['COMMENT','AREA'].includes(l.type.toUpperCase()));
   const described=r.kind==='code'&&index.containing(r.address).some(l=>!!l.comment?.trim());
-  return <tr key={i} data-row-kind={r.kind} onMouseEnter={()=>store.set({hoverReference:r.kind==='code'?instructionReference(r,s.snapshot?.registers):null})} onMouseLeave={()=>store.set({hoverReference:undefined})} className={`${selectedRows.includes(r.address)?'multi-selected-row':''} ${referenced?'reference-target':''} ${s.selected>=r.address&&s.selected<r.address+r.size?'selected-row':''} ${s.snapshot?.registers.PC===r.address?'pc-row':''} ${r.kind==='data'?'data-row':''}`} onClick={e=>chooseRow(r,e)}>
+  return <tr key={i} data-address={r.address} data-row-kind={r.kind} onMouseEnter={()=>store.set({hoverReference:r.kind==='code'?instructionReference(r,s.snapshot?.registers):null})} onMouseLeave={()=>store.set({hoverReference:undefined})} className={`${selectedRows.includes(r.address)?'multi-selected-row':''} ${referenced?'reference-target':''} ${s.selected>=r.address&&s.selected<r.address+r.size?'selected-row':''} ${s.snapshot?.registers.PC===r.address?'pc-row':''} ${r.kind==='data'?'data-row':''}`} onClick={e=>chooseRow(r,e)}>
    <td><button disabled={r.kind==='data'} aria-label={tr("Breakpoint ")+hex(r.address)} onClick={e=>{e.stopPropagation();const existing=s.project?.breakpoints.find(b=>b.address===r.address&&scopeMatches(b.memoryScope,r.address,s.snapshot));const c=s.snapshot?.memorySlots?.columns.find(c=>c.activePages.includes(r.address>>>14));toggleBreakpoint(r.address,existing?existing.memoryScope:c?{primary:c.primary,secondary:c.secondary,...(c.bankCount?{bank:c.banks?.[r.address>>>14]}:{})}:undefined);}} className={bp?'breakpoint-dot':''}>{bp?'●':'·'}</button></td><td onDoubleClick={()=>setEditing(rowNames[0]||{id:crypto.randomUUID(),name:'',address:chosenRows.length>1?chosenRows[0].address:r.address,end:chosenRows.length>1?chosenRows.at(-1)!.address+chosenRows.at(-1)!.size-1:r.address+r.size-1,space:'cpu',type:r.kind==='data'?'DATA':'LABEL',comment:'',memoryScope:(()=>{const c=s.snapshot?.memorySlots?.columns.find(c=>c.activePages.includes(r.address>>>14));return c?{primary:c.primary,secondary:c.secondary,...(c.bankCount?{bank:c.banks?.[r.address>>>14]}:{})}:undefined;})()})} title={tr("Двойной клик — редактировать метку")}>{rowNames.map(l=><div className="assembly-label" key={l.id} title={'$'+hex(l.address)}>{l.name}:</div>)}<span className="instruction-address">{referenced&&<span className="reference-arrow" title={tr("Referenced by hovered or selected instruction")}>{reference?.kind==='branch'?'↪':'◇'}</span>}{hex(r.address)}</span></td><td className="instruction-bytes">{r.bytes.map(b=>hex(b,2)).join(' ')}</td>
    <td className={described?'assembly-described':undefined} title={[described?tr('Входит в область с описанием'):undefined,r.text,symbol?.name,symbol?.description,symbol?.source,target?.comment,r.note].filter(Boolean).join(' · ')}><span className="assembly-command-layout"><span className="assembly-command-code">{operands==='symbols'&&symbol?<>{symbol.before}<span className="assembly-symbol">{symbol.name}</span>{symbol.after}</>:r.text}{r.target!==undefined&&<button className="branch-target" title={'$'+hex(r.target)+(target?' · '+target.name:'')+(target?.comment?' · '+target.comment:'')} aria-label={tr("Jump to ")+hex(r.target)} onClick={e=>{e.stopPropagation();go(r.target!);}}> ↗</button>}</span>{r.ascii&&<span className="data-ascii"> {r.ascii}</span>}{r.kind==='boundary'&&<span className="boundary-warning">{" "}{tr("⚠ boundary")}</span>}</span></td>
    <td className="selection-anchor assembly-description"><StandardReference hideRangeComments row={r} rows={rows} dos={s.project?.kind==='dos'&&!!s.snapshot?.pages.some(p=>r.address>=p.start&&r.address<=p.end&&/ram/i.test(p.format))}/></td>
