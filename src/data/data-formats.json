@@ -1,0 +1,23 @@
+[
+ {"format":"ascii","type":"DATA MSG","caption":"Строка · ASCII","viewer":"text"},
+ {"format":"hex","type":"DATA DB","caption":"Байты · HEX","viewer":"memory"},
+ {"format":"hex16le","type":"DATA DW","caption":"Двухбайтовые значения · HEX, младший первым","viewer":"numbers"},
+ {"format":"hex16be","type":"DATA DW","caption":"Двухбайтовые значения · HEX, старший первым","viewer":"numbers"},
+ {"format":"u8","type":"DATA DEC1","caption":"Байты · без знака","viewer":"numbers"},
+ {"format":"s8","type":"DATA DB","caption":"Байты · со знаком","viewer":"numbers"},
+ {"format":"u16le","type":"DATA DEC2","caption":"Двухбайтовые числа · без знака, младший первым","viewer":"numbers"},
+ {"format":"s16le","type":"DATA DW","caption":"Двухбайтовые числа · со знаком, младший первым","viewer":"numbers"},
+ {"format":"u16be","type":"DATA DEC2","caption":"Двухбайтовые числа · без знака, старший первым","viewer":"numbers"},
+ {"format":"s16be","type":"DATA DW","caption":"Двухбайтовые числа · со знаком, старший первым","viewer":"numbers"},
+ {"format":"u32le","type":"DATA DB","caption":"Четырёхбайтовые числа · без знака","viewer":"numbers"},
+ {"format":"s32le","type":"DATA DB","caption":"Четырёхбайтовые числа · со знаком","viewer":"numbers"},
+ {"format":"f32le","type":"DATA DB","caption":"Дробные числа · Float32","viewer":"numbers"},
+ {"format":"bcd8","type":"DATA DB","caption":"BCD · один байт","viewer":"numbers"},
+ {"format":"bcd16le","type":"DATA DW","caption":"BCD · два байта, младший первым","viewer":"numbers"},
+ {"format":"bcd16be","type":"DATA DW","caption":"BCD · два байта, старший первым","viewer":"numbers"},
+ {"format":"bcd32le","type":"DATA DB","caption":"BCD · четыре байта, младший первым","viewer":"numbers"},
+ {"format":"bcd32be","type":"DATA DB","caption":"BCD · четыре байта, старший первым","viewer":"numbers"},
+ {"format":"bitmap1","type":"DATA BM1","caption":"Битовая графика · 1 бит","viewer":"bitmap"},
+ {"format":"bitmap2","type":"DATA BM2","caption":"Битовая графика · 2 бита","viewer":"bitmap"},
+ {"format":"bitmap4","type":"DATA BM4","caption":"Битовая графика · 4 бита","viewer":"bitmap"}
+]
