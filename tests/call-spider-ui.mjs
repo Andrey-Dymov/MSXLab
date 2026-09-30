@@ -10,6 +10,14 @@ try{
  server=await createServer({server:{host:'127.0.0.1',port:0}});await server.listen();
  const bundled=chromium.executablePath();const executablePath=await fs.access(bundled).then(()=>bundled).catch(()=>process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');browser=await chromium.launch({executablePath,headless:true});const page=await browser.newPage({viewport:{width:1280,height:700}});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());});await page.goto(server.resolvedUrls.local[0]+'tests/.call-spider-test.html');await page.locator('.spider-root').waitFor({timeout:10000}).catch(async error=>{console.log('Browser errors:',errors);console.log((await page.locator('body').innerText()).slice(0,1000));throw error;});
  assert.equal(await page.locator('.spider-layer-title').count(),5);assert.equal(await page.locator('.spider-root strong').innerText(),'PROCESS_KEYBOARD_INPUT');
+ await page.setViewportSize({width:650,height:700});
+ await page.waitForFunction(()=>{const root=document.querySelector('.spider-root').getBoundingClientRect(),view=document.querySelector('.call-spider-scroll').getBoundingClientRect();return root.left>=view.left&&root.right<=view.right;});
+ const before=await page.locator('.call-spider-scroll').evaluate(el=>el.scrollLeft);
+ const area=await page.locator('.call-spider-scroll').boundingBox();
+ await page.mouse.move(area.x+300,area.y+55);await page.mouse.down();await page.mouse.move(area.x+450,area.y+55,{steps:8});await page.mouse.up();
+ const after=await page.locator('.call-spider-scroll').evaluate(el=>el.scrollLeft);assert.ok(before-after>100,'Dragging the background must pan the map');
+ assert.equal(await page.locator('.spider-root strong').innerText(),'PROCESS_KEYBOARD_INPUT','Panning must not select another procedure');
+ await page.setViewportSize({width:1280,height:700});
  await page.getByRole('button',{name:'Вместить',exact:true}).click();await page.screenshot({path:'/tmp/msxlab-call-spider.png'});
  await page.getByRole('button',{name:'Открыть в ассемблере UPDATE_KEY_STATE',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.spiderOpened),{kind:'disassembler',preferences:{fixedAddress:0x3000,followPC:false}});
  await page.evaluate(()=>window.spiderTest.select(0x2000));await page.locator('.spider-root strong').filter({hasText:'PROCESS_KEYBOARD_INPUT'}).waitFor();await page.locator('.spider-node-main').filter({hasText:'UPDATE_KEY_STATE'}).first().click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='UPDATE_KEY_STATE');
