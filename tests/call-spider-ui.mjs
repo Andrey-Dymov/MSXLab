@@ -25,7 +25,7 @@ try{
  assert.ok(await history.locator('div>button').count()>=2);
  await history.getByRole('button',{name:'Назад',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='PROCESS_KEYBOARD_INPUT');
  await history.getByRole('button',{name:'Вперёд',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='UPDATE_KEY_STATE');
- await history.getByTitle('PROCESS_KEYBOARD_INPUT · $2000',{exact:true}).last().click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='PROCESS_KEYBOARD_INPUT');
+ await history.getByTitle('PROCESS_KEYBOARD_INPUT · $2000',{exact:true}).first().click();await page.waitForFunction(()=>document.querySelector('.spider-root strong')?.textContent==='PROCESS_KEYBOARD_INPUT');
  await page.getByRole('button',{name:'Увеличить',exact:true}).click();
  await page.locator('.call-spider-scroll').evaluate(el=>{el.scrollLeft=100;el.scrollTop=25;});await page.waitForTimeout(100);
  const savedView=await page.locator('.call-spider-scroll').evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}));
@@ -38,7 +38,7 @@ try{
  for(let i=0;i<55;i++){await page.evaluate(address=>window.spiderTest.select(address),0x6000+i*16);await page.waitForFunction(address=>document.querySelector('.spider-root code')?.textContent==='$'+address.toString(16).toUpperCase(),0x6000+i*16);}
  assert.equal(await history.locator('div>button').count(),50,'Keep only 50 visits');
  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('msxlab.call-spider-history.fixture')));assert.equal(stored.entries.length,50);assert.equal(stored.entries.at(-1).address,0x6360);
- await page.reload();await page.locator('.spider-root').waitFor();assert.equal(await history.locator('div>button').count(),50,'History must survive a new session');
+ await page.reload();await page.locator('.spider-root').waitFor();assert.equal(await history.locator('div>button').count(),50,'History must survive a new session');await page.waitForFunction(()=>document.querySelector('.spider-root code')?.textContent==='$6360');assert.equal(await history.locator('div>button').first().getAttribute('aria-current'),'step','Latest history entry must be selected at startup');assert.ok((await history.locator('div>button').first().innerText()).includes('$6360'),'Newest visit must be shown first');assert.equal(await history.locator('div').evaluate(el=>el.scrollTop),0);
  assert.ok(await history.getByTitle('$6360 · $6360',{exact:true}).count());await history.getByTitle('$6360 · $6360',{exact:true}).click();await page.waitForFunction(()=>document.querySelector('.spider-root code')?.textContent==='$6360');
 assert.deepEqual(errors,[]);console.log('PASS browser: five layers, fit, node navigation, recenter, expand, no runtime errors; screenshot /tmp/msxlab-call-spider.png');
 }finally{await browser?.close();await server?.close();await fs.unlink(fixture).catch(()=>{});await fs.unlink('tests/.call-spider-test.html').catch(()=>{});}

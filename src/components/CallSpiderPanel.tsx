@@ -10,6 +10,7 @@ type HistoryEntry={address:number;name:string;zoom:number;left:number;top:number
 export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  const s=useDebugger(),open=useOpenView(),viewport=useRef<HTMLDivElement>(null);
  const [follow,setFollow]=usePanelSetting('followSelection',true),[center,setCenter]=usePanelSetting('centerAddress',s.selected),[zoom,setZoom]=useState(.85),[limit,setLimit]=useState(24);
+ const historyList=useRef<HTMLDivElement>(null);
  const pan=useRef<{pointer:number;x:number;y:number;left:number;top:number}|null>(null);
  const [dragging,setDragging]=useState(false);
  const [history,setHistory]=useState<HistoryEntry[]>([]),[historyIndex,setHistoryIndex]=useState(-1);
@@ -37,8 +38,8 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
   if(state.project!==s.project?.id){
    flushHistory();state.entries=[];state.index=-1;state.project=s.project?.id;restoredView.current=null;
    try{const saved=JSON.parse(localStorage.getItem('msxlab.call-spider-history.'+state.project)||'null');
-    if(Array.isArray(saved?.entries)){state.entries=saved.entries.filter((entry:HistoryEntry)=>Number.isInteger(entry?.address)&&entry.address>=0&&entry.address<=65535&&typeof entry.name==='string'&&Number.isFinite(entry.zoom)&&entry.zoom>=.15&&entry.zoom<=1.5&&Number.isFinite(entry.left)&&entry.left>=0&&Number.isFinite(entry.top)&&entry.top>=0).slice(-50);state.index=Math.max(0,Math.min(state.entries.length-1,Number.isInteger(saved.index)?saved.index:state.entries.length-1));
-     const entry=state.entries[state.index];if(entry?.address===graph.root.address){restoredView.current={...entry};setZoom(entry.zoom);}else state.index=state.entries.length-1;
+    if(Array.isArray(saved?.entries)){state.entries=saved.entries.filter((entry:HistoryEntry)=>Number.isInteger(entry?.address)&&entry.address>=0&&entry.address<=65535&&typeof entry.name==='string'&&Number.isFinite(entry.zoom)&&entry.zoom>=.15&&entry.zoom<=1.5&&Number.isFinite(entry.left)&&entry.left>=0&&Number.isFinite(entry.top)&&entry.top>=0).slice(-50);state.index=state.entries.length-1;
+     const entry=state.entries[state.index];if(entry){restoredView.current={...entry};setZoom(entry.zoom);setCenter(entry.address);select(entry.address);setHistory([...state.entries]);setHistoryIndex(state.index);persistHistory();if(historyList.current)historyList.current.scrollTop=0;return;}
     }
    }catch{}
   }
@@ -57,6 +58,7 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
   const observer=new ResizeObserver(revealCenter);observer.observe(scroll);
   return ()=>observer.disconnect();
  },[graph?.root.address,zoom,height]);
+ useLayoutEffect(()=>{if(historyList.current)historyList.current.scrollTop=0;},[history.at(-1)?.address]);
  function rememberView(){const entry=historyRef.current.entries[historyRef.current.index],scroll=viewport.current;if(entry&&scroll){entry.zoom=zoom;entry.left=scroll.scrollLeft;entry.top=scroll.scrollTop;persistHistory();}}
  function visit(index:number){rememberView();const state=historyRef.current,entry=state.entries[index];if(!entry)return;state.index=index;persistHistory();restoredView.current={...entry};setHistoryIndex(index);setZoom(entry.zoom);setCenter(entry.address);select(entry.address);}
  function focus(node:SpiderNode){rememberView();restoredView.current=null;setCenter(node.address);select(node.address);}
@@ -64,7 +66,7 @@ export function CallSpiderPanel({onExpand}:{onExpand:()=>void}){
  if(!graph)return <p className="panel-message">{tr('Загрузите проект для просмотра дерева вызовов.')}</p>;
  return <><div className="panel-tools spider-tools"><button aria-pressed={follow} title={tr('Следовать за выбранной командой')} onClick={()=>{setCenter(address);setFollow(!follow);}}><MousePointer2 size={16}/>{tr('Следовать')}</button><span>{tr('Глубина: 2 ← процедура → 2')}</span><button title={tr('Обновить по текущей памяти')} onClick={()=>setRefresh(v=>v+1)}><Scan size={16}/></button><button aria-label={tr('Уменьшить')} onClick={()=>{restoredView.current=null;setZoom(z=>Math.max(.15,z-.1));}}><Minus size={16}/></button><span>{Math.round(zoom*100)}%</span><button aria-label={tr('Увеличить')} onClick={()=>{restoredView.current=null;setZoom(z=>Math.min(1.5,z+.1));}}><Plus size={16}/></button><button title={tr('Показать всё дерево')} onClick={()=>setZoom(Math.max(.15,Math.min(1,((viewport.current?.clientWidth||1000)-20)/width,((viewport.current?.clientHeight||600)-20)/height)))}><Scan size={16}/>{tr('Вместить')}</button><button title={tr('Открыть в большом окне')} onClick={onExpand}><Maximize2 size={16}/></button></div>
  <div className="spider-summary"><strong>{graph.root.name}</strong><span>${hex(graph.root.address)}</span><span>{tr('Слева — кто вызывает · справа — кого вызывает')}</span></div>
- <div className="spider-workspace"><aside className="spider-history" aria-label={tr('История процедур')}><header><History size={14}/><span>{tr('История')}</span><button aria-label={tr('Назад')} disabled={historyIndex<=0} onClick={()=>visit(historyIndex-1)}><ChevronLeft size={14}/></button><button aria-label={tr('Вперёд')} disabled={historyIndex>=history.length-1} onClick={()=>visit(historyIndex+1)}><ChevronRight size={14}/></button></header><div>{history.map((entry,index)=><button key={index} aria-current={index===historyIndex?'step':undefined} title={entry.name+' · $'+hex(entry.address)} onClick={()=>visit(index)}><code>${hex(entry.address)}</code><span>{entry.name}</span></button>)}</div></aside>
+ <div className="spider-workspace"><aside className="spider-history" aria-label={tr('История процедур')}><header><History size={14}/><span>{tr('История')}</span><button aria-label={tr('Назад')} disabled={historyIndex<=0} onClick={()=>visit(historyIndex-1)}><ChevronLeft size={14}/></button><button aria-label={tr('Вперёд')} disabled={historyIndex>=history.length-1} onClick={()=>visit(historyIndex+1)}><ChevronRight size={14}/></button></header><div ref={historyList}>{history.map((_,displayIndex)=>{const index=history.length-1-displayIndex,entry=history[index];return <button key={index} aria-current={index===historyIndex?'step':undefined} title={entry.name+' · $'+hex(entry.address)} onClick={()=>visit(index)}><code>${hex(entry.address)}</code><span>{entry.name}</span></button>;})}</div></aside>
  <div className={'call-spider-scroll' +(dragging?' spider-dragging':'')} ref={viewport} onScroll={rememberView} title={tr('Перетащите фон мышью, чтобы передвинуть карту')}
  onPointerDown={event=>{if(event.button!==0||(event.target as HTMLElement).closest('button'))return;const scroll=event.currentTarget;pan.current={pointer:event.pointerId,x:event.clientX,y:event.clientY,left:scroll.scrollLeft,top:scroll.scrollTop};scroll.setPointerCapture(event.pointerId);setDragging(true);event.preventDefault();}}
  onPointerMove={event=>{const start=pan.current;if(!start||start.pointer!==event.pointerId)return;event.currentTarget.scrollLeft=start.left+start.x-event.clientX;event.currentTarget.scrollTop=start.top+start.y-event.clientY;}}
