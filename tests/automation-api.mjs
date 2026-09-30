@@ -17,7 +17,7 @@ await api('markInitialState');assert.deepEqual(calls.pop(),{name:'saveCheckpoint
 await api('restartProject');assert.equal(calls.pop().name,'loadProject');
 const label={id:'x',name:'TEST',space:'cpu',type:'DATA',address:1,end:1,comment:'Test'};
 await api('upsertLabels',{labels:[label]});assert.equal(state.project.labels[0].name,'TEST');await api('undoResearch');assert.equal(state.project.labels.length,0);
-await api('upsertLabels',{labels:[{...label,type:'DATA MSG',dataFormat:'ascii'}]});assert.equal(state.project.labels[0].dataFormat,'ascii');await api('undoResearch');await assert.rejects(api('upsertLabels',{labels:[{...label,type:'DATA MSG',dataFormat:'hex16le'}]}),/format/);
+await api('upsertLabels',{labels:[{...label,type:'PROC',extentUnknown:true}]});assert.equal(state.project.labels[0].extentUnknown,true);await api('upsertLabels',{labels:[{...label,type:'PROC'}]});assert.equal(state.project.labels[0].extentUnknown,false);await api('undoResearch');state.project.labels=[];await api('upsertLabels',{labels:[{...label,type:'DATA MSG',dataFormat:'ascii'}]});assert.equal(state.project.labels[0].dataFormat,'ascii');await api('undoResearch');await assert.rejects(api('upsertLabels',{labels:[{...label,type:'DATA MSG',dataFormat:'hex16le'}]}),/format/);
 await assert.rejects(api('upsertLabels',{labels:[{...label,address:-1}]}),/address/);
 await assert.rejects(api('upsertLabels',{labels:[{...label,memoryScope:{primary:4,secondary:null}}]}),/slot/);
 await api('upsertLabels',{labels:[label]});state.project.labels[0].name='manual';await assert.rejects(api('undoResearch'),/changed/);

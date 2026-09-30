@@ -66,6 +66,7 @@ not an atomic timestamp across all panels. Use `apiCapabilities` for the support
   Optional scope is `{primary,secondary:null|0..3,bank?:0..255}` and requires cpu.
   Accepted types: PROC, DATA, COMMENT, AREA, LABEL, DATA DB, DATA DW, DATA MSG.
   Optional `dataFormat` selects a supported panel format matching the label type (for example ASCII strings or little-endian words).
+  PROC with an explicit range defaults to a known extent; `extentUnknown:true` explicitly keeps its end unresolved.
   CPU limits 64K, other spaces use current snapshot sizes. Up to 500 entries.
 - `undoResearch {}`: one-level undo of the last successful label operation, in the
   same project/session; refuses if labels changed since (including manual edits).
