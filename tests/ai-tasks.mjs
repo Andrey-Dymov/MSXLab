@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import {createServer} from 'vite';
+const server=await createServer({server:{middlewareMode:true}});try{
+ const {queuedAi,aiTasks,cancelAiTask}=await server.ssrLoadModule('/src/state/aiTasks.ts');
+ let active=0,peak=0;const values=await Promise.all(Array.from({length:8},(_,i)=>queuedAi('Тест '+i,async()=>{active++;peak=Math.max(peak,active);await new Promise(resolve=>setTimeout(resolve,15));active--;return i;})));assert.equal(peak,3);assert.deepEqual(values,[0,1,2,3,4,5,6,7]);assert(aiTasks.get().every(t=>t.status==='ready'));
+ let release;const blocked=new Promise(resolve=>{release=resolve;});const holders=Array.from({length:3},()=>queuedAi('Удержание',()=>blocked));let called=false;const cancelled=queuedAi('Отменяемая',async()=>{called=true;return true;}).catch(e=>String(e));const task=aiTasks.get().at(-1);cancelAiTask(task.id);release(true);await Promise.all(holders);assert((await cancelled).includes('отменён'));assert.equal(called,false);assert.equal(aiTasks.get().find(t=>t.id===task.id).status,'cancelled');console.log('PASS shared AI queue: maximum 3 requests, stable independent results, queued cancellation and task statuses');
+}finally{await server.close();}

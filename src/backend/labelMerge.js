@@ -32,6 +32,6 @@ export function mergeSameAddressLabels(labels){
   // Comments do not establish a procedure's exit or a data object's width.
   const end=['COMMENT','LABEL','AREA'].includes(winner.type)?Math.max(...ranked.map(l=>l.end)):winner.end;
   const description=paragraphs.filter(Boolean).join('\n\n');
-  return {...winner,title,end,description,comment:description,aiRole:winner.type==='COMMENT'?winner.aiRole||'action':winner.type==='AREA'?'group':'symbol',mergedAnnotations};
+  return {...winner,moduleId:winner.moduleId||ranked.find(l=>l.moduleId)?.moduleId,title,end,description,comment:description,aiRole:winner.type==='COMMENT'?winner.aiRole||'action':winner.type==='AREA'?'group':'symbol',mergedAnnotations};
  });
 }

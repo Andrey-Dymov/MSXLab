@@ -1,26 +1,23 @@
+import {visibleLabels as labelsForView} from '../backend/visibleLabels';
+import {AssemblyTable} from './AssemblyTable';
 import {useProcedureAnalysis} from '../state/useProcedureAnalysis';
 import {applyDataLabels} from '../backend/data-labels';
 import {dataContext} from '../backend/data-context';
 import {DataTypeAnalysis} from './DataTypeAnalysis';
 import {AiLabelName} from './AiLabelName';
 import {AssemblyRowMenu} from './AssemblyRowMenu';
-import {labelTitle,labelDescription} from '../backend/labelText';
-import {LabelDescription} from './LabelDescription';
 import {findProcedureEnd} from '../backend/procedure-end';
 import {t as tr} from '../i18n';
-import {StandardReference} from './StandardReference';
 import {t,useLanguage} from '../i18n';
-import {MSXHeader} from './MSXHeader';
 import {scopeMatches,sameScope} from '../backend/memoryScope';
 import {createPortal} from 'react-dom';
 import {MemoryScope,MemorySourcePicker} from './PhysicalMemoryPanel';
 import {ProgramMap} from './ProgramMap';
 import {SelectionActions} from './SelectionActions';
-import {Sparkles,LoaderCircle,Network,ScanLine,Settings,Map,MousePointer2,Crosshair,List,Tags,Play,ChevronRight,ArrowUp,ArrowDown,ChevronsUp,SquarePen,PanelTop} from 'lucide-react';
-import {resolveSymbol,symbolizeInstruction} from '../backend/library';
+import {Network,ScanLine,Settings,Map,MousePointer2,Crosshair,List,Tags,Play,ChevronRight,ArrowUp,ArrowDown,ChevronsUp,SquarePen,PanelTop} from 'lucide-react';
 import {useOpenView} from '../state/panelActions';
 import {labelView} from '../backend/labelView';
-import {Fragment,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {useDebugger,select,command,toggleBreakpoint,store,updateProject} from '../state/debugger';
 import {usePanelSetting} from '../state/panelSettings';
 import {hex,disassemble,instructionReference} from '../backend/disassemble';
@@ -51,7 +48,7 @@ function DisassemblerPanelCPU(){useLanguage();
   if(!loadedRows.current.some(r=>s.selected>=r.address&&s.selected<r.address+r.size)){setBuffer(null);setSelectionEnd(null);setFixed(null);setSelectionAddress(s.selected);}
  }},[s.selected,s.space,s.session]);
  const address=follow?s.snapshot?.registers.PC??s.selected:fixed??selectionAddress;
- const visibleLabels=(s.project?.labels||[]).filter(l=>scopeMatches(l.memoryScope,l.address,s.snapshot));const index=researchIndex(visibleLabels);const proc=index.procedureAt(address),data=index.dataAt(address),block=mode==='procedure'?proc||data:data||proc;
+ const visibleLabels=labelsForView(s.project?.labels||[],s.snapshot);const index=researchIndex(visibleLabels);const proc=index.procedureAt(address),data=index.dataAt(address),block=mode==='procedure'?proc||data:data||proc;
  useEffect(()=>{setLimit(300);},[proc?.id,s.project?.id]);
  useEffect(()=>{setEditing(null);},[s.project?.id]);
  useEffect(()=>{if(mode==='procedure'&&s.space==='cpu'){if(proc&&s.selected>=proc.address&&s.selected<=proc.end)setLimit(n=>Math.max(n,s.selected-proc.address+1));else setMode('annotated');}},[s.selected,s.space,mode,proc?.id]);
@@ -62,7 +59,6 @@ function DisassemblerPanelCPU(){useLanguage();
   if(mode==='procedure'&&!proc)return [];
   return researchListing(s.snapshot.cpu,mode==='procedure'?proc!.address:address,index,mode==='procedure'?limit:selectionEnd===null?512:4096,mode==='procedure'?proc!.end:65535).filter(r=>mode==='procedure'||r.address<Math.min(65536,Math.max((Math.floor(address/512)+1)*512,selectionEnd===null?0:selectionEnd+513)));
  },[s.snapshot,address,index,mode,proc,limit,selectionEnd,buffer]);
- const opcodeCharacters=Math.max(2,...rows.filter(r=>r.kind==='code').map(r=>r.bytes.length*3-1));
  loadedRows.current=rows;
  const incomingAddress=rows.find(r=>r.address<=(hoveredAddress??s.selected)&&(hoveredAddress??s.selected)<r.address+r.size)?.address;
  const incomingSources=new Set(incomingAddress===undefined||s.space!=='cpu'?[]:rows.filter(r=>r.kind==='code'&&r.target===incomingAddress&&/^(JP|JR|DJNZ|CALL|RST)\b/.test(r.text)).map(r=>r.address));
@@ -152,17 +148,7 @@ function DisassemblerPanelCPU(){useLanguage();
  {mapOpen&&<ProgramMap close={()=>setMapOpen(false)} onGo={l=>{if(l.space==='cpu')go(l.address);else{const view=labelView(l);openView(view.kind,view.preferences);}}}/>}
  {editing&&<LabelEditor key={editing.id} label={editing} close={()=>setEditing(null)}/>}
  {mode==='procedure'&&!proc&&<p className="panel-message">{tr("No procedure is defined at this address. Select a PROC label or use Code + data.")}</p>}
- <div ref={scrollRef} className="data-scroll assembly-scroll" onWheel={edgeWheel}><table className="debug-table code-table" onMouseDown={e=>{if(e.shiftKey||e.metaKey||e.ctrlKey)e.preventDefault();}}><colgroup><col style={{width:'calc(2ch + 14px)'}}/><col style={{width:'calc(4ch + 14px)'}}/><col style={{width:`calc(${opcodeCharacters}ch + 14px)`}}/><col/><col/></colgroup><tbody>{rows.map((r,i)=>{
-  if(r.block?.type==='DATA MSXHEADER'&&r.size===16)return <tr key={r.address} onContextMenu={e=>rowContext(r,e)}><td>{hex(r.address)}</td><td colSpan={4}><MSXHeader bytes={r.bytes} address={r.address} onGo={go}/></td></tr>;
-  const symbol=r.kind==='code'?symbolizeInstruction(r,visibleLabels,s.snapshot||undefined):undefined;const referenced=reference&&reference.address>=r.address&&reference.address<r.address+r.size;const bp=s.project?.breakpoints.some(b=>b.enabled&&b.address===r.address&&scopeMatches(b.memoryScope,r.address,s.snapshot));const target=r.target===undefined?undefined:index.symbolAt(r.target);const rowNames=r.labels.filter(l=>l.address===r.address&&l.type.toUpperCase()!=='COMMENT');
-  const startDescriptions=r.labels.filter(l=>l.address===r.address&&['PROC','AREA'].includes(l.type.toUpperCase())&&(labelTitle(l)||labelDescription(l)).trim()).sort((a,b)=>Number(b.type==='AREA')-Number(a.type==='AREA'));
-  const described=r.kind==='code'&&index.containing(r.address).some(l=>!!l.comment?.trim());
-  return <Fragment key={r.address}>{startDescriptions.length>0&&<tr onContextMenu={e=>rowContext(r,e)} className="assembly-block-description-row" onClick={e=>chooseRow(r,e)}><td/><td colSpan={4}>{startDescriptions.map(l=><div key={l.id}><div className={'assembly-block-badge '+(l.type==='AREA'?'block-area':'block-procedure')} onDoubleClick={()=>setEditing(l)}><LabelDescription label={l}/></div></div>)}</td></tr>}{rowNames.length>0&&<tr onContextMenu={e=>rowContext(r,e)} className={"assembly-label-row "+(selectedRows.includes(r.address)?'multi-selected-row ':'')+(s.selected>=r.address&&s.selected<r.address+r.size?'selected-row':'')} onClick={e=>chooseRow(r,e)}><td/><td colSpan={4}>{rowNames.map(l=><div className="assembly-label" key={l.id} title={'$'+hex(l.address)} onDoubleClick={()=>setEditing(l)}>{l.name}:</div>)}</td></tr>}<tr onContextMenu={e=>rowContext(r,e)} data-address={r.address} data-row-kind={r.kind} onMouseEnter={()=>{setHoveredAddress(r.address);store.set({hoverReference:r.kind==='code'?instructionReference(r,s.snapshot?.registers):null});}} onMouseLeave={()=>{setHoveredAddress(null);store.set({hoverReference:undefined});}} className={`${selectedRows.includes(r.address)?'multi-selected-row':''} ${referenced?'reference-target':''} ${incomingSources.has(r.address)?'reference-source':''} ${s.selected>=r.address&&s.selected<r.address+r.size?'selected-row':''} ${s.snapshot?.registers.PC===r.address?'pc-row':''} ${r.kind==='data'?'data-row':''}`} onClick={e=>chooseRow(r,e)}>
-   <td><button disabled={r.kind==='data'} aria-label={tr("Breakpoint ")+hex(r.address)} onClick={e=>{e.stopPropagation();const existing=s.project?.breakpoints.find(b=>b.address===r.address&&scopeMatches(b.memoryScope,r.address,s.snapshot));const c=s.snapshot?.memorySlots?.columns.find(c=>c.activePages.includes(r.address>>>14));toggleBreakpoint(r.address,existing?existing.memoryScope:c?{primary:c.primary,secondary:c.secondary,...(c.bankCount?{bank:c.banks?.[r.address>>>14]}:{})}:undefined);}} className={bp?'breakpoint-dot':''}>{bp?'●':'·'}</button></td><td onDoubleClick={()=>setEditing(rowNames[0]||{id:crypto.randomUUID(),name:'',address:chosenRows.length>1?chosenRows[0].address:r.address,end:chosenRows.length>1?chosenRows.at(-1)!.address+chosenRows.at(-1)!.size-1:r.address+r.size-1,space:'cpu',type:r.kind==='data'?'DATA':'LABEL',comment:'',memoryScope:(()=>{const c=s.snapshot?.memorySlots?.columns.find(c=>c.activePages.includes(r.address>>>14));return c?{primary:c.primary,secondary:c.secondary,...(c.bankCount?{bank:c.banks?.[r.address>>>14]}:{})}:undefined;})()})} title={tr("Двойной клик — редактировать метку")}><span className="instruction-address">{referenced&&<span className="reference-arrow" title={tr("Referenced by hovered or selected instruction")}>{reference?.kind==='branch'?'↪':'◇'}</span>}{hex(r.address)}</span></td><td className="instruction-bytes" title={r.bytes.map(b=>hex(b,2)).join(' ')}>{r.bytes.map(b=>hex(b,2)).join(' ')}</td>
-   <td className={described?'assembly-described':undefined} title={[described?tr('Входит в область с описанием'):undefined,r.text,symbol?.name,symbol?.description,symbol?.source,target?.comment,r.note].filter(Boolean).join(' · ')}><span className="assembly-command-layout"><span className="assembly-command-code">{operands==='symbols'&&symbol?<>{symbol.before}<span className={"assembly-symbol "+(symbol.source==='Project'?'assembly-symbol-project':'assembly-symbol-library')}>{symbol.name}</span>{symbol.after}</>:r.text}{r.target!==undefined&&<button className="branch-target" title={'$'+hex(r.target)+(target?' · '+target.name:'')+(target?.comment?' · '+target.comment:'')} aria-label={tr("Jump to ")+hex(r.target)} onClick={e=>{e.stopPropagation();go(r.target!);}}> ↗</button>}{r.kind==='code'&&r.target!==undefined&&!resolveSymbol(r.target,'cpu',visibleLabels,s.snapshot||undefined)&&!visibleLabels.some(l=>l.address===r.target&&l.type!=='COMMENT'&&l.name.trim())&&<button className="assembly-target-ai" disabled={analyzing!==null} title={tr('Найти процедуру, проанализировать ИИ и сохранить')} aria-label={tr('Распознать процедуру ИИ')+' $'+hex(r.target)} onClick={e=>{e.stopPropagation();void analyze(r.target!);}}>{analyzing===r.target?<LoaderCircle size={12} className="spider-ai-busy"/>:<Sparkles size={12}/>}</button>}</span>{r.ascii&&<span className="data-ascii"> {r.ascii}</span>}{r.kind==='boundary'&&<span className="boundary-warning">{" "}{tr("⚠ boundary")}</span>}</span></td>
-   <td className="selection-anchor assembly-description"><StandardReference hideRangeComments row={{...r,labels:r.labels.filter(l=>!startDescriptions.some(d=>d.id===l.id))}} rows={rows} dos={s.project?.kind==='dos'&&!!s.snapshot?.pages.some(p=>r.address>=p.start&&r.address<=p.end&&/ram/i.test(p.format))}/></td>
-  </tr></Fragment>;
- })}</tbody></table>{mode==='procedure'&&rows.length>0&&rows.at(-1)!.address+rows.at(-1)!.size<=proc!.end&&<button onClick={()=>setLimit(limit+300)}>{tr("Show more of procedure")}</button>}</div></>;
+ <div ref={scrollRef} className="data-scroll assembly-scroll" onWheel={edgeWheel}><AssemblyTable rows={rows} labels={visibleLabels} snapshot={s.snapshot||undefined} selectedAddress={s.selected} selectedRows={selectedRows} reference={reference} incomingSources={incomingSources} pcAddress={s.snapshot?.registers.PC} operands={operands} analyzing={analyzing} onChoose={chooseRow} onContext={rowContext} onHover={r=>{setHoveredAddress(r?.address??null);store.set({hoverReference:r?(r.kind==='code'?instructionReference(r,s.snapshot?.registers):null):undefined});}} onEdit={(r,label)=>setEditing(label||{id:crypto.randomUUID(),name:'',address:chosenRows.length>1?chosenRows[0].address:r.address,end:chosenRows.length>1?chosenRows.at(-1)!.address+chosenRows.at(-1)!.size-1:r.address+r.size-1,space:'cpu',type:r.kind==='data'?'DATA':'LABEL',comment:'',memoryScope:(()=>{const c=s.snapshot?.memorySlots?.columns.find(c=>c.activePages.includes(r.address>>>14));return c?{primary:c.primary,secondary:c.secondary,...(c.bankCount?{bank:c.banks?.[r.address>>>14]}:{})}:undefined;})()})} onBreakpoint={r=>{const existing=s.project?.breakpoints.find(b=>b.address===r.address&&scopeMatches(b.memoryScope,r.address,s.snapshot));const c=s.snapshot?.memorySlots?.columns.find(c=>c.activePages.includes(r.address>>>14));toggleBreakpoint(r.address,existing?existing.memoryScope:c?{primary:c.primary,secondary:c.secondary,...(c.bankCount?{bank:c.banks?.[r.address>>>14]}:{})}:undefined);}} hasBreakpoint={r=>!!s.project?.breakpoints.some(b=>b.enabled&&b.address===r.address&&scopeMatches(b.memoryScope,r.address,s.snapshot))} onGo={go} onAnalyze={analyze} dosForRow={r=>s.project?.kind==='dos'&&!!s.snapshot?.pages.some(p=>r.address>=p.start&&r.address<=p.end&&/ram/i.test(p.format))}/>{mode==='procedure'&&rows.length>0&&rows.at(-1)!.address+rows.at(-1)!.size<=proc!.end&&<button onClick={()=>setLimit(limit+300)}>{tr("Show more of procedure")}</button>}</div></>;
 }
 
 export function DisassemblerPanel(){return <MemoryScope kind="assembly"><DisassemblerPanelCPU/></MemoryScope>;}

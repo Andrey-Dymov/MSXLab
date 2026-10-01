@@ -60,23 +60,49 @@ async function readKey(dir, baseUrl, { safeStorage, env = process.env } = {}) {
   }
   return externalKey(dir, baseUrl, env);
 }
-async function chat(config, messages, { apiKey, fetchImpl = fetch } = {}) {
+async function chat(config, messages, { apiKey, fetchImpl = fetch, onDiagnostic } = {}) {
   if (!config.enabled) throw Error('AI is disabled');
   if (!apiKey) throw Error('AI API key is missing; configure your own connection in Settings');
   if (!Array.isArray(messages) || !messages.length || messages.some(m => !['system', 'user', 'assistant'].includes(m.role) || typeof m.content !== 'string')) throw Error('Invalid AI messages');
-  if (JSON.stringify(messages).length > 200000) throw Error('AI context too large');
+  const serialized = JSON.stringify(messages);
+  if (serialized.length > 200000) throw Error('AI context too large');
   const checked = validate(config);
+  const sizes = { requestChars: serialized.length, requestBytes: Buffer.byteLength(serialized), messageSizes: messages.map(m => ({ role: m.role, chars: m.content.length, bytes: Buffer.byteLength(m.content) })) };
+  const emit = async entry => { try { await onDiagnostic?.(require('./ai-log.cjs').clean(entry, [apiKey])); } catch {} };
   for (let i = 0; i < checked.models.length; i++) {
-    const response = await fetchImpl(checked.baseUrl + '/chat/completions', {
-      method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: checked.models[i], messages, stream: false }), signal: AbortSignal.timeout(checked.timeoutMs)
-    });
+    const started = Date.now(), detail = () => ({ ...sizes, model: checked.models[i], attempt: i + 1, elapsedMs: Date.now() - started });
+    let response;
+    try {
+      response = await fetchImpl(checked.baseUrl + '/chat/completions', {
+        method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: checked.models[i], messages, stream: false }), signal: AbortSignal.timeout(checked.timeoutMs)
+      });
+    } catch (error) {
+      await emit({ ...detail(), kind: 'network-error', errorName: error.name, error: String(error), cause: error.cause ? String(error.cause) : undefined });
+      throw error;
+    }
     if (!response.ok) {
-      if (([400, 404, 422, 429].includes(response.status) || response.status >= 500) && i + 1 < checked.models.length) continue;
+      let providerError = ''; try { providerError = typeof response.text === 'function' ? (await response.text()).slice(0, 4000) : ''; } catch {}
+      const fallback = ([400, 404, 422, 429].includes(response.status) || response.status >= 500) && i + 1 < checked.models.length;
+      await emit({ ...detail(), kind: 'http-error', status: response.status, providerError, fallback });
+      if (fallback) continue;
       throw Error('AI request failed (HTTP ' + response.status + ')');
     }
-    const data = await response.json(), text = data.choices?.[0]?.message?.content;
-    if (typeof text !== 'string') throw Error('AI returned no text');
+    let data, responseChars;
+    try {
+      if (typeof response.text === 'function') { const raw = await response.text(); responseChars = raw.length; data = JSON.parse(raw); }
+      else data = await response.json();
+    } catch (error) {
+      await emit({ ...detail(), kind: 'response-json-error', status: response.status, responseChars, errorName: error.name });
+      throw error;
+    }
+    const text = data.choices?.[0]?.message?.content;
+    const responseInfo = { ...detail(), model: data.model || checked.models[i], responseChars, resultChars: typeof text === 'string' ? text.length : undefined, finishReason: data.choices?.[0]?.finish_reason, usage: data.usage };
+    if (typeof text !== 'string') {
+      await emit({ ...responseInfo, kind: 'response-no-text', status: response.status });
+      throw Error('AI returned no text');
+    }
+    await emit({ ...responseInfo, kind: 'response' });
     return { text, model: data.model || checked.models[i], usage: data.usage };
   }
   throw Error('AI models unavailable');

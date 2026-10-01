@@ -1726,5 +1726,12 @@
   "ai.keyHelp": "Leave blank to keep the saved key. New keys are stored locally with operating-system encryption; they are never included in project exports.",
   "Disk files to Downloads": "Files {drive} → Downloads",
   "DUAD · Listing": "DUAD · Listing",
-  "Открыть в DUAD": "Open in DUAD"
+  "Открыть в DUAD": "Open in DUAD",
+  "Раскрыто вручную": "Expanded manually",
+  "Раскрыть родителей": "Expand callers",
+  "Раскрыть потомков": "Expand targets",
+  "Следующий уровень раскрыт": "Next level expanded",
+  "Следующих связей не найдено": "No further connections found",
+  "Найти ещё один уровень источников для этого узла": "Find one more level of incoming connections for this node",
+  "Найти ещё один уровень переходов для этого узла": "Find one more level of outgoing connections for this node"
 }

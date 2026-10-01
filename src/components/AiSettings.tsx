@@ -1,7 +1,9 @@
+import {AiErrorLog} from './AiErrorLog';
 import {message as localizeMessage, t as tr} from '../i18n';
 import {useEffect,useState} from 'react';
 import type {AiConfig} from '../backend/types';
 export function AiSettings(){
+ const [showLog,setShowLog]=useState(false);
  const [config,setConfig]=useState<AiConfig|null>(null),[models,setModels]=useState(''),[key,setKey]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{window.desktop!.readAiConfig().then(c=>{setConfig(c);setModels(c.models.join('\n'));}).catch(e=>setMessage(String(e)));},[]);
  async function save(){
@@ -20,6 +22,7 @@ export function AiSettings(){
    <p>{tr(config.hasKey?'ai.keyPresent':'ai.keyMissing')} {tr('ai.keyHelp')}</p>
    <button disabled={busy} onClick={()=>void save()}>{tr('Сохранить настройки ИИ')}</button>
   </>}
+  <button onClick={()=>setShowLog(true)}>Журнал ошибок ИИ</button>{showLog&&<AiErrorLog close={()=>setShowLog(false)}/>}
   {message&&<p role="status">{localizeMessage(message)}</p>}
  </details>;
 }

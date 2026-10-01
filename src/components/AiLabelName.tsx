@@ -1,3 +1,4 @@
+import {queuedAi} from '../state/aiTasks';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {t as tr} from '../i18n';
@@ -23,7 +24,7 @@ export function AiLabelName({label,close}:{label:Label;close:()=>void}){
    if(rows.at(-1)&&rows.at(-1)!.address+rows.at(-1)!.size-1<end)context+='\nПоказана только начальная часть большого блока.';
   }else if(snapshot&&label.space==='vram')context+='\nБайты VRAM: '+snapshot.vram.slice(label.address,Math.min(label.end+1,label.address+256)).map(x=>hex(x,2)).join(' ');
   else context+='\nКод этой памяти недоступен в текущем отображении. Используй только известные описания.';
-  const result=await window.desktop!.suggestLabelNames(context);
+  const result=await queuedAi('Название метки',()=>window.desktop!.suggestLabelNames(context));
   if(live){setNames(result.names);setChoice(result.names[0].name);}
  }catch(e){if(live)setError(String(e));}finally{if(live)setBusy(false);}}
  void load();return()=>{live=false;};

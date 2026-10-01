@@ -3,7 +3,7 @@ import type {ResearchRow} from './research';
 import type {Label,Snapshot} from './types';
 import {symbolizeInstruction} from './library';
 import {dosFunctions,dosReferenceSource} from './dosReference';
-export interface Annotation {title?:string;labelType?:string;id:string;name:string;description:string;source:string;detail?:string;origin:'project'|'reference'}
+export interface Annotation {target?:boolean;title?:string;labelType?:string;id:string;name:string;description:string;source:string;detail?:string;origin:'project'|'reference'}
 function annotationPriority(entry:Annotation){
  const type=entry.labelType;
  if(type==='AREA')return 0;
@@ -29,13 +29,17 @@ export function resolveAnnotations(row:ResearchRow,rows:ResearchRow[],options:{h
    result.push({id:'ascii-immediate',name:'',description:"'"+character+"'",source:'ASCII',origin:'reference',detail:'$'+immediate[1]+' · печатный символ ASCII'});
   }
  }
+  const symbol=symbolizeInstruction(row,options.labels||[],options.snapshot);
+  if(symbol&&symbol.source==='Project'&&'label' in symbol&&symbol.label&&row.target!==undefined&&/^(CALL|RST|JP|JR|DJNZ)\b/.test(row.text)){
+   const title=labelTitle(symbol.label).trim();
+   if(title)result.push({id:'target:'+symbol.label.id,target:true,name:'',title,description:labelDescription(symbol.label),source:'Метки проекта',origin:'project'});
+  }
  if(options.dos&&/^CALL (?:\$)?0005$/.test(row.text)){
   const previous=rows[rows.indexOf(row)-1];
   const value=previous?.kind==='code'&&previous.address+previous.size===row.address&&previous.bytes.length===2&&previous.bytes[0]===14?previous.bytes[1]:undefined;
   const entry=value===undefined?undefined:dosFunctions[value];
   result.push({id:'dos:'+(value??'entry'),name:entry?'BDOS · '+entry.name:'BDOS',description:entry?.description||'Вызов MSX-DOS; номер функции в C',source:dosReferenceSource,origin:'reference',detail:value===undefined?'Номер функции статически не определён':`C=$${value.toString(16).toUpperCase().padStart(2,'0')} по предыдущей LD C; путь исполнения не проверен`});
  }else{
-  const symbol=symbolizeInstruction(row,options.labels||[],options.snapshot);
   if(symbol&&symbol.source!=='Project')result.push({id:'reference:'+symbol.address+':'+symbol.name,name:symbol.name,description:symbol.description.trim(),source:symbol.source,origin:'reference'});
  }
  return ordered(result);

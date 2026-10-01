@@ -5,6 +5,6 @@ const icons:Record<PanelId,LucideIcon>={
  screen:Monitor,disassembler:Code,registers:Cpu,stack:Layers,breakpoints:Octagon,watches:Eye,trace:Route,session:Clapperboard,
  'memory-map':Map,'vram-map':MemoryStick,memory:Binary,numbers:Hash,text:Type,texts:MessagesSquare,structures:Boxes,
  assets:Images,levels:Mountain,levelmap:MapPinned,sprites:Ghost,tiles:Grid2X2,tilemap:Grid3X3,fonts:CaseSensitive,palette:Palette,bitmap:Image,music:Music,
- duad:FileCode2,search:Search,compare:Diff,writes:FilePenLine,profiler:Tally5,'call-timeline':ChartGantt,'call-map':Network,'call-spider':Network,references:Link2,charts:ChartLine,
+ duad:FileCode2,search:Search,compare:Diff,writes:FilePenLine,profiler:Tally5,'call-timeline':ChartGantt,'call-map':Network,'general-call-graph':Network,'call-spider':Network,references:Link2,charts:ChartLine,
 };
 export function PanelIcon({id}:{id:PanelId}){const Icon=icons[id];return <Icon className="panel-category-icon" data-category={panelGroups.find(group=>group.ids.includes(id))?.ids[0]} size={15} strokeWidth={1.6} aria-hidden="true"/>;}

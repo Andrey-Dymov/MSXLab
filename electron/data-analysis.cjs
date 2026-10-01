@@ -21,15 +21,17 @@ exports.parse=(raw,maxLength)=>{
  for(const candidate of candidates){try{const parsed=JSON.parse(candidate);if(parsed&&typeof parsed==='object'&&(Array.isArray(parsed)||Array.isArray(parsed.blocks)||typeof parsed.type==='string')){value=parsed;break;}}catch{}}
  if(!value)throw Error('Модель вернула данные в неверном формате');
  const source=Array.isArray(value)?value:Array.isArray(value.blocks)?value.blocks:[{...value,offset:0}],names=new Set();if(!source.length||source.length>64)throw Error('Некорректный список блоков данных');
- const blocks=source.map(item=>{if(!item||!types.includes(item.type)||!Number.isInteger(item.offset)||item.offset<0||!Number.isInteger(item.length)||item.length<1||item.offset+item.length>maxLength||typeof item.name!=='string'||!/^[A-Z][A-Z0-9_]{1,63}$/.test(item.name)||names.has(item.name)||['title','description','analysis'].some(key=>typeof item[key]!=='string'||!item[key].trim()))throw Error('Некорректный тип, имя или диапазон блока данных');names.add(item.name);
- const format=item.format??(item.type==='DATA DW'?'hex16le':item.type==='DATA DEC1'?'u8':item.type==='DATA DEC2'?'u16le':item.type==='DATA MSG'?'ascii':'hex');const entry=formats.find(f=>f.format===format);if(!entry||(item.format&&entry.type!==item.type))throw Error('Неподдерживаемый формат отображения');return {offset:item.offset,length:item.length,type:item.type,format,name:item.name,title:item.title.trim(),description:item.description.trim(),analysis:item.analysis.trim()};}).sort((a,b)=>a.offset-b.offset);
+ const blocks=source.map(item=>{const normalizedName=typeof item?.name==='string'?item.name.trim().toUpperCase():'';if(!item||!types.includes(item.type)||!Number.isInteger(item.offset)||item.offset<0||!Number.isInteger(item.length)||item.length<1||item.offset+item.length>maxLength||typeof item.name!=='string'||!/^[A-Z_][A-Z0-9_]{0,63}$/.test(normalizedName)||names.has(normalizedName)||['title','description','analysis'].some(key=>typeof item[key]!=='string'||!item[key].trim()))throw Error('Некорректный тип, имя или диапазон блока данных');names.add(normalizedName);
+ const format=item.format??(item.type==='DATA DW'?'hex16le':item.type==='DATA DEC1'?'u8':item.type==='DATA DEC2'?'u16le':item.type==='DATA MSG'?'ascii':'hex');const entry=formats.find(f=>f.format===format);if(!entry||(item.format&&entry.type!==item.type))throw Error('Неподдерживаемый формат отображения');return {offset:item.offset,length:item.length,type:item.type,format,name:normalizedName,title:item.title.trim(),description:item.description.trim(),analysis:item.analysis.trim()};}).sort((a,b)=>a.offset-b.offset);
  if(blocks.some((block,i)=>i&&blocks[i-1].offset+blocks[i-1].length>block.offset))throw Error('Предложенные блоки данных пересекаются');return {blocks};
 };
 
-exports.analyze=async(chat,messages,maxLength)=>{
+exports.analyze=async(chat,messages,maxLength,onRejected)=>{
+ const rejected=async(error,response,attempt)=>{try{await onRejected?.({attempt,error:error.message,responsePreview:response.text.slice(0,2000),responseChars:response.text.length});}catch{}};
  const first=await chat(messages);
  try{return exports.parse(first.text,maxLength);}catch(error){
-  const corrected=await chat([...messages,{role:'assistant',content:first.text},{role:'user',content:`Предыдущий ответ не прошёл проверку: ${error.message}. Верни исправленный полный JSON с blocks без Markdown и пояснений вне JSON. Используй только исходные данные, допустимые форматы и диапазоны. Не сокращай и не обрывай JSON.`}]);
-  try{return exports.parse(corrected.text,maxLength);}catch{throw Error('Не удалось получить корректный список типов данных. Попробуйте повторить запрос.');}
+  await rejected(error,first,1);
+  const corrected=await chat([...messages,{role:'assistant',content:first.text.slice(0,6000)},{role:'user',content:`Предыдущий ответ не прошёл проверку: ${error.message}. Верни исправленный полный JSON с blocks без Markdown и пояснений вне JSON. Используй только исходные данные, допустимые форматы и диапазоны. Не сокращай и не обрывай JSON.`}]);
+  try{return exports.parse(corrected.text,maxLength);}catch(error){await rejected(error,corrected,2);throw Error('Не удалось получить корректный список типов данных: '+error.message+'. Попробуйте повторить запрос.');}
  }
 };
