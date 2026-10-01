@@ -92,6 +92,17 @@ File offsets and CPU addresses are different. Check the base address for program
 
 Static analysis and recorded execution provide different evidence. Static analysis may miss indirect calls. A zero execution count applies to the observation period; it does not prove a function is never called.
 
+### Modules and the general call graph
+
+- Open the general call graph through **Panels** to see procedures, unknown targets, and referenced data together. Read, write, and address references use different arrows; data cards include a short preview of their contents.
+- Modules are saved project records with links from labels and ranges. The graph also proposes groups for unassigned blocks; **Save as module** makes those groups persistent.
+- Double-click a module or use its zoom button to fit it to the panel. **Esc** returns to the previous graph view. The ten most referenced unknown blocks are highlighted as analysis candidates and replaced as blocks become documented.
+- Module AI analysis produces a short overview, numbered algorithm steps with procedure references, and a brief list of important data. Review and save the description to display it above the module's graph.
+
+Use **Распознать всё** (recognize all) on a module to analyze its unknown code and data blocks and save accepted results automatically. The queue follows dependencies: for A → B → C, it studies C, then B, then A. Within a level, blocks with more references from that module go first; up to three independent requests run in parallel. Cyclic dependencies share one level.
+
+The task list shows active addresses, progress, saved results, errors, and the number of remaining unknown blocks. Finishing the initial queue does not mean every block is recognized: errors and newly discovered targets may remain for another run. Overlapping ranges are processed sequentially, and malformed procedure replies get one corrective attempt. Local diagnostics retain rejection reasons and batch summaries; see the [AI journal guide](docs/ai-diagnostics.md).
+
 ### Graphics, sound, and game resources
 
 - Emulator screen, PNG captures, and hardware sprite inspection.

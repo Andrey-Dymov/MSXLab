@@ -1,4 +1,5 @@
 import {requestProcedureRecognition} from './procedureRecognition';
+import {moduleDependencyLevels} from '../backend/batchOrder';
 import {generalCallGraph,type GeneralGraph} from '../backend/generalCallGraph';
 import type {Label,Snapshot} from '../backend/types';
 import {graphPriorities} from '../backend/modules';
@@ -16,11 +17,12 @@ const mapping=(snapshot:Snapshot)=>JSON.stringify([snapshot.pages,snapshot.memor
 const addressName=(address:number)=>'$'+address.toString(16).toUpperCase().padStart(4,'0');
 /** Freeze the plan once; recognition must not recursively add newly discovered targets. */
 export function batchCandidates(graph:GeneralGraph,group:number){
- const counts=new Map(graphPriorities(graph,Infinity).map(item=>[item.id,item.count])),seen=new Set<string>();
+ const internal={...graph,edges:graph.edges.filter(edge=>graph.nodes[edge.from].group===group&&graph.nodes[edge.to].group===group)};
+ const counts=new Map(graphPriorities(internal,Infinity).map(item=>[item.id,item.count])),levels=moduleDependencyLevels(graph,group),seen=new Set<string>();
  return graph.nodes.filter(node=>{
   if(node.group!==group||node.documented!==false)return false;
   const key=JSON.stringify([node.address,node.memoryScope]);if(seen.has(key))return false;seen.add(key);return true;
- }).sort((a,b)=>(counts.get(b.id)||0)-(counts.get(a.id)||0)||a.address-b.address).map(node=>({...node,references:counts.get(node.id)||0}));
+ }).sort((a,b)=>(levels.get(a.id)||0)-(levels.get(b.id)||0)||(counts.get(b.id)||0)-(counts.get(a.id)||0)||a.address-b.address).map(node=>({...node,references:counts.get(node.id)||0,dependencyLevel:levels.get(node.id)||0}));
 }
 export function batchRecognitionKey(graph:GeneralGraph,group:number){
  const state=store.get(),members=graph.nodes.filter(node=>node.group===group),moduleIds=[...new Set(members.map(node=>node.moduleId).filter(Boolean))];
@@ -59,8 +61,13 @@ export function startBatchRecognition(graph:GeneralGraph,group:number){
  async function worker(){
   while(!cancelled()){
    const index=cursor++;if(index>=nodes.length)return;
-   const node=nodes[index],item=items[index];active.set(index,addressName(node.address));item.status='running';progress();
+   const node=nodes[index],item=items[index];
    try{
+    // Complete lower dependency levels before studying callers, keeping independent peers parallel.
+    while(nodes.some((other,i)=>other.dependencyLevel<node.dependencyLevel&&['waiting','running'].includes(items[i].status))){
+     if(cancelled())return;currentState();await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    if(cancelled())return;active.set(index,addressName(node.address));item.status='running';progress();
     let before=currentState();if(known(node.address,item.kind,before.project.labels,before.snapshot)){item.status='skipped';item.error='Блок уже распознан или входит в описанный блок.';skipped++;continue;}
     const makeInput=()=>item.kind==='code'?procedureAnalysisInput(node.address,before.project.labels,before.snapshot):dataContext(before.snapshot.cpu,node.address,before.project.labels,before.snapshot);
     let input=makeInput();

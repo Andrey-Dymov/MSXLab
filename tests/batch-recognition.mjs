@@ -63,5 +63,9 @@ try{
  await until(()=>overlapStarts.length===1,'Cancellation regression must start first preview');cancelAiTask(overlapCancelId);releaseOverlap();await delay(100);
  assert.equal(overlapStarts.length,1,'Cancelling a batch must not submit a worker waiting for an overlapping range');assert.deepEqual(store.get().project.labels,[],'Cancelled overlap analysis must not save inflight replies');
  window.desktop.analyzeData=originalData;
- console.log('PASS batch recognition: mixed priority order, three channels, automatic scoped/module saves, failure continuation, cancellation and stale project rejection');
+ seed();starts=[];peak=0;
+ const chain={nodes:[0x8100,0x8200,0x8300].map((address,id)=>({id,address,end:address,kind:'code',group:0,moduleId:'m',memoryScope:scope,named:false,documented:false,name:'$'+address.toString(16),title:''})),edges:[{from:0,to:1,kind:'call',command:'CALL'},{from:1,to:2,kind:'call',command:'CALL'}],groupNames:[module.name]};
+ const chainId=startBatchRecognition(chain,0);await until(()=>['ready','error'].includes(aiTasks.get().find(t=>t.id===chainId)?.status),'Dependency chain must complete');await flushResearch();
+ assert.deepEqual(starts,[0x8300,0x8200,0x8100],'Callees must finish before their callers start');assert.equal(peak,1,'Dependent levels must not run concurrently');assert.equal(aiTasks.get().find(t=>t.id===chainId).completed,3);
+ console.log('PASS batch recognition: dependency order, mixed priority peers, three channels, scoped/module saves, failure continuation, cancellation and stale project rejection');
 }finally{await server.close();}
