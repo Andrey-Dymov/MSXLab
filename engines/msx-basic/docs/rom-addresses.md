@@ -17,6 +17,7 @@
 | `40A4–40D2` | [basic-error-handler-select.mjs](../src/rom/basic-error-handler-select.mjs) | 192 случая WebMSX: регистры и вся RAM. Цепочка $406F → $62F0 → $40A4 проверена в 96 случаях; вывод ошибки и выполнение обработчика остаются границами. |
 | `40D3–40F0, 7323–7327` | [basic-error-output.mjs](../src/rom/basic-error-output.mjs) | 272 случая WebMSX: все 256 кодов ошибки, регистры и вся RAM. Остановка перед переводом строки, H_ERRP или поиском сообщения. |
 | `40F1–40FF` | [find-basic-error-message.mjs](../src/rom/find-basic-error-message.mjs) | 40 случаев WebMSX: пять индексов таблицы, два номера строки, регистры и вся RAM. Остановка перед H_ERRF; нестандартный H_CHRG не проверен. |
+| `4100–410F` | [basic-error-display-prepare.mjs](../src/rom/basic-error-display-prepare.mjs) | 64 случая WebMSX, регистры и вся RAM; цепочка $40F1 → $4100 дополнительно проверена в 40 случаях до BIOS TOTEXT. Сам BIOS и вывод сообщения остаются границами. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
