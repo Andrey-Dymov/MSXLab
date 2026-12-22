@@ -1,5 +1,5 @@
 // BASIC $6A6D–$6A95 and $6A99–$6A9D. Stops before disk hook $FE4E or error path $6E7D.
-// The return from the disk hook and its jump at $6A96–$6A98 are not implemented.
+// The post-hook continuation $6A96–$6A98 is in file-channel-hook-return.mjs.
 export function getFileChannel(memory, registers) {
   const s = { ...registers };
   for (const [k,max] of [['a',255],['f',255],['hl',65535],['de',65535],['sp',65535]]) {
