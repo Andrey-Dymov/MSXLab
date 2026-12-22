@@ -22,6 +22,7 @@
 | `469A–469E, 469F–46AD` | [numeric-token-literal.mjs](../src/rom/numeric-token-literal.mjs) | По 1024 случая для двух входов в WebMSX; перекрытие стека с CONLO проверено локально. Диапазон пересекается с $4666/$466A. |
 | `46E8–4717` | [numeric-constant-dispatch.mjs](../src/rom/numeric-constant-dispatch.mjs) | 1280 случаев в WebMSX до перехода на $3236/$2F08; выполнение этих вызываемых процедур в проверку не входит. |
 | `485B–487A` | [skip-basic-statement.mjs](../src/rom/skip-basic-statement.mjs) | 108 случаев, регистры и RAM в WebMSX. Вход $485A и произвольный H_CHRG пока не проверены. |
+| `4AFF–4B0D` | [restore-screen-output.mjs](../src/rom/restore-screen-output.mjs) | 36 случаев WebMSX: регистры и вся RAM при штатном H_FINP; нестандартный хук и перекрытие стека требуют проверки. |
 | `4FB3–4FB6` | [equivalence-byte.mjs](../src/rom/equivalence-byte.mjs) | 8192 H/D/F, регистры и RAM. |
 | `4FB7–4FC0` | [implication-word.mjs](../src/rom/implication-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F, регистры и RAM. Полный диапазон BC не проверен. |
