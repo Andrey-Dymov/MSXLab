@@ -25,6 +25,17 @@ class TablesTests(unittest.TestCase):
         self.assertEqual(block[0], 0)
         self.assertEqual(block.count(0), 36)
         self.assertEqual(block[-1], 0)
+        source = (root / 'MSXLab/engines/msx-basic/.local/reference/basic2.asm.txt').read_text().splitlines()
+        start = next(i for i, line in enumerate(source) if line.startswith('I3D75:'))
+        end = next(i for i, line in enumerate(source) if line.startswith('I3FD2:'))
+        messages = []
+        for line in source[start:end]:
+            match = re.search(r'DEFB\s+"([^"]*)",0', line)
+            if match:
+                messages.append(match.group(1).encode('ascii') + b'\x00')
+        self.assertEqual(len(messages), 35)
+        self.assertEqual(block, b'\x00' + b''.join(messages))
+        self.assertEqual(rom[0x3fd2:0x3fe2], b' in \x00Ok\r\n\x00Break\x00')
 
     def test_operator_and_function_pointers_against_listings(self):
         root = Path.home() / 'Documents/Development'
