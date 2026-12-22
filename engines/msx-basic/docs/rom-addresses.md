@@ -37,6 +37,7 @@
 | `5E48–5E4D` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
 | `60AD–60B0` | [restore-temp2.mjs](../src/rom/restore-temp2.mjs) | 20 вариантов TEMP2/F, регистры и RAM. Полный диапазон указателя ещё не исчерпан. |
 | `63DE–63E2` | [data-pointer.mjs](../src/rom/data-pointer.mjs) | 20 сочетаний памяти/F. Значения HL/DE фиксированы. |
+| `636E–6388` | [clear-trap-variables.mjs](../src/rom/clear-trap-variables.mjs) | 20 сочетаний A/F, регистры и изменения RAM в WebMSX; начальное содержимое таблиц не варьировалось. |
 | `63A6–63A7` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `6438–643D` | [trace-on.mjs](../src/rom/trace-on.mjs) | 20 случаев, регистры и RAM. |
 | `6439–643D` | [trace-off.mjs](../src/rom/trace-off.mjs) | 20 случаев, регистры и RAM. |
@@ -46,6 +47,7 @@
 | `66A7–66A8` | [pop-af-return.mjs](../src/rom/pop-af-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Переполнение SP сверено локально. |
 | `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `68E6–68EA` | [string-argument-stack.mjs](../src/rom/string-argument-stack.mjs) | 1024 сочетания стека/F, регистры и RAM. Адрес возврата фиксирован; переполнение SP проверено локально. |
+| `695D–6965` | [instr-match-return.mjs](../src/rom/instr-match-return.mjs) | 1024 сочетания стека/F, регистры и RAM в WebMSX; H/B/C варьируются совместно. |
 | `695A–695C` | [pop-de-clear-return.mjs](../src/rom/pop-de-clear-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Оборачивание SP сверено локально. |
 | `6CF3–6CF4` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `6CF5–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы. |
