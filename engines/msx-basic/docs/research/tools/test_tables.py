@@ -4,6 +4,28 @@ import unittest
 
 
 class TablesTests(unittest.TestCase):
+    def test_operator_types_and_error_messages_in_pal_rom(self):
+        root = Path.home() / 'Documents/Development'
+        rom = (root / 'MSXStudio/wmsx/src/runtime/sysroms/files/MSX1_PAL.bios').read_bytes()
+        symbols = bytes([0xab, 0xf1, 0xad, 0xf2, 0xaa, 0xf3, 0xaf, 0xf4,
+                         0xde, 0xf5, 0xdc, 0xfc, 0xa7, 0xe6, 0xbe, 0xee,
+                         0xbd, 0xef, 0xbc, 0xf0, 0])
+        self.assertEqual(rom[0x3d26:0x3d3b], symbols)
+        self.assertEqual(rom[0x3d3b:0x3d47], bytes.fromhex('79 79 7c 7c 7f 50 46 3c 32 28 7a 7b'))
+        tables = {
+            0x3d47: [0x303a, 0, 0x2f8a, 0x3058, 0x2fb2],
+            0x3d51: [0x269a, 0x268c, 0x27e6, 0x289f, 0x37d7, 0x2f83],
+            0x3d5d: [0x324e, 0x3257, 0x325c, 0x3267, 0x37c8, 0x2f21],
+            0x3d69: [0x3172, 0x3167, 0x3193, 0x4db8, 0x383f, 0x2f4d],
+        }
+        for start, expected in tables.items():
+            actual = [rom[start + i * 2] | (rom[start + i * 2 + 1] << 8) for i in range(len(expected))]
+            self.assertEqual(actual, expected, f'table at {start:04X}')
+        block = rom[0x3d75:0x3fd2]
+        self.assertEqual(block[0], 0)
+        self.assertEqual(block.count(0), 36)
+        self.assertEqual(block[-1], 0)
+
     def test_operator_and_function_pointers_against_listings(self):
         root = Path.home() / 'Documents/Development'
         reference = root / 'MSXLab/engines/msx-basic/.local/reference'
