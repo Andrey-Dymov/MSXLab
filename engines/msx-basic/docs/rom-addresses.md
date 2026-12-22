@@ -19,6 +19,8 @@
 | `4FA5–4FAA` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `4666–46B7, 46BB–46E5` | [get-basic-character.mjs](../src/rom/get-basic-character.mjs) | Два входа, 2048 случаев через WebMSX: регистры, стек и RAM. Нестандартный H_CHRG и перекрытия требуют дополнительных проверок. |
 | `469A–469E, 469F–46AD` | [numeric-token-literal.mjs](../src/rom/numeric-token-literal.mjs) | По 1024 случая для двух входов в WebMSX; перекрытие стека с CONLO проверено локально. Диапазон пересекается с $4666/$466A. |
+| `46E8–4717` | [numeric-constant-dispatch.mjs](../src/rom/numeric-constant-dispatch.mjs) | 1280 случаев в WebMSX до перехода на $3236/$2F08; выполнение этих вызываемых процедур в проверку не входит. |
+| `485B–487A` | [skip-basic-statement.mjs](../src/rom/skip-basic-statement.mjs) | 108 случаев, регистры и RAM в WebMSX. Вход $485A и произвольный H_CHRG пока не проверены. |
 | `4FB3–4FB6` | [equivalence-byte.mjs](../src/rom/equivalence-byte.mjs) | 8192 H/D/F, регистры и RAM. |
 | `4FB7–4FC0` | [implication-word.mjs](../src/rom/implication-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F, регистры и RAM. Полный диапазон BC не проверен. |
@@ -64,3 +66,18 @@
 | `7833–7837` | [parse-option-returns.mjs](../src/rom/parse-option-returns.mjs) | 1024 сочетания стека/F, регистры и RAM. Все слова стека не исчерпаны. |
 | `7D71–7D74` | [ram-search-next-page.mjs](../src/rom/ram-search-next-page.mjs) | 256 значений H × 4 варианта F, регистры и RAM. |
 | `7FB7–7FBD` | [empty-device-name.mjs](../src/rom/empty-device-name.mjs) | 1024 сочетания A/F, регистры и RAM. B в эталонной проверке фиксирован. |
+
+## Исследование диапазонов
+
+Ниже отмечены завершённые **индексы исследования**, а не полный разбор каждого адреса или перенос кода. Карты составлены по листингу; границы и контракты требуют подтверждения.
+
+| Диапазон ROM | Результат | Осталось |
+|---|---|---|
+| `4000–4FFF` | [Индекс меток и входов](research/4000-4fff.md), [вызовы](research/4000-4fff-calls.md), [память](research/4000-4fff-memory.md) составлены. | Уточнить границы, косвенные вызовы и контракты. |
+| `5000–5FFF` | [Индекс меток и входов](research/5000-5fff.md), [вызовы](research/5000-5fff-calls.md), [память](research/5000-5fff-memory.md) составлены. | Уточнить границы, косвенные вызовы и контракты. |
+| `6000–6FFF` | [Индекс меток и входов](research/6000-6fff.md), [вызовы](research/6000-6fff-calls.md), [память](research/6000-6fff-memory.md) составлены. | Уточнить границы, косвенные вызовы и контракты. |
+| `7000–7FFF` | [Индекс меток и входов](research/7000-7fff.md), [вызовы](research/7000-7fff-calls.md), [память](research/7000-7fff-memory.md) составлены. | Уточнить границы, косвенные вызовы и контракты. |
+| `392E–3FFF` | [Таблицы](research/392e-3fff.md), [слова и обработчики](research/3444-keyword-handlers.md); [17 проб токенизатора](research/3443-tokenizer-42b2.md). | Семантика вычислителя и токенизатора проверена частично. |
+| `268C–392D` | [Обзор математики и строк](research/3435-3446-observations.md), [нулевые значения](research/3446-double-sub-zero.md), [чтение дескриптора](research/3446-string-descriptor.md). | Остальные ветви и форматы чисел исследованы частично. |
+
+Эталон и запуск BASIC подтверждены в [исследовании PAL ROM](research/3435-reference.md). WebMSX отличается от локального PAL ROM на 21 байт BIOS; при точечных сверках проверяются байты соответствующего участка.
