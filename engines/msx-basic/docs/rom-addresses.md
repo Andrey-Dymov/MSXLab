@@ -24,6 +24,7 @@
 | `4100–410F` | [basic-error-display-prepare.mjs](../src/rom/basic-error-display-prepare.mjs) | 64 случая WebMSX, регистры и вся RAM; цепочка $40F1 → $4100 дополнительно проверена в 40 случаях до BIOS TOTEXT. Сам BIOS и вывод сообщения остаются границами. |
 | `4110–411E` | [basic-error-print.mjs](../src/rom/basic-error-print.mjs) | 64 случая WebMSX: регистры и вся RAM. Остановка перед OUTDO, печатью сообщения/номера строки или входом в главный цикл. |
 | `411E–4133` | [basic-prompt.mjs](../src/rom/basic-prompt.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM до системных вызовов или диспетчера устройства; $6D7B подключён. |
+| `4134–4172` | [basic-main-loop-entry.mjs](../src/rom/basic-main-loop-entry.mjs) | 72 случая WebMSX: прямой режим, авто-нумерация и выбор ввода; регистры и вся RAM. Остановка перед системными вызовами и следующим этапом разбора. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
