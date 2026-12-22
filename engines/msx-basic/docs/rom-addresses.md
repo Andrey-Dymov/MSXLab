@@ -36,15 +36,21 @@
 | `5E48–5E4D` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
 | `60AD–60B0` | [restore-temp2.mjs](../src/rom/restore-temp2.mjs) | 20 вариантов TEMP2/F, регистры и RAM. Полный диапазон указателя ещё не исчерпан. |
 | `63DE–63E2` | [data-pointer.mjs](../src/rom/data-pointer.mjs) | 20 сочетаний памяти/F. Значения HL/DE фиксированы. |
+| `63A6–63A7` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `6438–643D` | [trace-on.mjs](../src/rom/trace-on.mjs) | 20 случаев, регистры и RAM. |
 | `6439–643D` | [trace-off.mjs](../src/rom/trace-off.mjs) | 20 случаев, регистры и RAM. |
 | `64A7–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `64A8–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
+| `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
+| `695A–695C` | [pop-de-clear-return.mjs](../src/rom/pop-de-clear-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Оборачивание SP сверено локально. |
+| `6CF3–6CF4` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `6CF5–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы. |
 | `6CF6–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы; B=0 проверено локально. |
 | `6CFB–6D02` | [channel-position.mjs](../src/rom/channel-position.mjs) | 36 случаев, включая переполнение и половинный перенос, регистры и RAM. |
 | `6D79–6D7A` | [channel-byte.mjs](../src/rom/channel-byte.mjs) | 256 байтов × 4 варианта F, регистры и RAM. |
+| `7300–7303` | [restore-output-registers.mjs](../src/rom/restore-output-registers.mjs) | 1024 сочетания значений стека/F, регистры и RAM. Полные комбинации трёх слов не исчерпаны. |
 | `7343–7346` | [tty-position.mjs](../src/rom/tty-position.mjs) | 20 сочетаний A/F, регистры и RAM. |
 | `7391–7396` | [finish-console-input.mjs](../src/rom/finish-console-input.mjs) | 20 сочетаний байта/F, регистры и RAM. HL фиксирован. |
+| `7500–7501` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `7D71–7D74` | [ram-search-next-page.mjs](../src/rom/ram-search-next-page.mjs) | 256 значений H × 4 варианта F, регистры и RAM. |
 | `7FB7–7FBD` | [empty-device-name.mjs](../src/rom/empty-device-name.mjs) | 1024 сочетания A/F, регистры и RAM. B в эталонной проверке фиксирован. |
