@@ -2,6 +2,7 @@
 
 ## Scope
 
+- `docs/SPEC.md` is the authoritative technical specification. Implement BASIC routine by routine from the original ROM with an address-to-JavaScript mapping and differential verification. The temporary `src/basic.mjs` demo is not a ROM translation and does not count towards compatibility. Review source permissions as documented in the specification.
 - The approved roadmap and task IDs are in `docs/PLAN.md` (OpenProject project 15, root #3424). Implement only the assigned task and keep its existing prerequisites intact.
 - This is a standalone JavaScript ES-module implementation of MSX BASIC 1.0; the reference is WebMSX 6.0.8 configured as MSX1 PAL with the original 32 KiB BIOS. Use `.mjs` modules and `node:test` (`*.test.mjs` in `tests/`). Use the module's actual path and contracts. Keep source independent from browser DOM and device APIs where applicable.
 - Create source and tests under `src/`, `tests/`, or technical documents under `docs/`. Do not modify the parent MSX Lab app, engine configuration, tracked third-party files, or other modules. Implement the MSX Lab adapter on this side of the interface. Any host UI change exceeding this module needs a separately reviewed integration step.

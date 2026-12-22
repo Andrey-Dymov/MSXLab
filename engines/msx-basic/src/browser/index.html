@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MSX BASIC</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header><h1>MSX BASIC</h1><p>Демонстрационная оболочка. Интерпретатор пока не перенесён из ROM.</p></header>
+    <label for="program">Программа</label>
+    <textarea id="program" spellcheck="false">10 PRINT 1+1
+20 END</textarea>
+    <div class="actions">
+      <button id="run" type="button">Запустить</button>
+      <label class="file">Открыть BASIC-файл<input id="file" type="file" accept=".bas,.txt,text/plain"></label>
+    </div>
+    <label for="screen">Экран</label>
+    <pre id="screen" role="status" aria-live="polite">Готово</pre>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
