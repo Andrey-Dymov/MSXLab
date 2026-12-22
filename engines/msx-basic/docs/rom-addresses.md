@@ -66,6 +66,7 @@
 | `6D79–6D7A` | [channel-byte.mjs](../src/rom/channel-byte.mjs) | 256 байтов × 4 варианта F, регистры и RAM. |
 | `6E6B–6E91` | [file-error-dispatch.mjs](../src/rom/file-error-dispatch.mjs) | 200 случаев WebMSX для десяти входов, регистры и вся RAM. Остановка перед общим обработчиком ошибки $406F. |
 | `7300–7303` | [restore-output-registers.mjs](../src/rom/restore-output-registers.mjs) | 1024 сочетания значений стека/F, регистры и RAM. Полные комбинации трёх слов не исчерпаны. |
+| `7304–7311, 731C–731E` | [end-printer-output.mjs](../src/rom/end-printer-output.mjs) | 60 случаев WebMSX: регистры и вся RAM. При непустой строке остановка перед BIOS LPTOUT; завершение печати ещё не перенесено. |
 | `7343–7346` | [tty-position.mjs](../src/rom/tty-position.mjs) | 20 сочетаний A/F, регистры и RAM. |
 | `7391–7396` | [finish-console-input.mjs](../src/rom/finish-console-input.mjs) | 20 сочетаний байта/F, регистры и RAM. HL фиксирован. |
 | `7500–7501` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
