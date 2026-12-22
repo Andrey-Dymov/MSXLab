@@ -1,5 +1,7 @@
 # Движки
 
+MSX BASIC 1.0 на JavaScript — новый собственный движок в каталоге [`msx-basic/`](msx-basic/PLAN.md). [План и зависимости в OpenProject](http://localhost:8080/projects/msx-basic/work_packages). Реализация запланирована.
+
 `config.json` задаёт активный движок, путь к поставке и идентификатор адаптера. Проект может закрепить свой engine ID.
 
 WebMSX 6.0.8: https://github.com/ppeccin/WebMSX/releases/tag/v6.0.8
