@@ -57,6 +57,9 @@
 | `64A7–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `64A8–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `662A–6634` | [temporary-string-descriptor.mjs](../src/rom/temporary-string-descriptor.mjs) | 20 сочетаний A/F, регистры и записи RAM. Указатель DE и SP фиксированы; перекрытия проверены локально. |
+| `6635–6653` | [analyze-basic-string.mjs](../src/rom/analyze-basic-string.mjs) | 96 случаев WebMSX: четыре входа, разные разделители и строки длиннее 255 байтов; регистры и RAM до $6654. Нестандартный H_CHRG и крайние перекрытия ещё не проверены. |
+| `6654–6676` | [push-string-descriptor.mjs](../src/rom/push-string-descriptor.mjs) | 48 случаев WebMSX: два входа, в том числе переполнение области дескрипторов; регистры и RAM до возврата или ошибки. Проверены не все адреса и перекрытия. |
+| `6678–667A` | [prepare-basic-message.mjs](../src/rom/prepare-basic-message.mjs) | 24 случая WebMSX для цепочки $6678 → $6635 → $6654, регистры и RAM до вывода или ошибки. |
 | `66A7–66A8` | [pop-af-return.mjs](../src/rom/pop-af-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Переполнение SP сверено локально. |
 | `6681–668D` | [basic-string-output.mjs](../src/rom/basic-string-output.mjs) | 240 случаев WebMSX: регистры и вся RAM. Остановка перед OUTDO, сбросом позиции или возвратом вызывающему коду. |
 | `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
