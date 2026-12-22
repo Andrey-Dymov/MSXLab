@@ -23,7 +23,7 @@
 | `40F1–40FF` | [find-basic-error-message.mjs](../src/rom/find-basic-error-message.mjs) | 40 случаев WebMSX: пять индексов таблицы, два номера строки, регистры и вся RAM. Остановка перед H_ERRF; нестандартный H_CHRG не проверен. |
 | `4100–410F` | [basic-error-display-prepare.mjs](../src/rom/basic-error-display-prepare.mjs) | 64 случая WebMSX, регистры и вся RAM; цепочка $40F1 → $4100 дополнительно проверена в 40 случаях до BIOS TOTEXT. Сам BIOS и вывод сообщения остаются границами. |
 | `4110–411E` | [basic-error-print.mjs](../src/rom/basic-error-print.mjs) | 64 случая WebMSX: регистры и вся RAM. Остановка перед OUTDO, печатью сообщения/номера строки или входом в главный цикл. |
-| `411E–4133` | [basic-prompt.mjs](../src/rom/basic-prompt.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM до системных вызовов или ещё не перенесённых процедур. |
+| `411E–4133` | [basic-prompt.mjs](../src/rom/basic-prompt.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM до системных вызовов или диспетчера устройства; $6D7B подключён. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
@@ -78,6 +78,7 @@
 | `6A6D–6A95, 6A99–6A9D` | [file-channel.mjs](../src/rom/file-channel.mjs) | 96 случаев WebMSX: регистры и вся RAM. Ошибка $6E7D и дисковый хук $FE4E — границы проверки; адреса таблиц фиксированы. |
 | `6A96–6A98, 6AB6` | [file-channel-hook-return.mjs](../src/rom/file-channel-hook-return.mjs) | 40 случаев WebMSX: регистры и вся RAM после возврата хука; сами хуки не выполняются. |
 | `6AAA–6AB5` | [redirect-file-channel.mjs](../src/rom/redirect-file-channel.mjs) | 96 случаев WebMSX: регистры и вся RAM. Остановка перед H_SETF/H_GETP и обработчиками ошибок; продолжение после возврата реализовано отдельно. |
+| `6B24–6B3A, 6B41–6B45, 6B4A–6B5A, 6D7B–6D82` | [close-basic-channel.mjs](../src/rom/close-basic-channel.mjs) | 96 случаев WebMSX: закрытый/открытый канал, загрузка и неверный номер; регистры и вся RAM. Дисковые хуки и диспетчер устройства — границы; $6B3B–$6B3D отдельно не достигнут. |
 | `6CF3–6CF4` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `6CF5–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы. |
 | `6CF6–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы; B=0 проверено локально. |

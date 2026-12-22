@@ -1,5 +1,6 @@
 import { beginEndPrinterOutput } from './end-printer-output.mjs';
 import { beginBasicMessageOutput } from './basic-message-output.mjs';
+import { closeBasicChannel } from './close-basic-channel.mjs';
 // BASIC $411E–$4133. Stops at machine services or unported routines;
 // resume at their return address with the state produced by that service.
 export function stepBasicPrompt(memory, registers, options = {}) {
@@ -11,7 +12,7 @@ export function stepBasicPrompt(memory, registers, options = {}) {
   if(s.pc===0x411e){s.bc=pop();s.pc=0x411f;}
   if(s.pc===0x411f){push(0x4122);s.pc=0x00d2;return s;}
   if(s.pc===0x4122){push(0x4125);Object.assign(s,beginEndPrinterOutput(memory,s));if(s.pc!==0x4125)return s;}
-  if(s.pc===0x4125){push(0x4128);s.pc=0x6d7b;return s;}
+  if(s.pc===0x4125){push(0x4128);s.pc=0x6d7b;Object.assign(s,closeBasicChannel(memory,s));if(s.pc!==0x4128)return s;}
   if(s.pc===0x4128){push(0x412b);s.pc=0xff07;return s;}
   if(s.pc===0x412b){
     push(0x412e);s.a=read(0xf661);let bits=s.a,odd=0;while(bits){odd^=bits&1;bits>>>=1;}
