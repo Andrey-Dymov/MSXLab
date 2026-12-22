@@ -41,6 +41,7 @@
 | `5E46–5E4D` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5E48–5E4D` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
 | `60AD–60B0` | [restore-temp2.mjs](../src/rom/restore-temp2.mjs) | 20 вариантов TEMP2/F, регистры и RAM. Полный диапазон указателя ещё не исчерпан. |
+| `62F0–631A` | [reset-basic-stack.mjs](../src/rom/reset-basic-stack.mjs) | 108 случаев WebMSX: регистры и вся RAM при штатных хуках. При печати сверено до BIOS LPTOUT; продолжение цепочки после BIOS проверено локально. |
 | `63DE–63E2` | [data-pointer.mjs](../src/rom/data-pointer.mjs) | 20 сочетаний памяти/F. Значения HL/DE фиксированы. |
 | `636E–6388` | [clear-trap-variables.mjs](../src/rom/clear-trap-variables.mjs) | 20 сочетаний A/F, регистры и изменения RAM в WebMSX; начальное содержимое таблиц не варьировалось. |
 | `63A6–63A7` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
