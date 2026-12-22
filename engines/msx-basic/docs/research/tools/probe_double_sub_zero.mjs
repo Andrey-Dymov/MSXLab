@@ -23,17 +23,17 @@ try {
   const results = await page.evaluate(({ expected, flags }) => {
     const machine = WMSX.room.machine; machine.userPause(true,false);
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
-    for (let i=0x268c; i<0x2697; i++) if (bus.read(i)!==expected[i]) throw new Error(`ROM differs at ${i.toString(16)}`);
-    return flags.map(flag => {
+    for (let i=0x268c; i<0x26a0; i++) if (bus.read(i)!==expected[i]) throw new Error(`ROM differs at ${i.toString(16)}`);
+    return [0x268c,0x269a].flatMap(entry => flags.map(flag => {
       const sentinel=0xc123, stack=0xeff0, dac=0xf7f6, arg=0xf847;
       const values=[0x41,0x12,0x34,0x56,0x78,0x90,0x12,0x34,0x56];
       for(let i=0;i<values.length;i++)bus.write(dac+i,values[i]);
       bus.write(arg,0);bus.write(stack,sentinel&255);bus.write(stack+1,sentinel>>>8);
-      cpu.reset();cpu.eval(`PC=0x268c; SP=${stack}; HL=0xaaaa; B=0x12; C=0x34; DE=0x5678; F=${flag}; IFF1=0; ackINT=false; T=-1;`);
+      cpu.reset();cpu.eval(`PC=${entry}; SP=${stack}; HL=0xaaaa; B=0x12; C=0x34; DE=0x5678; F=${flag}; IFF1=0; ackINT=false; T=-1;`);
       let clocks=0;while(cpu.eval('PC')!==sentinel && clocks++<10000)cpu.busClockPulsesZ80(1);
       if(cpu.eval('PC')!==sentinel)throw new Error(`Timeout, PC=${cpu.eval('PC').toString(16)}`);
-      return {initialF:flag,a:cpu.eval('A'),f:cpu.eval('F'),hl:cpu.eval('HL'),bc:(cpu.eval('B')<<8)|cpu.eval('C'),de:cpu.eval('DE'),sp:cpu.eval('SP'),dac:Array.from({length:9},(_,i)=>bus.read(dac+i)),arg:bus.read(arg)};
-    });
+      return {entry,initialF:flag,a:cpu.eval('A'),f:cpu.eval('F'),hl:cpu.eval('HL'),bc:(cpu.eval('B')<<8)|cpu.eval('C'),de:cpu.eval('DE'),sp:cpu.eval('SP'),dac:Array.from({length:9},(_,i)=>bus.read(dac+i)),arg:bus.read(arg)};
+    }));
   }, {expected:Array.from(rom),flags:[0,0x55,0xaa,0xff]});
   for(const result of results){
     assert.equal(result.a,0);assert.equal(result.f,0x44);assert.equal(result.hl,0xf847);
