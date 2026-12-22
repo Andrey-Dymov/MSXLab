@@ -18,6 +18,7 @@
 | `4F9B–4FA0` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `4FA5–4FAA` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `4666–46B7, 46BB–46E5` | [get-basic-character.mjs](../src/rom/get-basic-character.mjs) | Два входа, 2048 случаев через WebMSX: регистры, стек и RAM. Нестандартный H_CHRG и перекрытия требуют дополнительных проверок. |
+| `469A–469E, 469F–46AD` | [numeric-token-literal.mjs](../src/rom/numeric-token-literal.mjs) | По 1024 случая для двух входов в WebMSX; перекрытие стека с CONLO проверено локально. Диапазон пересекается с $4666/$466A. |
 | `4FB3–4FB6` | [equivalence-byte.mjs](../src/rom/equivalence-byte.mjs) | 8192 H/D/F, регистры и RAM. |
 | `4FB7–4FC0` | [implication-word.mjs](../src/rom/implication-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F, регистры и RAM. Полный диапазон BC не проверен. |
