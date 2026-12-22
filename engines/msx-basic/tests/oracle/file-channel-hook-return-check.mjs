@@ -36,7 +36,7 @@ try {
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=${entry}; SP=${stack}; HL=0x1234; B=0x12; C=0x34; DE=0x5678; IX=0x9abc; IY=0xdef0; A=${a}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
       let cycles=0;
-      while(![sentinel,0x6e80].includes(cpu.eval('PC')) && cycles++<10000)cpu.busClockPulsesZ80(1);
+      while (!([sentinel,0x6e80].includes(cpu.eval('PC')) && cpu.eval('T') <= 0) && cycles++<10000)cpu.busClockPulsesZ80(1);
       if(cycles>=10000)throw new Error('Routine timeout');
       const changes=[];
       for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}

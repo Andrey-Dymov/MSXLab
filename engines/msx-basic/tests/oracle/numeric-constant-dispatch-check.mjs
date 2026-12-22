@@ -38,7 +38,7 @@ try {
       cpu.reset();
       cpu.eval(`PC=0x46e8; SP=0xf000; HL=0x9876; B=0x12; C=0x34; DE=0x5678; IX=0x9abc; IY=0xdef0; A=0xaa; F=0x55; IFF1=0; ackINT=false; T=-1;`);
       let cycles = 0;
-      while (![0x3236, 0x2f08].includes(cpu.eval('PC')) && cycles++ < 5000) cpu.busClockPulsesZ80(1);
+      while (!([0x3236, 0x2f08].includes(cpu.eval('PC')) && cpu.eval('T') <= 0) && cycles++ < 5000) cpu.busClockPulsesZ80(1);
       if (cycles >= 5000) throw new Error('Routine timeout');
       rows.push({ token, typ, a: cpu.eval('A'), f: cpu.eval('F'), hl: cpu.eval('HL'), pc: cpu.eval('PC'),
         b: cpu.eval('B'), c: cpu.eval('C'), de: cpu.eval('DE'), ix: cpu.eval('IX'), iy: cpu.eval('IY'), sp: cpu.eval('SP'),

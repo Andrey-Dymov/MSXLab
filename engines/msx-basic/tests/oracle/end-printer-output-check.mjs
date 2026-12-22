@@ -36,7 +36,7 @@ try {
       bus.write(0xf416,0xa5);bus.write(0xf864,0x23);bus.write(0xf865,0xe1);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=0x7304; SP=${stack}; HL=${hl}; B=0x12; C=0x34; DE=0x5609; IX=0x9abc; IY=0xdef0; A=${a}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
-      let cycles=0;while(![sentinel,0x00a5].includes(cpu.eval('PC')) && cycles++<10000)cpu.busClockPulsesZ80(1);
+      let cycles=0;while (!([sentinel,0x00a5].includes(cpu.eval('PC')) && cpu.eval('T') <= 0) && cycles++<10000)cpu.busClockPulsesZ80(1);
       if(cycles>=10000)throw new Error('Routine timeout');
       const changes=[];for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
       results.push({inputHL:hl,inputA:a,flags,before,changes,a:cpu.eval('A'),f:cpu.eval('F'),hl:cpu.eval('HL'),de:cpu.eval('DE'),sp:cpu.eval('SP'),pc:cpu.eval('PC'),b:cpu.eval('B'),c:cpu.eval('C'),ix:cpu.eval('IX'),iy:cpu.eval('IY')});
