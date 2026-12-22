@@ -30,7 +30,7 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for (let i=0;i<32;i++) if (bus.read(0x69c3+i)!==expected[0x69c3+i]) throw new Error('Different mapped ROM');
     const results=[];
-    for (const [b,c] of [[1,0],[1,1],[2,5],[3,9],[1,128],[4,2]]) for (const flags of [0,0x55,0xaa,0xff]) {
+    for (const [b,c] of [[0,0],[0,1],[1,0],[1,1],[2,5],[3,9],[1,128],[4,2],[255,255]]) for (const limit of [0,1,5,255]) for (const flags of [0,0x55,0xaa,0xff]) {
       const stack=0xf000,sentinel=0xc123;
       bus.write(stack,sentinel&255);bus.write(stack+1,sentinel>>>8);
       for(let i=0;i<256;i++){bus.write(0xe100+i,(i*17+3)&255);bus.write(0xe300+i,0xaa);}
@@ -38,24 +38,25 @@ try {
       const before = new Uint8Array(0x4000);
       for(let i=0;i<before.length;i++)before[i]=bus.read(0xc000+i);
       cpu.reset();
-      cpu.eval(`PC=0x69c3; SP=${stack}; HL=0xe500; B=${b}; C=0x34; DE=0xe400; IX=0x9abc; IY=0xdef0; A=5; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
+      cpu.eval(`PC=0x69c3; SP=${stack}; HL=0xe500; B=${b}; C=0x34; DE=0xe400; IX=0x9abc; IY=0xdef0; A=${limit}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
       let cycles=0;
       while(cpu.eval('PC')!==sentinel && cycles++<30000)cpu.busClockPulsesZ80(1);
       if(cpu.eval('PC')!==sentinel)throw new Error('Routine timeout');
       const changes=[];
       for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
-      results.push({b,c,flags,a:cpu.eval('A'),bf:cpu.eval('B'),cf:cpu.eval('C'),de:cpu.eval('DE'),hl:cpu.eval('HL'),f:cpu.eval('F'),sp:cpu.eval('SP'),ix:cpu.eval('IX'),iy:cpu.eval('IY'),changes});
+      results.push({b,c,limit,flags,before:Array.from(before),a:cpu.eval('A'),bf:cpu.eval('B'),cf:cpu.eval('C'),de:cpu.eval('DE'),hl:cpu.eval('HL'),f:cpu.eval('F'),sp:cpu.eval('SP'),ix:cpu.eval('IX'),iy:cpu.eval('IY'),changes});
     }
     return results;
   }, {expected:Array.from(rom)});
   for(const row of rows){
     const memory=new Memory();
-    for(let i=0;i<256;i++){memory.write(0xe100+i,(i*17+3)&255);memory.write(0xe300+i,0xaa);}
-    memory.write(0xe501,0);memory.write(0xe502,0xe3);memory.write(0xe400,row.c);memory.write(0xe401,0);memory.write(0xe402,0xe1);memory.write(0xf000,0x23);memory.write(0xf001,0xc1);
-    const actual=prepareStringCopy(memory,{a:5,b:row.b,de:0xe400,hl:0xe500,sp:0xf000,f:row.flags});
+    memory.buffer(0xc000,0x4000).set(row.before);
+    const actual=prepareStringCopy(memory,{a:row.limit,b:row.b,de:0xe400,hl:0xe500,sp:0xf000,f:row.flags});
     assert.deepEqual(actual,{a:row.a,b:row.bf,c:row.cf,de:row.de,hl:row.hl,f:row.f,sp:row.sp,pc:0xc123});
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
-    for(const change of row.changes) assert.equal(memory.read(change.address),change.value,`$${change.address.toString(16)}`);
+    const expected = Uint8Array.from(row.before);
+    for (const change of row.changes) expected[change.address - 0xc000] = change.value;
+    assert.deepEqual(memory.buffer(0xc000, 0x4000), expected, 'RAM mismatch');
   }
-  console.log(`ROM $69c3: ${rows.length} B/C/F cases matched registers and observed RAM changes`);
+  console.log(`ROM $69c3: ${rows.length} B/C/A/F cases matched registers and full 16 KiB RAM`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
