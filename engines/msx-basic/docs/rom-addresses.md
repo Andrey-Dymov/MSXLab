@@ -25,6 +25,8 @@
 | `4110–411E` | [basic-error-print.mjs](../src/rom/basic-error-print.mjs) | 64 случая WebMSX: регистры и вся RAM. Остановка перед OUTDO, печатью сообщения/номера строки или входом в главный цикл. |
 | `411E–4133` | [basic-prompt.mjs](../src/rom/basic-prompt.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM до системных вызовов или диспетчера устройства; $6D7B подключён. |
 | `4134–4172` | [basic-main-loop-entry.mjs](../src/rom/basic-main-loop-entry.mjs) | 72 случая WebMSX: прямой режим, авто-нумерация и выбор ввода; регистры и вся RAM. Остановка перед системными вызовами и следующим этапом разбора. |
+| `4173–41B3` | [basic-main-loop-line.mjs](../src/rom/basic-main-loop-line.mjs) | 224 случая WebMSX: пустая/непустая строка и ветви прямого ввода, регистры и вся RAM. Разбор номера $4769, токенизатор $42B2 и внешние вызовы — границы. |
+| `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
