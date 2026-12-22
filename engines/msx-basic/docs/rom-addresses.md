@@ -2,6 +2,8 @@
 
 Эталон — MSX1 PAL BIOS, SHA-1 `e998f0c441f4f1800ef44e42cd1659150206cf79`. Указаны входы и диапазоны инструкций их тел включительно. Условные выходы и переходы отмечены общим диапазоном, несмежные участки перечислены отдельно. Перекрытия сохраняются, поскольку разные входы могут использовать общий код. Подробные контракты и неперенесённые области — в [реестре](rom-inventory.md). Сверка проводится с WebMSX; полное совпадение всего ROM и аппаратных вариантов Z80 не утверждается.
 
+Для предварительной разметки листинга предназначен [rom-source-map.mjs](../scripts/rom-source-map.mjs). Он проверяет мнемоники и длины между метками, но не сверяет операнды и значения данных. Его классификация не является доказательством переноса и не используется как процент готовности.
+
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
 | `2EC1–2ECB` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | 1024 случая для пары $2EC1/$2ECC, регистры и RAM. Все 32-битные входы не исчерпаны. |
@@ -17,19 +19,31 @@
 | `4FA5–4FAA` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `4FB3–4FB6` | [equivalence-byte.mjs](../src/rom/equivalence-byte.mjs) | 8192 H/D/F, регистры и RAM. |
 | `4FB7–4FC0` | [implication-word.mjs](../src/rom/implication-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
+| `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F, регистры и RAM. Полный диапазон BC не проверен. |
 | `52FB–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
+| `5300–5304` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
 | `5305–530B, 5300–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5583–558B` | [store-token.mjs](../src/rom/store-token.mjs) | Часть 2048 случаев совместного теста с $5597, регистры, стек и RAM. |
 | `5597–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | Часть 2048 случаев совместного теста с $5583, все флаги WebMSX, регистры и RAM. Физические варианты Z80 для F3/F5 не проверены. |
 | `55A3–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | 1024 случая, A/F, регистры и RAM. |
+| `587B–5882` | [negate-hl.mjs](../src/rom/negate-hl.mjs) | 6144 комбинации HL/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
 | `588E–5897` | [exchange-graphics-y.mjs](../src/rom/exchange-graphics-y.mjs) | 120 сочетаний DE/GYPOS/F, регистры и RAM. Перекрытие стека с GYPOS проверено локально. |
-| `5E42–5E45, 5E48–5E4C` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
-| `5E46–5E4C` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
+| `59B4–59BB` | [shift-de-right.mjs](../src/rom/shift-de-right.mjs) | 6144 комбинации D/E/F, регистры и RAM. Для E проверены 6 значений. |
+| `5E3D–5E41` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
+| `5E42–5E45, 5E48–5E4D` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
+| `5E46–5E4D` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
+| `5E48–5E4D` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
+| `60AD–60B0` | [restore-temp2.mjs](../src/rom/restore-temp2.mjs) | 20 вариантов TEMP2/F, регистры и RAM. Полный диапазон указателя ещё не исчерпан. |
 | `63DE–63E2` | [data-pointer.mjs](../src/rom/data-pointer.mjs) | 20 сочетаний памяти/F. Значения HL/DE фиксированы. |
 | `6438–643D` | [trace-on.mjs](../src/rom/trace-on.mjs) | 20 случаев, регистры и RAM. |
 | `6439–643D` | [trace-off.mjs](../src/rom/trace-off.mjs) | 20 случаев, регистры и RAM. |
 | `64A7–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `64A8–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
+| `6CF5–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы. |
+| `6CF6–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы; B=0 проверено локально. |
 | `6CFB–6D02` | [channel-position.mjs](../src/rom/channel-position.mjs) | 36 случаев, включая переполнение и половинный перенос, регистры и RAM. |
 | `6D79–6D7A` | [channel-byte.mjs](../src/rom/channel-byte.mjs) | 256 байтов × 4 варианта F, регистры и RAM. |
 | `7343–7346` | [tty-position.mjs](../src/rom/tty-position.mjs) | 20 сочетаний A/F, регистры и RAM. |
+| `7391–7396` | [finish-console-input.mjs](../src/rom/finish-console-input.mjs) | 20 сочетаний байта/F, регистры и RAM. HL фиксирован. |
+| `7D71–7D74` | [ram-search-next-page.mjs](../src/rom/ram-search-next-page.mjs) | 256 значений H × 4 варианта F, регистры и RAM. |
+| `7FB7–7FBD` | [empty-device-name.mjs](../src/rom/empty-device-name.mjs) | 1024 сочетания A/F, регистры и RAM. B в эталонной проверке фиксирован. |

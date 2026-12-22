@@ -1,9 +1,10 @@
 // BASIC 1.0 entries $52FB (DATA) and $5305 (REM), shared tail $5300.
+import { writeDataFlags } from './flag-tails.mjs';
+
 const DORES = 0xf664;
 
 function setFlag(memory, mask) {
-  memory.write(DORES, memory.read(DORES) | mask);
-  return { a: 0, f: 0x44 };
+  return writeDataFlags(memory, memory.read(DORES) | mask);
 }
 
 export function setDataFlag(memory) {
