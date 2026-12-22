@@ -10,6 +10,7 @@
 |---|---|---|
 | `2EC1–2ECB` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | 1024 случая для пары $2EC1/$2ECC, регистры и RAM. Все 32-битные входы не исчерпаны. |
 | `2ECC–2ED5` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | То же, проверка чтения DAC. |
+| `2EE1–2EE7` | [read-string-descriptor.mjs](../src/rom/read-string-descriptor.mjs) | 16 случаев WebMSX в цепочке $667B → $67D3 → $2EE1; не все адреса и перекрытия памяти проверены. |
 | `2EE6–2EE7` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
@@ -60,8 +61,10 @@
 | `6635–6653` | [analyze-basic-string.mjs](../src/rom/analyze-basic-string.mjs) | 96 случаев WebMSX: четыре входа, разные разделители и строки длиннее 255 байтов; регистры и RAM до $6654. Нестандартный H_CHRG и крайние перекрытия ещё не проверены. |
 | `6654–6676` | [push-string-descriptor.mjs](../src/rom/push-string-descriptor.mjs) | 48 случаев WebMSX: два входа, в том числе переполнение области дескрипторов; регистры и RAM до возврата или ошибки. Проверены не все адреса и перекрытия. |
 | `6678–667A` | [prepare-basic-message.mjs](../src/rom/prepare-basic-message.mjs) | 24 случая WebMSX для цепочки $6678 → $6635 → $6654, регистры и RAM до вывода или ошибки. |
+| `667B–6680` | [setup-basic-string-output.mjs](../src/rom/setup-basic-string-output.mjs) | 16 случаев WebMSX: освобождение дескриптора и подготовка регистров до $6681, регистры и вся RAM. |
 | `66A7–66A8` | [pop-af-return.mjs](../src/rom/pop-af-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Переполнение SP сверено локально. |
 | `6681–668D` | [basic-string-output.mjs](../src/rom/basic-string-output.mjs) | 240 случаев WebMSX: регистры и вся RAM. Остановка перед OUTDO, сбросом позиции или возвратом вызывающему коду. |
+| `67D3–67FE` | [free-basic-string.mjs](../src/rom/free-basic-string.mjs) | 64 случая WebMSX: четыре входа, временный/постоянный дескриптор и разные указатели FRETOP; штатный H_FRET, регистры и вся RAM. Крайние перекрытия и нестандартный хук не проверены. |
 | `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `68E6–68EA` | [string-argument-stack.mjs](../src/rom/string-argument-stack.mjs) | 1024 сочетания стека/F, регистры и RAM. Адрес возврата фиксирован; переполнение SP проверено локально. |
 | `695D–6965` | [instr-match-return.mjs](../src/rom/instr-match-return.mjs) | 1024 сочетания стека/F, регистры и RAM в WebMSX; H/B/C варьируются совместно. |
