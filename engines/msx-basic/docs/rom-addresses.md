@@ -18,6 +18,7 @@
 | `40D3–40F0, 7323–7327` | [basic-error-output.mjs](../src/rom/basic-error-output.mjs) | 272 случая WebMSX: все 256 кодов ошибки, регистры и вся RAM. Остановка перед переводом строки, H_ERRP или поиском сообщения. |
 | `40F1–40FF` | [find-basic-error-message.mjs](../src/rom/find-basic-error-message.mjs) | 40 случаев WebMSX: пять индексов таблицы, два номера строки, регистры и вся RAM. Остановка перед H_ERRF; нестандартный H_CHRG не проверен. |
 | `4100–410F` | [basic-error-display-prepare.mjs](../src/rom/basic-error-display-prepare.mjs) | 64 случая WebMSX, регистры и вся RAM; цепочка $40F1 → $4100 дополнительно проверена в 40 случаях до BIOS TOTEXT. Сам BIOS и вывод сообщения остаются границами. |
+| `4110–411E` | [basic-error-print.mjs](../src/rom/basic-error-print.mjs) | 64 случая WebMSX: регистры и вся RAM. Остановка перед OUTDO, печатью сообщения/номера строки или входом в главный цикл. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
@@ -57,6 +58,7 @@
 | `64A8–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `662A–6634` | [temporary-string-descriptor.mjs](../src/rom/temporary-string-descriptor.mjs) | 20 сочетаний A/F, регистры и записи RAM. Указатель DE и SP фиксированы; перекрытия проверены локально. |
 | `66A7–66A8` | [pop-af-return.mjs](../src/rom/pop-af-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Переполнение SP сверено локально. |
+| `6681–668D` | [basic-string-output.mjs](../src/rom/basic-string-output.mjs) | 240 случаев WebMSX: регистры и вся RAM. Остановка перед OUTDO, сбросом позиции или возвратом вызывающему коду. |
 | `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `68E6–68EA` | [string-argument-stack.mjs](../src/rom/string-argument-stack.mjs) | 1024 сочетания стека/F, регистры и RAM. Адрес возврата фиксирован; переполнение SP проверено локально. |
 | `695D–6965` | [instr-match-return.mjs](../src/rom/instr-match-return.mjs) | 1024 сочетания стека/F, регистры и RAM в WebMSX; H/B/C варьируются совместно. |
