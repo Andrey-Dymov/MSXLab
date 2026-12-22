@@ -28,6 +28,7 @@
 | `55A3–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | 1024 случая, A/F, регистры и RAM. |
 | `587B–5882` | [negate-hl.mjs](../src/rom/negate-hl.mjs) | 6144 комбинации HL/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
 | `588E–5897` | [exchange-graphics-y.mjs](../src/rom/exchange-graphics-y.mjs) | 120 сочетаний DE/GYPOS/F, регистры и RAM. Перекрытие стека с GYPOS проверено локально. |
+| `589B–58A6` | [exchange-graphics-x.mjs](../src/rom/exchange-graphics-x.mjs) | 120 сочетаний BC/GXPOS/F, регистры и RAM. Перекрытие стека с GXPOS проверено локально. |
 | `59B4–59BB` | [shift-de-right.mjs](../src/rom/shift-de-right.mjs) | 6144 комбинации D/E/F, регистры и RAM. Для E проверены 6 значений. |
 | `5E3D–5E41` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
 | `5E42–5E45, 5E48–5E4D` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
