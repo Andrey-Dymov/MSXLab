@@ -33,13 +33,15 @@ try {
       cpu.reset();cpu.eval(`PC=0x42b2; SP=${stack}; HL=${address}; IFF1=0; ackINT=false; T=-1;`);
       let clocks=0;while(cpu.eval('PC')!==sentinel && clocks++<2000000)cpu.busClockPulsesZ80(1);
       if(cpu.eval('PC')!==sentinel)throw new Error(`Timeout: ${input}, PC=${cpu.eval('PC').toString(16)}`);
-      const bytes=[];for(let i=0;i<320;i++){const value=bus.read(0xf41f+i);if(value===0)break;bytes.push(value)}
+      const length=cpu.eval('DE')-0xf41f-2;
+      if(length<0 || length>315)throw new Error(`Unexpected KBUF length: ${length}`);
+      const bytes=Array.from({length},(_,i)=>bus.read(0xf41f+i));
       return { input, bytes, sp:cpu.eval('SP') };
     });
-  }, {expected:Array.from(rom), inputs:['PRINT 1+1','? 1+1','print abs(2)','REM hello','DATA 1,2']});
+  }, {expected:Array.from(rom), inputs:['PRINT 1+1','? 1+1','print abs(2)','REM hello','DATA 1,2','GOTO 100','PRINT 0','PRINT 10']});
   const expected = [[0x91,0x20,0x12,0xf1,0x12], [0x91,0x20,0x12,0xf1,0x12],
     [0x91,0x20,0xff,0x86,0x28,0x13,0x29], [0x8f,0x20,0x68,0x65,0x6c,0x6c,0x6f],
-    [0x84,0x20,0x31,0x2c,0x32]];
+    [0x84,0x20,0x31,0x2c,0x32], [0x89,0x20,0x0e,0x64,0x00], [0x91,0x20,0x11], [0x91,0x20,0x0f,0x0a]];
   for (let i=0; i<results.length; i++) {
     assert.deepEqual(results[i].bytes, expected[i], results[i].input);
     assert.equal(results[i].sp, 0xeff2, `Return stack: ${results[i].input}`);
