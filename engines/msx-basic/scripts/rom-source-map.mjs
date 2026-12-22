@@ -52,9 +52,74 @@ function directiveLength(mnemonic, operand) {
   return size;
 }
 
+const registers = new Set(['A', 'B', 'C', 'D', 'E', 'H', 'L', 'AF', 'BC', 'DE', 'HL', 'IX', 'IY', 'SP', 'NZ', 'Z', 'NC', 'PO', 'PE', 'P', 'M', 'I', 'R']);
+
+function valueOf(text, symbols) {
+  const value = text.trim().toUpperCase();
+  if (/^\$[0-9A-F]+$/.test(value)) return parseInt(value.slice(1), 16);
+  if (/^\d+$/.test(value)) return Number(value);
+  const address = /^[CIJT]([0-9A-F]{4})$/.exec(value);
+  if (address) return parseInt(address[1], 16);
+  return symbols.get(value) ?? null;
+}
+
+function operandTokens(text) {
+  const compact = text.toUpperCase().replace(/\s+/g, '');
+  const tokens = compact.match(/\$[0-9A-F]+|[A-Z_.$][A-Z0-9_.$]*|[0-9][0-9A-F]*|[,()+-]/g) ?? [];
+  return tokens.join('') === compact ? tokens : null;
+}
+
+// Rendered operands are checked conservatively. Ambiguous symbols remain unknown.
+function sameOperands(source, rendered, symbols) {
+  const expected = operandTokens(source), actual = operandTokens(rendered);
+  if (!expected || !actual || expected.length !== actual.length) return false;
+  return expected.every((token, index) => {
+    const observed = actual[index];
+    if (registers.has(token)) return token === observed;
+    const value = valueOf(token, symbols);
+    if (value !== null) {
+      if (registers.has(observed) || !/^\$?[0-9A-F]+$/.test(observed)) return false;
+      return value === parseInt(observed.replace(/^\$/, ''), 16);
+    }
+    return /^[,()+-]$/.test(token) && token === observed;
+  });
+}
+
+function directiveBytes(mnemonic, operand, symbols) {
+  const parts = splitOperands(operand);
+  if (!parts) return null;
+  if (mnemonic === 'DEFS') {
+    const count = valueOf(parts[0], symbols), fill = parts[1] === undefined ? null : valueOf(parts[1], symbols);
+    if (count === null || fill === null || count < 0 || count > 0x10000 || fill < 0 || fill > 255) return null;
+    return Array(count).fill(fill);
+  }
+  const bytes = [];
+  for (const part of parts) {
+    const literal = /^(["'])(.*?)\1$/.exec(part);
+    if (literal && mnemonic !== 'DEFW') {
+      const decoded = literal[2].replace(/\\(.)/g, '$1');
+      if ([...decoded].some(c => c.charCodeAt(0) > 0x7f)) return null;
+      bytes.push(...[...decoded].map(c => c.charCodeAt(0)));
+      continue;
+    }
+    const value = valueOf(part, symbols);
+    const max = mnemonic === 'DEFW' ? 0xffff : 0xff;
+    if (value === null || value < 0 || value > max) return null;
+    bytes.push(value & 255);
+    if (mnemonic === 'DEFW') bytes.push(value >>> 8);
+  }
+  return bytes;
+}
+
 export function classifySource({ source, rom, decode, start = 0x4000, end = 0x8000 }) {
   if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > rom.length) throw new RangeError('Invalid ROM interval');
   const lines = source.split(/\r?\n/);
+  const symbols = new Map();
+  for (const raw of lines) {
+    const line = withoutComment(raw).trim();
+    const match = /^DEFC\s+([A-Z_][\w.]*)\s*=\s*(\$[0-9A-F]+|\d+)$/i.exec(line);
+    if (match) symbols.set(match[1].toUpperCase(), valueOf(match[2], symbols));
+  }
   const blocks = [];
   let depth = 0, current = null;
   for (let i = 0; i < lines.length; i++) {
@@ -74,6 +139,7 @@ export function classifySource({ source, rom, decode, start = 0x4000, end = 0x80
   }
   if (current) blocks.push(current);
   const cells = Array.from({ length: end - start }, () => ({ kind: 'unknown', reason: 'нет подтверждённого якоря' }));
+  const claimed = new Uint8Array(end - start);
   let accepted = 0, rejected = 0;
   const issues = [];
   for (let i = 0; i < blocks.length; i++) {
@@ -92,18 +158,26 @@ export function classifySource({ source, rom, decode, start = 0x4000, end = 0x80
       const sourceMnemonic = match[1].toUpperCase(), operand = match[2];
       const mnemonic = { DB: 'DEFB', DW: 'DEFW', DM: 'DEFM', DS: 'DEFS' }[sourceMnemonic] ?? sourceMnemonic;
       if (['PUBLIC', 'EXTERN', 'DEFC', 'EQU', 'END', 'ORG', 'INCLUDE'].includes(mnemonic)) { reason = `директива ${mnemonic}`; break; }
-      let size, kind;
+      let size, kind, verification;
       if (['DEFB', 'DEFM', 'DEFW', 'DEFS'].includes(mnemonic)) {
-        size = directiveLength(mnemonic, operand); kind = 'source-data';
+        // A DB/DEFB byte can itself be executed or be an inline operand.
+        // Record only the source directive, not a conclusion that it is data.
+        size = directiveLength(mnemonic, operand); kind = 'source-directive';
+        const bytes = directiveBytes(mnemonic, operand, symbols);
+        verification = bytes !== null && bytes.length === size
+          && bytes.every((byte, offset) => rom[pc + offset] === byte);
       } else {
         const instruction = decode(rom, pc);
         size = instruction.size; kind = 'source-instruction';
         if (instruction.text.split(/\s/)[0].toUpperCase() !== mnemonic) {
           reason = `мнемоника в строке ${item.line}: ${mnemonic} / ${instruction.text}`; break;
         }
+        const rendered = instruction.text.slice(mnemonic.length).trim();
+        verification = sameOperands(operand, rendered, symbols);
       }
       if (!Number.isSafeInteger(size) || size <= 0 || pc + size > bound) { reason = `длина в строке ${item.line}`; break; }
-      entries.push({ pc, size, kind, sourceLine: item.line });
+      entries.push({ pc, size, kind: verification ? kind : 'unknown', sourceLine: item.line,
+        reason: verification ? undefined : 'операнды или байты данных не подтверждены' });
       pc += size;
     }
     if (reason || pc !== bound || !entries.length) {
@@ -113,14 +187,14 @@ export function classifySource({ source, rom, decode, start = 0x4000, end = 0x80
       continue;
     }
     for (const item of entries) for (let a = item.pc; a < item.pc + item.size; a++) {
-      const previous = cells[a - start];
-      cells[a - start] = previous.kind !== 'unknown' || previous.reason === 'пересекающиеся блоки'
+      cells[a - start] = claimed[a - start]
         ? { kind: 'unknown', reason: 'пересекающиеся блоки' }
-        : { kind: item.kind, sourceLine: item.sourceLine, anchor: block.address };
+        : { kind: item.kind, sourceLine: item.sourceLine, anchor: block.address, reason: item.reason };
+      claimed[a - start] = 1;
     }
     accepted++;
   }
-  const counts = { 'source-instruction': 0, 'source-data': 0, unknown: 0 };
+  const counts = { 'source-instruction': 0, 'source-directive': 0, unknown: 0 };
   for (const cell of cells) counts[cell.kind]++;
   const spans = [];
   for (let i = 0; i < cells.length; i++) {
@@ -146,7 +220,7 @@ async function run() {
   const js = stripTypeScriptTypes(input, { mode: 'strip' });
   const { decode } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
   const result = classifySource({ source, rom, decode });
-  console.log(JSON.stringify({ romSha1: hash, sourceSha256: createHash('sha256').update(source).digest('hex'), methodology: 'Source annotation only; instruction mnemonic and anchored lengths checked. Operands and data bytes not verified; unclassified areas remain unknown. Inline bytes may be parameters rather than ordinary data.', ...result }, null, 2));
+  console.log(JSON.stringify({ romSha1: hash, sourceSha256: createHash('sha256').update(source).digest('hex'), methodology: 'Source annotation only; anchored lengths, instruction mnemonics and resolvable rendered operands or literal data bytes checked. Unresolved expressions and mismatches remain unknown. Decoder correctness is assumed. Inline bytes may be parameters or executable opcodes rather than ordinary data.', ...result }, null, 2));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

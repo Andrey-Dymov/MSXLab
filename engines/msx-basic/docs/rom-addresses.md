@@ -2,7 +2,7 @@
 
 Эталон — MSX1 PAL BIOS, SHA-1 `e998f0c441f4f1800ef44e42cd1659150206cf79`. Указаны входы и диапазоны инструкций их тел включительно. Условные выходы и переходы отмечены общим диапазоном, несмежные участки перечислены отдельно. Перекрытия сохраняются, поскольку разные входы могут использовать общий код. Подробные контракты и неперенесённые области — в [реестре](rom-inventory.md). Сверка проводится с WebMSX; полное совпадение всего ROM и аппаратных вариантов Z80 не утверждается.
 
-Для предварительной разметки листинга предназначен [rom-source-map.mjs](../scripts/rom-source-map.mjs). Он проверяет мнемоники и длины между метками, но не сверяет операнды и значения данных. Его классификация не является доказательством переноса и не используется как процент готовности.
+Для предварительной разметки листинга предназначен [rom-source-map.mjs](../scripts/rom-source-map.mjs). Он проверяет мнемоники, длины между метками и разрешимые операнды и буквальные данные. Неразрешённые выражения и несовпадения остаются неизвестными, а директивы могут включать код и параметры. Классификация не является доказательством переноса и не используется как процент готовности.
 
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
@@ -17,6 +17,7 @@
 | `4F91–4F96` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `4F9B–4FA0` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `4FA5–4FAA` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
+| `4666–46B7, 46BB–46E5` | [get-basic-character.mjs](../src/rom/get-basic-character.mjs) | Два входа, 2048 случаев через WebMSX: регистры, стек и RAM. Нестандартный H_CHRG и перекрытия требуют дополнительных проверок. |
 | `4FB3–4FB6` | [equivalence-byte.mjs](../src/rom/equivalence-byte.mjs) | 8192 H/D/F, регистры и RAM. |
 | `4FB7–4FC0` | [implication-word.mjs](../src/rom/implication-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F, регистры и RAM. Полный диапазон BC не проверен. |
@@ -41,7 +42,10 @@
 | `6439–643D` | [trace-off.mjs](../src/rom/trace-off.mjs) | 20 случаев, регистры и RAM. |
 | `64A7–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `64A8–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
+| `662A–6634` | [temporary-string-descriptor.mjs](../src/rom/temporary-string-descriptor.mjs) | 20 сочетаний A/F, регистры и записи RAM. Указатель DE и SP фиксированы; перекрытия проверены локально. |
+| `66A7–66A8` | [pop-af-return.mjs](../src/rom/pop-af-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Переполнение SP сверено локально. |
 | `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
+| `68E6–68EA` | [string-argument-stack.mjs](../src/rom/string-argument-stack.mjs) | 1024 сочетания стека/F, регистры и RAM. Адрес возврата фиксирован; переполнение SP проверено локально. |
 | `695A–695C` | [pop-de-clear-return.mjs](../src/rom/pop-de-clear-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Оборачивание SP сверено локально. |
 | `6CF3–6CF4` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `6CF5–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы. |
@@ -52,5 +56,7 @@
 | `7343–7346` | [tty-position.mjs](../src/rom/tty-position.mjs) | 20 сочетаний A/F, регистры и RAM. |
 | `7391–7396` | [finish-console-input.mjs](../src/rom/finish-console-input.mjs) | 20 сочетаний байта/F, регистры и RAM. HL фиксирован. |
 | `7500–7501` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
+| `7830–7832` | [parse-option-returns.mjs](../src/rom/parse-option-returns.mjs) | 1024 сочетания стека/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
+| `7833–7837` | [parse-option-returns.mjs](../src/rom/parse-option-returns.mjs) | 1024 сочетания стека/F, регистры и RAM. Все слова стека не исчерпаны. |
 | `7D71–7D74` | [ram-search-next-page.mjs](../src/rom/ram-search-next-page.mjs) | 256 значений H × 4 варианта F, регистры и RAM. |
 | `7FB7–7FBD` | [empty-device-name.mjs](../src/rom/empty-device-name.mjs) | 1024 сочетания A/F, регистры и RAM. B в эталонной проверке фиксирован. |
