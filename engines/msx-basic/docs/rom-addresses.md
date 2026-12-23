@@ -135,7 +135,7 @@
 | `276B–2796` | [basic-decimal-mantissa-subtract.mjs](../src/rom/basic-decimal-mantissa-subtract.mjs) | 256 случаев WebMSX: BCD-вычитание, заимствование и смена знака, регистры и 16 КБ RAM. |
 | `26FA–273B, 2797–27A2` | [basic-decimal-normalize.mjs](../src/rom/basic-decimal-normalize.mjs) | 250 случаев WebMSX: ноль, ведущие нули, сдвиг и переполнение; регистры и 16 КБ RAM. |
 | `3257–325B` | [basic-expression-flow.mjs](../src/rom/basic-expression-flow.mjs) | Четыре сквозных PRINT ERL - 1 с оригинальными BIOS WebMSX. |
-| `4D60–4D78` | [basic-double-operation-setup.mjs](../src/rom/basic-double-operation-setup.mjs) | 120 случаев WebMSX: подготовка операндов double, регистры и 16 КБ RAM. Преобразование и копирование проверены до вызовов. |
+| `4D60–4D78` | [basic-double-operation-setup.mjs](../src/rom/basic-double-operation-setup.mjs) | 120 случаев WebMSX: подготовка операндов double, регистры и 16 КБ RAM. Дополнительно восемь сквозных PRINT ERL + 1# / PRINT 1# + ERL с BIOS WebMSX. |
 | `4D87–4D99` | [basic-double-operand-transfer.mjs](../src/rom/basic-double-operand-transfer.mjs) | 64 случая WebMSX: сохранение операнда, выбор типа, регистры и 16 КБ RAM. |
 | `4DA4–4DB7` | [basic-mixed-operand-setup.mjs](../src/rom/basic-mixed-operand-setup.mjs) | 80 случаев WebMSX: сохранение и преобразование операндов, регистры и 16 КБ RAM; проверка до вызываемых процедур. |
 | `4DB8–4DC6` | [basic-division-operand-setup.mjs](../src/rom/basic-division-operand-setup.mjs) | 80 случаев WebMSX: подготовка операндов деления, регистры и 16 КБ RAM; проверка до вызываемых процедур. |
