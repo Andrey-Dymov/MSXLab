@@ -1,3 +1,7 @@
+import { appendBasicRealDigit } from './basic-number-real-digit.mjs';
+import { beginBasicToSingle } from './basic-to-single-start.mjs';
+import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { stepBasicNumberFraction } from './basic-number-fraction.mjs';
 import { startBasicTokenizer } from './start-basic-tokenizer.mjs';
 import { stepBasicTokenizerBoundary } from './basic-tokenizer-boundaries.mjs';
 import { classifyBasicTokenCharacter } from './basic-tokenizer-classify.mjs';
@@ -49,6 +53,10 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0x43e0)s=tokenizeBasicCallName(memory,s,options);
     else if(s.pc===0x4406)s=processBasicApostropheToken(memory,s);
     else if(s.pc===0x28){if((memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8))!==0x33a9)return s;s=accumulateBasicIntegerDigit(memory,s);}
+    else if([0x334f,0x3358,0x3377,0x337e,0x3382].includes(s.pc))s=stepBasicNumberFraction(memory,s);
+    else if(s.pc===0x2fb2)s=beginBasicToSingle(memory,s);
+    else if([0x2fc8,0x2fcb,0x2fcc].includes(s.pc))s=convertBasicIntegerToSingle(memory,s,options);
+    else if(s.pc===0x33d1)s=appendBasicRealDigit(memory,s);
     else if(s.pc===0x32b7)s=dispatchBasicNumberSuffix(memory,s,options);
     else if(s.pc===0x331e)s=finishBasicIntegerNumber(memory,s);
     else if(s.pc===0x3386)s=beginBasicNumberDigit(memory,s);
