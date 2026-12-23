@@ -125,6 +125,7 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     # keywords share dispatch addresses or ranges with distinct operations.
     task_overrides = {
         'BASE': {'3475', '3479'},
+        'CALL': {'3445', '3505'},
         'DATA': {'3457', '3467'},
         'REM': {'3457'},
         'ELSE': {'3457', '3465'},
