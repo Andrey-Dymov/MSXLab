@@ -97,6 +97,7 @@
 | `51C9–520D` | [basic-width.mjs](../src/rom/basic-width.mjs) | 142 случая WebMSX: границы аргумента и H_WIDT, проверка и изменение ширины для разных экранов; Дополнительно 4 сквозных случая с настоящим BIOS WebMSX: корректная ширина и ошибки границ. |
 | `51AD–51C8` | [basic-function-statement-dispatch.mjs](../src/rom/basic-function-statement-dispatch.mjs) | 512 случаев WebMSX: все 256 токенов, выбор MID$/STRIG/INTERVAL и синтаксическая ошибка; H_ISMI остаётся границей. |
 | `5189–51A0` | [basic-memory-copy-and-direct-check.mjs](../src/rom/basic-memory-copy-and-direct-check.mjs) | 112 случаев WebMSX: побайтовое копирование и проверка прямого режима; копирование полного 64-КиБ диапазона отдельно не проверено. |
+| `51A1, 51A3–51AC` | [basic-fn-name-start.mjs](../src/rom/basic-fn-name-start.mjs) | 512 случаев WebMSX: граница проверки FN и все байты первого символа имени; `$51A2` — параметр, не инструкция. Поиск имени остаётся границей. |
 | `2F8A–2F91` | [basic-to-integer-start.mjs](../src/rom/basic-to-integer-start.mjs) | 126 случаев WebMSX: целое, строка и переход к преобразованию вещественного. |
 | `558C–5596` | [basic-syntax-character.mjs](../src/rom/basic-syntax-character.mjs) | 72 случая WebMSX: проверка символа и синтаксическая ошибка. Целочисленные TAB/SPC дополнительно проверены сквозным тестом с BIOS WebMSX. |
 | `4AF3–4AF9` | [basic-print-spaces.mjs](../src/rom/basic-print-spaces.mjs) | 24 случая WebMSX: вывод пробелов до следующей зоны; 8 сквозных случаев с заглушками BIOS и 2 с реальным BIOS WebMSX. |
