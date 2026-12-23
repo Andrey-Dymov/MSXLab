@@ -34,6 +34,7 @@
 | `41B4–41DD` | [basic-program-line-prepare.mjs](../src/rom/basic-program-line-prepare.mjs) | 240 случаев WebMSX: режим AUTO, номер и границы переполнения. |
 | `41DE–41F9` | [basic-program-line-decision.mjs](../src/rom/basic-program-line-decision.mjs) | 160 случаев WebMSX: добавление, замена, пустая строка и режим AUTO; 240 случаев связанной цепочки. |
 | `41FA–4217` | [basic-program-line-edit.mjs](../src/rom/basic-program-line-edit.mjs) | В составе 480 случаев WebMSX: удаление старой строки и подготовка вставки до $6250. |
+| `4218–4236` | [basic-program-line-insert.mjs](../src/rom/basic-program-line-insert.mjs) | 120 случаев WebMSX: заголовок, номер и копирование токенов. Связанная вставка/замена — 480 случаев. |
 | `4253–4278` | [basic-program-line-relink.mjs](../src/rom/basic-program-line-relink.mjs) | 48 случаев WebMSX: восстановление связей пустых и нескольких строк, включая числовые токены. |
 | `4295–42B1` | [basic-program-line-search.mjs](../src/rom/basic-program-line-search.mjs) | 96 случаев WebMSX: поиск существующих и отсутствующих строк, границы номеров. Связанная подготовка и поиск — 240 случаев. |
 | `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
@@ -59,6 +60,7 @@
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
 | `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 100 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |
 | `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; преобразование при ненулевом значении остаётся отдельной границей. |
+| `6250–625D, 6267–6274` | [basic-memory-move-backward.mjs](../src/rom/basic-memory-move-backward.mjs), [basic-memory-space-check.mjs](../src/rom/basic-memory-space-check.mjs) | 256 случаев WebMSX: проверка памяти и обратное копирование; обработчик ошибки $6275 остаётся границей. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4F91–4F96` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
