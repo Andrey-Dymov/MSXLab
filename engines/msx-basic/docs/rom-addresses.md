@@ -14,6 +14,7 @@
 | `2ECC–2ED5` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | То же, проверка чтения DAC. |
 | `2EE1–2EE7` | [read-string-descriptor.mjs](../src/rom/read-string-descriptor.mjs) | 16 случаев WebMSX в цепочке $667B → $67D3 → $2EE1; не все адреса и перекрытия памяти проверены. |
 | `2EE6–2EE7` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
+| `2F99–2FA1, 3299–32B6` | [basic-number-parser-start.mjs](../src/rom/basic-number-parser-start.mjs) | 512 случаев WebMSX: инициализация FIN и выбор ветви; дальнейший разбор $3386/$32B7/$4EB8 ещё не перенесён. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
 | `406F–409A, 409E–40A3` | [basic-error-entry.mjs](../src/rom/basic-error-entry.mjs) | 96 случаев WebMSX: регистры, IFF1 и вся RAM до $62F0. Проверен штатный H_ERRO; IFF2, нестандартный хук и перекрытия памяти требуют проверки. |
@@ -38,7 +39,7 @@
 | `43CC–43DF` | [basic-statement-token-output.mjs](../src/rom/basic-statement-token-output.mjs) | 96 случаев WebMSX: ELSE, CALL и переполнение буфера до следующей ветви. |
 | `4406–441C` | [basic-apostrophe-token.mjs](../src/rom/basic-apostrophe-token.mjs) | В составе 92 случаев WebMSX: развёртывание апострофа в REM и проверка переполнения. |
 | `441D–4456` | [basic-tokenizer-line-number.mjs](../src/rom/basic-tokenizer-line-number.mjs) | 360 случаев WebMSX: номера строк, границы буфера и выбор ветви; обычные числа остаются за $4457. |
-| `4457–44A1` | [basic-numeric-token.mjs](../src/rom/basic-numeric-token.mjs) | 432 случая WebMSX: упаковка целых и вещественных чисел, граница буфера. Вызов разбора числа $3299 ещё не перенесён. |
+| `4457–44A1` | [basic-numeric-token.mjs](../src/rom/basic-numeric-token.mjs) | 432 случая WebMSX: упаковка целых и вещественных чисел, граница буфера. Начало разбора $3299 перенесено; его последующие ветви ещё открыты. |
 | `44A2–44B3, 44FA–4513` | [basic-special-character-token.mjs](../src/rom/basic-special-character-token.mjs) | 512 случаев WebMSX: все байты в двух режимах. Таблица символов читается из ROM. |
 | `44B4–44D1` | [basic-radix-prefix.mjs](../src/rom/basic-radix-prefix.mjs) | В составе 92 случаев WebMSX: проверка &H/&O до преобразования значения. |
 | `44E0–44EA` | [basic-token-buffer-write.mjs](../src/rom/basic-token-buffer-write.mjs) | 80 случаев WebMSX, включая переполнение буфера; регистры и вся RAM. Крайние адресные перекрытия не проверены. |
