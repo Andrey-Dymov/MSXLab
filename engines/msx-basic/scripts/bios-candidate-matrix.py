@@ -35,14 +35,22 @@ files = {}
 for folder in ('src', 'tests/oracle'):
     for p in (root / folder).rglob('*.mjs'):
         files[str(p.relative_to(root))] = p.read_text()
+# Individually inspected tests; all other entries remain unclassified.
+confirmed = {
+    'CHPUT': ('tests/oracle/bios-chput-entry-contract-check.mjs: оригинал до H.CHPU, 72 случая; JS не сравнивается', 'http://localhost:8080/work_packages/3439'),
+    'RDVRM': ('src/core/bios-vram.mjs; tests/oracle/bios-vram-check.mjs: общие случаи RDVRM/WRTVRM, RAM, регистры, порты и VRAM; IRQ и тайминг отдельно', 'http://localhost:8080/work_packages/3475; http://localhost:8080/work_packages/3479'),
+    'WRTVRM': ('src/core/bios-vram.mjs; tests/oracle/bios-vram-check.mjs: общие случаи RDVRM/WRTVRM, RAM, регистры, порты и VRAM; IRQ и тайминг отдельно', 'http://localhost:8080/work_packages/3475; http://localhost:8080/work_packages/3479'),
+    'WRTPSG': ('src/core/bios-psg-write.mjs; tests/oracle/bios-psg-write-check.mjs: регистры, RAM и запись портов; звук и доставленные прерывания отдельно', 'http://localhost:8080/work_packages/3487; http://localhost:8080/work_packages/3489'),
+    'POSIT': ('tests/oracle/basic-locate-real-bios-check.mjs: три LOCATE с исполнением WebMSX BIOS и воспроизведением его состояния в JS; VRAM не сравнивается', 'http://localhost:8080/work_packages/3473'),
+}
 writer = csv.writer(sys.stdout, lineterminator='\n')
-writer.writerow(['цель','вход_rom','цель_перехода_rom','прямые_упоминания_в_basic','кандидаты_js_по_имени','кандидаты_тестов_по_имени','ограничения','остаток'])
+writer.writerow(['цель','вход_rom','цель_перехода_rom','прямые_упоминания_в_basic','кандидаты_js_по_имени','кандидаты_тестов_по_имени','уточненное_свидетельство','ограничения','остаток'])
 for name, locations in sorted(refs.items()):
     p = re.compile(r'(?<![A-Za-z0-9])' + re.escape(name) + r'(?![A-Za-z0-9])', re.I)
     js = sorted(path for path,text in files.items() if path.startswith('src/') and p.search(text))
     tests = sorted(path for path,text in files.items() if path.startswith('tests/oracle/') and p.search(text))
     addr, target = vectors[name]
+    evidence, task = confirmed.get(name, ('Не установлено; нужен разбор кода и проверок', 'http://localhost:8080/work_packages/3445; http://localhost:8080/work_packages/3439'))
     writer.writerow([name, f'${addr:04X}', f'${target:04X}', '; '.join(locations), '; '.join(js) or 'По имени не найдено',
-        '; '.join(tests) or 'По имени не найдено',
-        'Упоминание имени не подтверждает реализацию, запуск теста или достижимость; адрес, косвенные вызовы и контракт требуют проверки',
-        'http://localhost:8080/work_packages/3445; http://localhost:8080/work_packages/3439'])
+        '; '.join(tests) or 'По имени не найдено', evidence,
+        'Совпадение имени само по себе не подтверждает реализацию, запуск теста или достижимость; косвенные вызовы и полные контракты требуют проверки', task])
