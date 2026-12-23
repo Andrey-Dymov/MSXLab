@@ -32,6 +32,7 @@ try {
     const results=[];
     for(const entry of [0x67bf]) for(const value of [0,1,7,255]) for(const flags of [0,0x55,0xff]) for(const second of [0,1,7,255]) {
       const stack=0xf000;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(stack+2,0);bus.write(stack+3,0xe1);bus.write(0xe100,value);bus.write(0xe101,0x34);bus.write(0xe102,0xe2);bus.write(0xf7f8,0);bus.write(0xf7f9,0xe2);bus.write(0xe200,second);bus.write(0xe201,0x45);bus.write(0xe202,0xe3);bus.write(0xf699,0x67);bus.write(0xf69a,0xe4);
+      for(let i=0;i<256;i++)bus.write(0xe234+i,(i*37+11)&255);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=${entry}; SP=${stack}; HL=0xe100; B=0x12; C=0x34; DE=0xe300; IX=0x9abc; IY=0xdef0; A=${value}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
       const stops=[0xc123];let cycles=0;while(!(stops.includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
