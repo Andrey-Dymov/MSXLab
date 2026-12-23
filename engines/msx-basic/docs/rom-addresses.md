@@ -182,7 +182,7 @@
 | `2ECC–2ED5` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | То же, проверка чтения DAC. |
 | `2EDF–2EE7` | [basic-read-four-bytes.mjs](../src/rom/basic-read-four-bytes.mjs), [read-string-descriptor.mjs](../src/rom/read-string-descriptor.mjs) | 12 случаев чтения четырёх байтов и 16 случаев дескриптора в цепочке WebMSX; перекрытия памяти не исчерпаны. |
 | `2EE6–2EE7` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
-| `2F99–2FA1, 3299–32B6` | [basic-number-parser-start.mjs](../src/rom/basic-number-parser-start.mjs) | 512 случаев WebMSX: инициализация FIN и выбор ветви; дальнейший разбор $3386/$32B7/$4EB8 ещё не перенесён. |
+| `2F99–2FA1, 3299–32B6` | [basic-number-parser-start.mjs](../src/rom/basic-number-parser-start.mjs) | 512 случаев WebMSX: инициализация FIN и выбор ветви; для $3386/$32B7/$4EB8 существуют частичные переносы и проверки; их продолжения и все контексты требуют сверки. |
 | `33A9–33CD` | [basic-number-digit-integer.mjs](../src/rom/basic-number-digit-integer.mjs) | 144 случая WebMSX: определение типа и накопление цифры целого числа; ветви преобразования типов остаются открыты. |
 | `3386–33A8` | [basic-number-digit-start.mjs](../src/rom/basic-number-digit-start.mjs) | 216 случаев WebMSX: ведущие нули, подготовка цифры и переход к определению типа или преобразованию. |
 | `32B7–32D7, 32DD–32F8` | [basic-number-suffix-dispatch.mjs](../src/rom/basic-number-suffix-dispatch.mjs) | 512 случаев WebMSX: точки, суффиксы и показатель степени; дальнейшие ветви остаются открыты. |
@@ -274,7 +274,7 @@
 | `46B8–46BF` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | 240 случаев WebMSX: числовые токены, копирование DAC и возврат BASIC-указателя. Продолжение после конверсии номера строки проверено в 48 случаях WebMSX: регистры и 16 КБ RAM. |
 | `4C73–4C92` | [basic-expression-operator-classify.mjs](../src/rom/basic-expression-operator-classify.mjs) | 512 случаев WebMSX: классификация всех байтов операторов для числового и строкового типа. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
-| `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
+| `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX и 768 [вариантов завершающего байта](../tests/oracle/basic-radix-all-terminators-check.mjs); штатный H_CHRG, не все строки и начальные состояния исчерпаны. |
 | `53E2–5404` | [basic-delete-start.mjs](../src/rom/basic-delete-start.mjs) | 72 случая этапов и 30 сквозных случаев до сообщения или ошибки; после сообщения 40 случаев сжатия и 12 случаев до инициализации с восстановлением связей. 20 сквозных случаев DELETE до повторной инициализации совпали с WebMSX; OUTDO и ISFLIO заменены тестовыми обработчиками. |
 | `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 140 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |
 | `5468–5495` | [basic-renum-arguments.mjs](../src/rom/basic-renum-arguments.mjs) | 168 случаев WebMSX: параметры RENUM, значения по умолчанию и проверка шага. |

@@ -248,3 +248,37 @@
 | `$4BAA–$4C2E`, INPUT/READ | [basic-input-assignment.mjs](../../src/rom/basic-input-assignment.mjs), 352 этапа и READ с подготовленным DATA; 6 случаев двух целых | Устройства, другие форматы и дескрипторы: [#3467](http://localhost:8080/work_packages/3467) |
 
 `$4915/$493E/$494D/$49C4/$49F3`, `$4ACB`, `$4B14/$4B84/$4BAB` — параметры SYNCHR, не самостоятельные процедуры. Четыре случая PRINT с настоящими состояниями OUTDO/ISFLIO WebMSX воспроизводили их результаты в JS; экран не проверялся.
+
+## Сверка выражений и функций `$4D00–$4FFF`
+
+Сопоставлены листинг, [разбор `$4D00`](accept-4d00.md), [разбор `$4E00`](accept-4e00.md), [разбор `$4F00`](accept-4f00.md), реестры и имеющиеся свидетельства. Проверки в этом пакете не перезапускались; группы содержат внутренние, пересекающиеся входы.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$4CE4–$4D21`, сравнение | [basic-comparison-operator-scan.mjs](../../src/rom/basic-comparison-operator-scan.mjs), [basic-comparison-setup.mjs](../../src/rom/basic-comparison-setup.mjs), 140/60 случаев и 24 PRINT ERL | Типы, ошибки, хуки: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4D22–$4D5F`, операция | [basic-expression-operation-dispatch.mjs](../../src/rom/basic-expression-operation-dispatch.mjs), 192 случая | Косвенные переходы и операции: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4D60–$4D78`, double | [basic-double-operation-setup.mjs](../../src/rom/basic-double-operation-setup.mjs), 120 случаев и восемь PRINT | Округления, переполнение, стек/DAC: [#3450](http://localhost:8080/work_packages/3450) |
+| `$4D79–$4D86`, `$4D9A–$4DA3`, single | [basic-single-operation-dispatch.mjs](../../src/rom/basic-single-operation-dispatch.mjs), 48 случаев до обработчика | Операции, типы и ошибки: [#3449](http://localhost:8080/work_packages/3449) |
+| `$4D87–$4D99`, операнд double | [basic-double-operand-transfer.mjs](../../src/rom/basic-double-operand-transfer.mjs), 64 случая | Сквозные DAC/ARG проверены выборочно: [#3450](http://localhost:8080/work_packages/3450) |
+| `$4DA4–$4DB7`, смешанный операнд | [basic-mixed-operand-setup.mjs](../../src/rom/basic-mixed-operand-setup.mjs), 80 случаев до вызовов | Продолжения и границы: [#3450](http://localhost:8080/work_packages/3450) |
+| `$4DB8–$4DC6`, деление | [basic-division-operand-setup.mjs](../../src/rom/basic-division-operand-setup.mjs), 80 случаев; `$3265–$327F` — 40 случаев | Ноль, переполнение и точности: [#3450](http://localhost:8080/work_packages/3450) |
+| `$4DC7–$4DDB`, начало фактора | [basic-expression-factor-start.mjs](../../src/rom/basic-expression-factor-start.mjs), 456 и 40 связанных случаев | Хуки, ошибки и ветви: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4DDC–$4DFC`, специальный фактор | [basic-expression-special-dispatch.mjs](../../src/rom/basic-expression-special-dispatch.mjs), 512 токенов, 2 унарных плюса | Функции, хуки, пользовательский код: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4DFD–$4E14`, ERR/ERL | [basic-error-number-line.mjs](../../src/rom/basic-error-number-line.mjs), 48 этапов и PRINT ERR/ERL | Состояния ошибки: [#3469](http://localhost:8080/work_packages/3469) |
+| `$4E15–$4E40`, `$4E64–$4E86`, системные функции | [basic-system-function-dispatch.mjs](../../src/rom/basic-system-function-dispatch.mjs), 512 токенов | Реальные обработчики, косвенные переходы и ошибки: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4E41–$4E63`, VARPTR | [basic-varptr.mjs](../../src/rom/basic-varptr.mjs), 108 случаев до границ | Поиск переменных, каналы, ошибки: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4E87–$4E9A`, скобки | [basic-parenthesized-expression.mjs](../../src/rom/basic-parenthesized-expression.mjs), 84 случая границ | Приоритеты, типы, хуки: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4E9B–$4EA8`, значение | [basic-variable-value.mjs](../../src/rom/basic-variable-value.mjs), 45 случаев | Поиск, типы и ошибки: [#3447](http://localhost:8080/work_packages/3447) |
+| `$4EA9–$4EB2`, регистр | [uppercase.mjs](../../src/rom/uppercase.mjs), 256 байтов × 4 F и 72 проверки диспетчера | Вызывающие контексты: [#3451](http://localhost:8080/work_packages/3451) |
+| `$4EB3–$4EB7`, совместимый вход | [basic-legacy-entries.mjs](../../src/rom/basic-legacy-entries.mjs), часть 84 случаев | Продолжения: [#3459](http://localhost:8080/work_packages/3459) |
+| `$4EB8–$4EFB`, BIN/OCT/HEX | [basic-radix-number.mjs](../../src/rom/basic-radix-number.mjs), 72 и 768 случаев | Полные программы, хуки и начальные состояния: [#3453](http://localhost:8080/work_packages/3453) |
+| `$4EFC–$4F40`, таблица функций | [basic-function-table-dispatch.mjs](../../src/rom/basic-function-table-dispatch.mjs), 384 и 112 случаев | Функции, типы, ошибки и хуки: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4F41–$4F56`, переход/знак | [basic-table-jump-sign.mjs](../../src/rom/basic-table-jump-sign.mjs), 512 случаев | Пользовательские таблицы и обработчики: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4F57–$4F62`, сравнение | [basic-comparison-result.mjs](../../src/rom/basic-comparison-result.mjs), [basic-comparison-integer.mjs](../../src/rom/basic-comparison-integer.mjs), 320 и 160 случаев | Смешанные типы и стек: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4F63–$4F77`, NOT | [basic-logical-not.mjs](../../src/rom/basic-logical-not.mjs), 80 этапов и четыре PRINT | Крайние числа и ошибки типов: [#3448](http://localhost:8080/work_packages/3448) |
+| `$4F78–$4FC0`, логические операции | [basic-logical-operation-dispatch.mjs](../../src/rom/basic-logical-operation-dispatch.mjs), [logic-word.mjs](../../src/rom/logic-word.mjs), другие обработчики; этапные и программные проверки | Полные выражения, MOD/целое деление, переполнение: [#3448](http://localhost:8080/work_packages/3448) |
+| `$4FC1–$4FCE`, разность и позиция | [basic-unsigned-difference.mjs](../../src/rom/basic-unsigned-difference.mjs), [basic-output-position.mjs](../../src/rom/basic-output-position.mjs), 200 и 56 случаев | Реальные позиции экрана/принтера: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4FCF–$4FD4`, байт в DAC | [basic-byte-to-dac.mjs](../../src/rom/basic-byte-to-dac.mjs), 512 случаев | Вызывающие контексты и вывод: [#3453](http://localhost:8080/work_packages/3453) |
+| `$4FD5–$5006`, USR | [basic-usr-call.mjs](../../src/rom/basic-usr-call.mjs), [basic-usr-number.mjs](../../src/rom/basic-usr-number.mjs), 80 и 64 случая | Произвольный машинный код и переходы: [#3472](http://localhost:8080/work_packages/3472) |
+
+`$4E43/$4E57/$4E8B/$4F0F` — параметры SYNCHR, не самостоятельные процедуры. Сквозные проверки смешанной арифметики, приоритетов и логики используют подготовленную RAM и частичные заглушки BIOS; реальный экран не проверялся.
