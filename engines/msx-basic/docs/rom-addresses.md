@@ -24,7 +24,7 @@
 | `3386–33A8` | [basic-number-digit-start.mjs](../src/rom/basic-number-digit-start.mjs) | 216 случаев WebMSX: ведущие нули, подготовка цифры и переход к определению типа или преобразованию. |
 | `32B7–32D7, 32DD–32F8` | [basic-number-suffix-dispatch.mjs](../src/rom/basic-number-suffix-dispatch.mjs) | 512 случаев WebMSX: точки, суффиксы и показатель степени; дальнейшие ветви остаются открыты. |
 | `331E–3321, 3334–3346` | [basic-number-finish-integer.mjs](../src/rom/basic-number-finish-integer.mjs) | 42 случая WebMSX: завершение целого, границы отрицательного и других типов. |
-| `2EF2–2EFD, 2F08–2F0C, 2F13–2F20` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | Копирование числового значения в DAC проверено в составе 240 случаев WebMSX. |
+| `2EEF–2F20` | [basic-copy-numeric-value.mjs](../src/rom/basic-copy-numeric-value.mjs) | 80 случаев WebMSX для выбора адресов и копирования, 15 связанных случаев получения значения переменной; крайние перекрытия памяти не исчерпаны. |
 | `3172–3185, 2FAF–2FB1` | [basic-integer-add.mjs](../src/rom/basic-integer-add.mjs) | 128 случаев WebMSX: сложение целых и граница преобразования при переполнении. |
 | `2C53–2C58, 2C5C–2C60` | [basic-eight-byte-to-dac.mjs](../src/rom/basic-eight-byte-to-dac.mjs) | Копирование восьми байтов проверено в составе 68 случаев подготовки числа WebMSX. |
 | `2E71–2E7C, 2EA1–2EB0` | [basic-number-sign.mjs](../src/rom/basic-number-sign.mjs) | 144 случая WebMSX: знак, ноль и несовместимый тип. |
@@ -101,7 +101,7 @@
 | `4F41–4F56` | [basic-table-jump-sign.mjs](../src/rom/basic-table-jump-sign.mjs) | 512 случаев WebMSX: переход по таблице и все байты знака выражения. |
 | `4EFC–4F0E, 4F10–4F40` | [basic-function-table-dispatch.mjs](../src/rom/basic-function-table-dispatch.mjs) | 384 случая WebMSX: токен и таблица; ещё 112 — подготовка аргументов. `$4F0F` — параметр проверки, а вызываемые процедуры остаются границами. |
 | `4C62, 4E87–4E8A, 4E8C–4E9A` | [basic-parenthesized-expression.mjs](../src/rom/basic-parenthesized-expression.mjs) | 84 случая WebMSX: границы проверки скобок, вычисления и отрицания. `$4C63` и `$4E8B` — параметры проверки. |
-| `4E9B–4EA8` | [basic-variable-value.mjs](../src/rom/basic-variable-value.mjs) | 45 случаев WebMSX: границы поиска, чтение строкового значения и подготовка числового значения DAC; поиск и числовое копирование остаются границами. |
+| `4E9B–4EA8` | [basic-variable-value.mjs](../src/rom/basic-variable-value.mjs) | 45 случаев WebMSX: границы поиска, чтение строкового значения и подготовка числового значения DAC; поиск остаётся границей; числовое копирование соединено. |
 | `4DDC–4DFC` | [basic-expression-special-dispatch.mjs](../src/rom/basic-expression-special-dispatch.mjs) | 512 случаев WebMSX: все токены выражения; унарный плюс дополнительно проверен в двух сквозных случаях с BIOS WebMSX. |
 | `4DFD–4E14, 4FCF–4FD4` | [basic-error-number-line.mjs](../src/rom/basic-error-number-line.mjs), [basic-byte-to-dac.mjs](../src/rom/basic-byte-to-dac.mjs) | 48 случаев ERR/ERL и 512 преобразования байта; два сквозных PRINT ERR с BIOS WebMSX. Преобразование строки ERL остаётся границей. |
 | `4E15–4E40, 4E64–4E86` | [basic-system-function-dispatch.mjs](../src/rom/basic-system-function-dispatch.mjs) | 512 случаев WebMSX: все токены графики, звука, времени и других функций; два выражения в скобках дополнительно проверены с BIOS WebMSX. |
