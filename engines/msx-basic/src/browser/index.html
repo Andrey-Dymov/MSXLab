@@ -8,12 +8,14 @@
 </head>
 <body>
   <main>
-    <header><h1>MSX BASIC</h1><p>Демонстрационная оболочка. Интерпретатор пока не перенесён из ROM.</p></header>
+    <header><h1>MSX BASIC</h1><p>Экспериментальный запуск через перенесённые процедуры BASIC. Окружение и часть BIOS упрощены; поддерживаются не все команды.</p></header>
     <label for="program">Программа</label>
     <textarea id="program" spellcheck="false">10 PRINT 1+1
 20 END</textarea>
     <div class="actions">
       <button id="run" type="button">Запустить</button>
+      <label class="file">Выбрать ROM MSX1 PAL<input id="rom" type="file" accept=".rom,.bios,.bin,application/octet-stream"></label>
+      <span id="rom-status" role="status">ROM не выбран</span>
       <label class="file">Открыть BASIC-файл<input id="file" type="file" accept=".bas,.txt,text/plain"></label>
     </div>
     <label for="screen">Экран</label>
