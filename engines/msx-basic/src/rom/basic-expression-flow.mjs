@@ -1,3 +1,4 @@
+import { stepBasicForSingleFinish } from './basic-for-single-finish.mjs';
 import { stepBasicChannelAllocationFinish } from './basic-channel-allocation-finish.mjs';
 import { stepBasicMotorSound } from './basic-motor-sound.mjs';
 import { stepBasicPortArguments } from './basic-port-arguments.mjs';
@@ -510,6 +511,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x45c2,0x45c5,0x45c8,0x45d4,0x45de,0x45e2,0x45e5,0x45e8,0x45e9,0x45ef,0x45f6].includes(s.pc))s=stepBasicForSingleFinish(memory,s);
     else if([0x73b7,0x73c2,0x73c5,0x73c6,0x73ca,0x73cd,0x73d5,0x73d8,0x73e1].includes(s.pc))s=stepBasicMotorSound(memory,s);
     else if([0x400b,0x400e,0x4011,0x4014].includes(s.pc))s=stepBasicPortArguments(memory,s);
     else if([0x7e94,0x7e97,0x7ec2,0x7ecf].includes(s.pc))s=stepBasicChannelAllocationFinish(memory,s);

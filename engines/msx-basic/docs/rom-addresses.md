@@ -46,6 +46,7 @@
 | `7DBE–7E19` | [basic-extension-boot-finish.mjs](../src/rom/basic-extension-boot-finish.mjs) | 240 сравнений завершения поиска и запуска расширений с WebMSX: регистры и RAM до вызываемых процедур; реальный ROM расширения отдельно не проверен. |
 | `7D75–7DBD` | [basic-init-extension-scan.mjs](../src/rom/basic-init-extension-scan.mjs) | 264 сравнения поиска расширений с WebMSX: регистры, IX/IY, IFF1 и RAM до вызываемых процедур; IFF2 и работа слотов отдельно не проверены. |
 | `7E4B–7E6A` | [basic-max-files.mjs](../src/rom/basic-max-files.mjs) | 98 сравнений MAX FILES с WebMSX до вызываемых процедур; фактическое закрытие и выделение каналов не проверено. |
+| `45C2–4600` | [basic-for-single-finish.mjs](../src/rom/basic-for-single-finish.mjs) | 88 сравнений ветви FOR single и подготовки стека с WebMSX: регистры и RAM до вызываемых процедур; полный FOR/NEXT не проверен. |
 | `73B7–73E3` | [basic-motor-sound.mjs](../src/rom/basic-motor-sound.mjs) | 432 сравнения MOTOR/SOUND с WebMSX: регистры и RAM до BIOS; физические кассета и PSG не проверены. |
 | `400B–4015` | [basic-port-arguments.mjs](../src/rom/basic-port-arguments.mjs) | 80 сравнений разбора аргументов OUT/WAIT с WebMSX до вызываемых процедур; фактический ввод-вывод портов отдельно не проверен. |
 | `7E94–7ED7` | [basic-channel-allocation-finish.mjs](../src/rom/basic-channel-allocation-finish.mjs) | 256 сравнений выделения каналов, включая перекрытия; четыре [связанных случая](../tests/oracle/basic-channel-allocation-flow-check.mjs) с DCOMPR WebMSX. Сквозной MAX FILES и устройства не проверены. |
