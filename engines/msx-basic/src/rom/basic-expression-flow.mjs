@@ -31,6 +31,9 @@ import { removeBasicProgramLines } from './basic-program-line-remove.mjs';
 import { beginBasicDelete } from './basic-delete-start.mjs';
 import { findBasicProgramLine } from './basic-program-line-search.mjs';
 import { finalizeBasicProgramLine } from './basic-program-line-finalize.mjs';
+import { beginBasicMessageOutput } from './basic-message-output.mjs';
+import { stepBasicStringOutput } from './basic-string-output.mjs';
+import { resetBasicOutputPosition } from './reset-basic-output-position.mjs';
 import { prepareBasicLinePointers } from './basic-line-pointer-prepare.mjs';
 import { scanBasicLinePointers } from './basic-line-pointer-scan.mjs';
 import { replaceBasicLinePointer } from './basic-line-pointer-replace.mjs';
@@ -145,6 +148,9 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x4ff4||s.pc===0x5007)s=selectBasicUsrNumber(memory,s,options);
     else if([0x5439,0x5442,0x5445,0x5449,0x5452,0x545c].includes(s.pc))s=stepBasicAddressConversion(memory,s);
     else if([0x5361,0x5363,0x5369].includes(s.pc))s=beginBasicListNumber(memory,s);
+    else if(s.pc===0x6678)s=beginBasicMessageOutput(memory,s,options);
+    else if([0x6681,0x6682,0x6686,0x668b].includes(s.pc))s=stepBasicStringOutput(memory,s);
+    else if([0x7331,0x7334].includes(s.pc))s=resetBasicOutputPosition(memory,s);
     else if([0x4237,0x423a,0x4247,0x424a].includes(s.pc))s=finalizeBasicProgramLine(memory,s,options);
     else if([0x4279,0x4283,0x4288,0x428e,0x4291,0x4293].includes(s.pc))s=prepareBasicLineRange(memory,s);
     else if([0x475f,0x4769,0x476a,0x4771].includes(s.pc)){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=collectBasicLineNumber(memory,s,options);}
