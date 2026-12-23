@@ -1,3 +1,4 @@
+import { resetBasicStack } from './reset-basic-stack.mjs';
 import { initializeBasicRandom } from './basic-random-initialize.mjs';
 import { initializeBasicMemory } from './basic-initialize-memory.mjs';
 import { closeAllBasicChannelsStep } from './basic-close-all-channels.mjs';
@@ -65,4 +66,21 @@ export function prepareAndResetBasicProgramLine(memory, registers, options = {})
     else return s;
   }
   throw new Error('BASIC initialization exceeded stage limit');
+}
+
+// Resume the initialized interpreter up to the main loop or an external boundary.
+export function prepareAndFinishBasicProgramLine(memory, registers, options = {}) {
+  let s=prepareAndResetBasicProgramLine(memory,registers,options);
+  for(let i=0;i<8;i++){
+    if(s.pc===0x62f0){
+      if(!options.onStackHook && memory.read(0xfeda)!==0xc9)return s;
+      if(!options.onFinishInputHook && memory.read(0xff5c)!==0xc9)return s;
+      s=resetBasicStack(memory,s,options);
+    } else if(s.pc===0x4247||s.pc===0x424a)s=finalizeBasicProgramLine(memory,s,options);
+    else if(s.pc===0xff1b){
+      if(options.onLineEditEndHook)options.onLineEditEndHook(memory,s);else if(memory.read(s.pc)!==0xc9)return s;
+      s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;
+    } else return s;
+  }
+  throw new Error('BASIC line finalization exceeded stage limit');
 }
