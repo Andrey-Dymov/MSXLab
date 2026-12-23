@@ -1,3 +1,4 @@
+import { prepareBasicDecimalMultiplyMantissa } from './basic-decimal-multiply-mantissa.mjs';
 import { beginBasicDecimalMultiply } from './basic-decimal-multiply-start.mjs';
 import { beginBasicDecimalAdditionFromPointer } from './basic-decimal-add-arg.mjs';
 import { stepBasicResume } from './basic-resume.mjs';
@@ -359,6 +360,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x26d3||s.pc===0x26f7)s=selectBasicDecimalAddition(memory,s);
     else if([0x26e6,0x26f3].includes(s.pc))s=finishBasicDecimalMantissaAdd(memory,s);
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
+    else if(s.pc===0x280c)s=prepareBasicDecimalMultiplyMantissa(memory,s);
     else if(s.pc===0x27e6)s=beginBasicDecimalMultiply(memory,s);
     else if(s.pc===0x2697)s=beginBasicDecimalAdditionFromPointer(memory,s);
     else if(s.pc===0x269a||s.pc===0x268c)s=beginBasicDecimalAddition(memory,s);
