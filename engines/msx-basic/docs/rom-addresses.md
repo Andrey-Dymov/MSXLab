@@ -26,6 +26,7 @@
 |---|---|---|
 | `77A5–77D3` | [basic-trap-statements.mjs](../src/rom/basic-trap-statements.mjs) | 144 сравнения переключения событий STOP, SPRITE, INTERVAL и STRIG с WebMSX: регистры и RAM до вызываемых процедур. |
 | `77D4–780F` | [basic-key-traps.mjs](../src/rom/basic-key-traps.mjs) | 231 сравнение KEY и выбора ловушек ON/OFF/STOP с WebMSX: регистры и RAM до вызываемых процедур. |
+| `78A6–78D6` | [basic-key-selection.mjs](../src/rom/basic-key-selection.mjs) | 189 сравнений выбора KEY с WebMSX: регистры и RAM до вызываемых процедур. |
 | `786C–78A5` | [basic-key-list.mjs](../src/rom/basic-key-list.mjs) | 468 сравнений KEY LIST с WebMSX: регистры и RAM до вызываемых процедур; вывод на экран отдельно не проверен. |
 | `785C–786B` | [basic-event-handler-address.mjs](../src/rom/basic-event-handler-address.mjs) | 64 сравнения записи адреса обработчика событий с WebMSX: регистры и RAM; все 256 индексов проверены отдельно. |
 | `7810–782F, 7838–785B` | [basic-on-trap-parse.mjs](../src/rom/basic-on-trap-parse.mjs) | 176 сравнений выбора источника события и INTERVAL с WebMSX: регистры и RAM до вызываемых процедур. |
