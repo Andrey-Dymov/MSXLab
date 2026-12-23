@@ -49,7 +49,8 @@
 | `7F27–7F32` | [bios-primary-access.mjs](../src/core/bios-primary-access.mjs) | Копируемые в RAM шаблоны RDPRIM/WRPRIM; 64 сравнения с WebMSX на нерасширенных RAM-слотах. Расширенные слоты, IRQ и самомодификация остаются ограничениями. |
 | `7F33–7F40` | [bios-primary-call.mjs](../src/core/bios-primary-call.mjs) | Шаблоны CLPRIM/CLPRM1; 32 сравнения с WebMSX. Вызываемая процедура, расширенные слоты и IRQ остаются внешними. |
 | `7F93–7F98` | [basic-graphics-vector.mjs](../src/rom/basic-graphics-vector.mjs) | Динамические переходы MAXUPD/MINUPD в RAM; 48 сравнений и 16 сценариев LINE. Изменение кода операции и вывод внешние. |
-| `7FCB–7FDD` | [bios-expanded-select.mjs](../src/core/bios-expanded-select.mjs) | Выбор вторичного слота через `$FFFF`; 80 сравнений с WebMSX. Обёртки и полный RDSLT ещё не проверены. |
+| `7FCB–7FDD` | [bios-expanded-select.mjs](../src/core/bios-expanded-select.mjs) | Выбор вторичного слота через `$FFFF`; 80 сравнений с WebMSX. Обёртки проверены отдельно; полный RDSLT с произвольными устройствами ещё не проверен. |
+| `7FBE–7FCA` | [bios-expanded-access.mjs](../src/core/bios-expanded-access.mjs) | Обёртки чтения и записи подслота; 160 сравнений с WebMSX для адреса `$0123` и RAM-подслотов; IRQ и другие устройства не проверены. |
 | `0B26–0B33, 0B9C–0BA4` | [bios-function-key-entry.mjs](../src/core/bios-function-key-entry.mjs) | Вход отображения функциональных клавиш; 216 сравнений, вывод и H.DSPF остаются внешними. |
 | `049D–04BC` | [bios-initio-prefix.mjs](../src/core/bios-initio-prefix.mjs) | Начало INITIO; [проверка WebMSX](../tests/oracle/bios-initio-prefix-check.mjs), вход R14 внешний. |
 | `04BD–04D2` | [bios-initio-music-clear.mjs](../src/core/bios-initio-music-clear.mjs) | Очистка музыкального состояния; [проверка WebMSX](../tests/oracle/bios-initio-music-clear-check.mjs). |
@@ -569,7 +570,6 @@
 | `7FDE–7FFF` | Данные — [реестр](rom-data.md) | Нулевое заполнение после последней инструкции обработчика слота в выбранном PAL ROM. |
 | `7ED8–7F26` | Данные — [реестр](rom-data.md) | Строки приветствия, версии, авторских прав и свободной памяти; завершаются нулём. |
 | `7BA3–7BCA` | Данные — [реестр](rom-data.md) | 20 little-endian масок допустимых адресов таблиц для оператора BASE. |
-| `7FBE–7FCA` | Машинная граница — [реестр](rom-machine-code.md) | Обёртки исправления BIOS для расширенных слотов вызывают код через $0179/$018A. Продолжение `$7FCB–$7FDD` частично перенесено; полная цепочка RDSLT ещё не проверена. |
 
 ## Исследование диапазонов
 
