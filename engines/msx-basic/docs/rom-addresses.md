@@ -210,6 +210,7 @@
 | `55F8–561C` | [basic-device-name.mjs](../src/rom/basic-device-name.mjs) | 56 случаев WebMSX: длина и регистр имени, поиск слота устройства. |
 | `561D–5649` | [basic-device-handler.mjs](../src/rom/basic-device-handler.mjs) | 336 случаев этапов и 80 сквозных случаев WebMSX: поиск устройства, допустимый код и отказ; BIOS заменён тестовыми обработчиками. |
 | `564A–566B` | [basic-device-operation.mjs](../src/rom/basic-device-operation.mjs) | 252 случая WebMSX: маршрутизация операции и регистры, до BIOS CALSLT. |
+| `569F–56E7` | [basic-music-dispatch.mjs](../src/rom/basic-music-dispatch.mjs) | 280 случаев этапов и 24 связанных случая WebMSX: поиск музыкальной команды и разбор параметра до вызова обработчика. |
 | `56E8–5718` | [basic-music-character.mjs](../src/rom/basic-music-character.mjs) | 96 случаев WebMSX: чтение и возврат символа музыкальной строки, пробелы и регистр; синтез звука ещё не подключён. |
 | `5719–5759, 5795–579B` | [basic-music-number.mjs](../src/rom/basic-music-number.mjs), [basic-music-negate.mjs](../src/rom/basic-music-negate.mjs) | 400 + 80 случаев этапов и 32 сквозных случая WebMSX: числовые параметры, знак, разделители и переполнение. |
 | `575A–5794` | [basic-music-variable.mjs](../src/rom/basic-music-variable.mjs) | 104 случая этапов и 20 сквозных случаев WebMSX: имя переменной и ошибка имени до поиска значения. |

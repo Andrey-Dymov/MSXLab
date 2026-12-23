@@ -55,6 +55,7 @@ import { scanBasicDeviceName } from './basic-device-name.mjs';
 import { stepBasicDeviceHandler } from './basic-device-handler.mjs';
 import { dispatchBasicDeviceOperation } from './basic-device-operation.mjs';
 import { stepBasicMusicCharacter } from './basic-music-character.mjs';
+import { stepBasicMusicDispatch } from './basic-music-dispatch.mjs';
 import { stepBasicMusicNumber } from './basic-music-number.mjs';
 import { negateBasicMusicNumber } from './basic-music-negate.mjs';
 import { stepBasicMusicVariable } from './basic-music-variable.mjs';
@@ -187,6 +188,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x64a8){Object.assign(s,isUppercaseAscii(s.a));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x5795)s=negateBasicMusicNumber(memory,s);
     else if([0x5719,0x571c,0x572f,0x5732,0x5757].includes(s.pc))s=stepBasicMusicNumber(memory,s);
+    else if([0x569f,0x56a2,0x56a5,0x56ac,0x56ae,0x56b1,0x56b9,0x56ca,0x56d3,0x56d9,0x56dc,0x56df,0x56e0,0x56e2].includes(s.pc))s=stepBasicMusicDispatch(memory,s);
     else if([0x56e8,0x56eb,0x56ee,0x56ef,0x5709,0x570b].includes(s.pc))s=stepBasicMusicCharacter(memory,s);
     else if([0x564a,0x5653,0x565a].includes(s.pc))s=dispatchBasicDeviceOperation(memory,s);
     else if([0x561d,0x5622,0x5629,0x5633].includes(s.pc))s=stepBasicDeviceHandler(memory,s);
