@@ -1,3 +1,6 @@
+import { beginBasicRealToInteger } from './basic-real-to-integer-start.mjs';
+import { convertBasicRealIntegerDigits } from './basic-real-to-integer-digits.mjs';
+import { negateBasicInteger } from './basic-integer-negate.mjs';
 import { dispatchBasicTypeConversion } from './basic-type-conversion-dispatch.mjs';
 import { stepBasicTableJumpOrSign } from './basic-table-jump-sign.mjs';
 import { beginBasicToSingle } from './basic-to-single-start.mjs';
@@ -53,6 +56,10 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x4f41: s=stepBasicTableJumpOrSign(memory,s); break;
       case 0x2fb2: s=beginBasicToSingle(memory,s); break;
       case 0x2fc8: case 0x2fcb: s=convertBasicIntegerToSingle(memory,s,options); break;
+      case 0x2f92: case 0x2f95: case 0x305d: case 0x30ba: s=beginBasicRealToInteger(memory,s); break;
+      case 0x3074: case 0x30b3: case 0x30b6: s=convertBasicRealIntegerDigits(memory,s); break;
+      case 0x3221: case 0x322b: case 0x3231: case 0x3236: s=negateBasicInteger(memory,s); break;
+      case 0x2f99: case 0x2f9c: case 0x2f9e: s=continueBasicExpression(memory,s,options); break;
       case 0x2f8a: s=beginBasicToInteger(memory,s); break;
       case 0x51ad: case 0x51c6: s=dispatchBasicFunctionStatement(memory,s); break;
       case 0x51c9: case 0x51cc: case 0x51cf: case 0x51ea: case 0x5200: s=stepBasicWidth(memory,s); break;
