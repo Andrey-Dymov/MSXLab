@@ -1,4 +1,5 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { prepareBasicDoubleOperation } from './basic-double-operation-setup.mjs';
 import { normalizeBasicDecimal } from './basic-decimal-normalize.mjs';
 import { finishBasicDecimalMantissaAdd } from './basic-decimal-add-finish.mjs';
 import { roundBasicDecimal } from './basic-decimal-round.mjs';
@@ -56,6 +57,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if([0x4d60,0x4d63,0x4d66,0x4d6e,0x4d73,0x4d76].includes(s.pc))s=prepareBasicDoubleOperation(memory,s);
     else if([0x4d79,0x4d9a,0x4d9d,0x4d9f].includes(s.pc))s=dispatchBasicSingleOperation(memory,s);
     else if(s.pc===0x2fb2)s=beginBasicToSingle(memory,s);
     else if([0x2fc8,0x2fcb,0x2fcc].includes(s.pc))s=convertBasicIntegerToSingle(memory,s,options);
