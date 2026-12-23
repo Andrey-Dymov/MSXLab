@@ -1,3 +1,5 @@
+import { startBiosMusic } from '../../src/core/bios-start-music.mjs';
+import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import { stepBiosPlayQueue } from '../../src/core/bios-play-queue.mjs';
 import { getBiosPlayVoicePointer } from '../../src/core/bios-play-voice-pointer.mjs';
 import assert from 'node:assert/strict';
@@ -46,7 +48,7 @@ try {
    const biosEntry=regs(),biosEntryRAM=snapshot();const sp=cpu.eval('SP'),ret=readword(sp);cpu.eval(`PC=${ret}; SP=${(sp+2)&65535}; A=0; F=0x44; T=-1;`);
    cycles=0;while(!(cpu.eval('PC')===0x479e&&cpu.eval('T')<=0)&&cycles++<1000000)cpu.busClockPulsesZ80(1);if(cycles>=1000000)throw Error(`RUN dispatch timeout pc=${cpu.eval('PC').toString(16)}`);
    const dispatchRegs=regs(),dispatchRAM=snapshot();let stubs=0,printed=[],events=[];cycles=0;
-   while(cycles++<1000000){if(cpu.eval('T')<=0){const pc=cpu.eval('PC'),sp=cpu.eval('SP'),ret=readword(sp);if(pc===0x0099)break;if(([0x0150,0x0153,0x00f6,0x00f9].includes(pc)||(pc===0x0020&&ret===0x76e7))){
+   while(cycles++<1000000){if(cpu.eval('T')<=0){const pc=cpu.eval('PC'),sp=cpu.eval('SP'),ret=readword(sp);if(([0x0099,0x0150,0x0153,0x00f6,0x00f9].includes(pc)||(pc===0x0020&&ret===0x76e7))){
 const entry=regs(),entryRAM=snapshot();let n=0;do{cpu.busClockPulsesZ80(1);}while(!(cpu.eval('PC')===ret&&cpu.eval('T')<=0)&&n++<1000000);if(n>=1000000)throw Error(`BIOS timeout at ${pc.toString(16)}`);events.push({entry,entryRAM,exit:regs(),exitRAM:snapshot()});continue;}if(pc===0x7304&&ret===0x6417)break;if(pc===0x0018||pc===0x014a){if(pc===0x0018)printed.push(cpu.eval('A'));cpu.eval(`PC=${ret}; SP=${(sp+2)&65535}; ${pc===0x014a?'A=0; F=0x44;':''} T=-1;`);continue;}if(pc===0x00ba){cpu.eval(`PC=${ret}; SP=${(sp+2)&65535}; T=-1;`);stubs++;continue;}if([0x4055,0x406f,0x6275].includes(pc))throw Error(`BASIC error ${lines.join(" | ")} at ${pc.toString(16)}`);}cpu.busClockPulsesZ80(1);}if(cycles>=1000000)throw Error(`RUN timeout ${lines.join(" | ")} pc=${cpu.eval('PC').toString(16)}`);
    results.push({lines,inputs,expectedValue,flags,before,varBase,beforeRun,biosEntry,biosEntryRAM,dispatchRegs,dispatchRAM,afterRun:snapshot(),runRegs:regs(),stubs,printed,events});
   }return results;
@@ -66,13 +68,15 @@ const entry=regs(),entryRAM=snapshot();let n=0;do{cpu.busClockPulsesZ80(1);}whil
    s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;
   }});}catch(error){if(!error.state)throw error;state=error.state;}
   for(const [index,ev] of row.events.entries()){
-    const entry={...state};delete entry.iff1;delete entry.iff2;assert.deepEqual(entry,ev.entry,`BIOS ${index} entry`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.entryRAM),`BIOS ${index} entry RAM`);if([0x0150,0x0153,0x00f6,0x00f9].includes(ev.entry.pc)){
-      state=[0x0150,0x0153].includes(ev.entry.pc)?getBiosPlayVoicePointer(memory,state):stepBiosPlayQueue(memory,state);const actual={...state};delete actual.iff1;delete actual.iff2;assert.deepEqual(actual,ev.exit,`BIOS ${index} exit`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.exitRAM),`BIOS ${index} exit RAM`);
+    const entry={...state};delete entry.iff1;delete entry.iff2;assert.deepEqual(entry,ev.entry,`BIOS ${index} entry`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.entryRAM),`BIOS ${index} entry RAM`);if([0x0099,0x0150,0x0153,0x00f6,0x00f9,0x0020].includes(ev.entry.pc)){
+      state=ev.entry.pc===0x0099?startBiosMusic(memory,state):[0x0150,0x0153].includes(ev.entry.pc)?getBiosPlayVoicePointer(memory,state):ev.entry.pc===0x0020?executeDcompr(memory,state):stepBiosPlayQueue(memory,state);const actual={...state};delete actual.iff1;delete actual.iff2;assert.deepEqual(actual,ev.exit,`BIOS ${index} exit`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.exitRAM),`BIOS ${index} exit RAM`);
     }else{memory.buffer(0xc000,0x4000).set(ev.exitRAM);state={...state,...ev.exit};}
-    state=continueBasicExpression(memory,state,{stopAt:[0x0099,0x0150,0x0153,0x00f6,0x00f9,0x0020,0x00ba,0x014a,0x0018,0x0028,0x4055,0x406f]});
+    state=continueBasicExpression(memory,state,{stopAt:[0x0099,0x0150,0x0153,0x00f6,0x00f9,0x0020,0x00ba,0x014a,0x0018,0x0028,0x4055,0x406f,0x7304]});
+    while(state.pc===0x00ba){stubs++;state.pc=memory.read(state.sp)|(memory.read((state.sp+1)&65535)<<8);state.sp=(state.sp+2)&65535;state=continueBasicExpression(memory,state,{stopAt:[0x0099,0x0150,0x0153,0x00f6,0x00f9,0x0020,0x00ba,0x014a,0x0018,0x0028,0x4055,0x406f,0x7304]});}
   }
-  assert.equal(state.pc,0x0099);
+  assert.equal(state.pc,0x7304);
+  assert.ok(row.events.some(e=>e.entry.pc===0x0099),'STRTMS was called');
   assert.ok(row.events.some(e=>e.entry.pc===0x00f9&&e.entryRAM.slice(0x3975,0x3af5).some((b,i)=>b!==e.exitRAM[0x3975+i])), 'native PUTQ must change a synthetic voice queue');assert.equal(stubs,row.stubs);assert.deepEqual(printed,row.printed);assert.equal(printed.length,0);delete state.iff1;delete state.iff2;assert.deepEqual(state,row.runRegs,`${row.lines.join(" | ")}: RUN regs`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.afterRun),`${row.lines.join(" | ")}: RUN RAM`);
  }
- console.log(`ROM BASIC source runtime API: source PLAY → text RUN → start music BIOS: ${rows.length} cases matched, registers and 16 KiB RAM; ISFLIO/ISCNTC stubbed; synthetic queue setup; GETVCP/GETVC2/LFTQ/PUTQ modeled in JS, DCOMPR effects replayed from WebMSX; stops before STRTMS/audio`);
+ console.log(`ROM BASIC source runtime API: source PLAY → text RUN → initialized music state: ${rows.length} cases matched, registers and 16 KiB RAM; ISFLIO/ISCNTC stubbed; synthetic queue setup; GETVCP/GETVC2/LFTQ/PUTQ/DCOMPR/STRTMS modeled in JS; stops before output cleanup, no timer or audio`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
