@@ -1,3 +1,4 @@
+import { stepBasicGraphicsCircleRender } from './basic-graphics-circle-render.mjs';
 import { stepBasicGraphicsCircleArc } from './basic-graphics-circle-arc.mjs';
 import { stepBasicGraphicsCirclePosition } from './basic-graphics-circle-position.mjs';
 import { stepBasicGraphicsCirclePoints } from './basic-graphics-circle-points.mjs';
@@ -235,6 +236,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x5c06,0x5c14,0x5c1d,0x5c25,0x5c28,0x5c40].includes(s.pc))s=stepBasicGraphicsCirclePoints(memory,s);
     else if([0x5ccd,0x5cdc].includes(s.pc))s=stepBasicGraphicsCirclePosition(memory,s);
     else if([0x5c48,0x5c4a,0x5c64,0x5c6c].includes(s.pc))s=stepBasicGraphicsCircleArc(memory,s);
+    else if([0x5c70,0x5c78,0x5c80,0x5c86,0x5c8b,0x5c8e,0x5c90,0x5c96,0x5c9a,0x5c9f,0x5ca2,0x5ca7,0x5caa,0x5cb8,0x5cc8].includes(s.pc))s=stepBasicGraphicsCircleRender(memory,s);
     else if([0x593c,0x593f,0x5942,0x5945,0x5948,0x594b,0x594e,0x5953,0x595c,0x595e,0x5970,0x597f,0x5984,0x598a,0x598f,0x5993,0x5997,0x599a,0x599d,0x59b2].includes(s.pc))s=stepBasicGraphicsLineDraw(memory,s);
     else if([0x58c1,0x58c5,0x58c8,0x58cb,0x58ce,0x58d1,0x58d6,0x58d9,0x58de,0x58e0,0x58e2,0x58e5,0x58eb,0x58f0,0x58f3].includes(s.pc))s=stepBasicGraphicsBoxFill(memory,s);
     else if(s.pc===0x59b4){s=halveBasicGraphicsDelta(s);s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&0xffff)<<8);s.sp=(s.sp+2)&0xffff;}
