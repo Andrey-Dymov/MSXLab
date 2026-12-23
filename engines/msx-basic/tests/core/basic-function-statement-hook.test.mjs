@@ -22,3 +22,11 @@ for (const [name, run] of [['expression',continueBasicExpression],['print',runBa
     const s=run(m,initial,{stopAt:[0x4055]});assert.equal(s.pc,0x4055);assert.equal(s.sp,0xf000);
   });
 }
+
+for (const [name, run] of [['expression',continueBasicExpression],['print',runBasicPrintExecution]]) {
+  test(`${name}: H_ISMI can redirect its RET through stack`, () => {
+    const m=memory();m.write(0xff7f,0x21);
+    const s=run(m,initial,{stopAt:[0xe200],onFunctionStatementHook:(mem,state)=>{const saved=mem.read(state.sp)|(mem.read((state.sp+1)&65535)<<8);mem.write(state.sp,0);mem.write((state.sp+1)&65535,0xe2);state.hl=saved;}});
+    assert.equal(s.pc,0xe200);assert.equal(s.hl,0x51c6);assert.equal(s.sp,0xf000);
+  });
+}
