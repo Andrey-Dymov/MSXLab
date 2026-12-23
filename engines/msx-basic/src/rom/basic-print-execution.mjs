@@ -6,6 +6,7 @@ import { stepBasicStringOutput } from './basic-string-output.mjs';
 import { continueBasicPrintAfterOutput } from './basic-print-after-output.mjs';
 import { beginBasicPrint } from './basic-print-start.mjs';
 import { stepBasicNewlineOutput } from './basic-newline-output.mjs';
+import { continueBasicPrintSemicolon } from './basic-print-semicolon.mjs';
 import { restoreScreenOutput } from './restore-screen-output.mjs';
 import { resetBasicOutputPosition } from './reset-basic-output-position.mjs';
 
@@ -22,6 +23,7 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x667b: s=setupBasicStringOutput(memory,s,options); break;
       case 0x6681: case 0x6682: case 0x6686: case 0x668b: s=stepBasicStringOutput(memory,s); break;
       case 0x4a8c: case 0x4a8d: case 0x4a90: s=continueBasicPrintAfterOutput(memory,s); break;
+      case 0x4afa: s=continueBasicPrintSemicolon(memory,s,options); break;
       case 0x4a29: case 0x4a2e: s=beginBasicPrint(memory,s,options); break;
       case 0x4aff:
         if(!options.onFinishInputHook && memory.read(0xff5c)!==0xc9) return s;
