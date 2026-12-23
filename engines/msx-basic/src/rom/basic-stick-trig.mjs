@@ -12,6 +12,7 @@ export function stepBasicStickTrig(memory, registers) {
     case 0x794f:cp(5);s.pc=0x7951;break;
     case 0x7951:if(!(s.f&1))s.pc=0x475a;else call(0x00d8,0x7957);break;
     case 0x7957:s.pc=0x2e9a;break;
+    case 0x7966:s.pc=0x4fcf;break;
     default:throw new RangeError('Unsupported BASIC STICK/TRIG entry');
   }
   return s;

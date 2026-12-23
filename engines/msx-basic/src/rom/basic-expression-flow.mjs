@@ -1,3 +1,6 @@
+import { stepBasicStickTrig } from './basic-stick-trig.mjs';
+import { stepBasicKeyAssignment } from './basic-key-assignment.mjs';
+import { stepBasicPlayFunction } from './basic-play-function.mjs';
 import { stepBasicPadPdl } from './basic-pad-pdl.mjs';
 import { stepBasicTimeCsrlin } from './basic-time-csrlin.mjs';
 import { stepBasicKeySelection } from './basic-key-selection.mjs';
@@ -479,6 +482,9 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x7940,0x7943,0x794a,0x794c,0x794f,0x7951,0x7957,0x7966].includes(s.pc))s=stepBasicStickTrig(memory,s);
+    else if([0x78d7,0x78db,0x78e8,0x78f5,0x78fa,0x78fe].includes(s.pc))s=stepBasicKeyAssignment(memory,s);
+    else if([0x791b,0x791c,0x7921,0x7929,0x7932,0x7933,0x7936,0x7938].includes(s.pc))s=stepBasicPlayFunction(memory,s);
     else if([0x795a,0x795d,0x7969,0x796c,0x7974].includes(s.pc))s=stepBasicPadPdl(memory,s);
     else if([0x7900,0x7901,0x7908,0x790a,0x790b,0x7911,0x7913,0x7916].includes(s.pc))s=stepBasicTimeCsrlin(memory,s);
     else if([0x78a6,0x78a7,0x78aa,0x78ab,0x78ae,0x78be,0x78d4].includes(s.pc))s=stepBasicKeySelection(memory,s);

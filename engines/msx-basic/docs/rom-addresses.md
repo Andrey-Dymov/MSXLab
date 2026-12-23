@@ -26,6 +26,9 @@
 |---|---|---|
 | `77A5–77D3` | [basic-trap-statements.mjs](../src/rom/basic-trap-statements.mjs) | 144 сравнения переключения событий STOP, SPRITE, INTERVAL и STRIG с WebMSX: регистры и RAM до вызываемых процедур. |
 | `77D4–780F` | [basic-key-traps.mjs](../src/rom/basic-key-traps.mjs) | 231 сравнение KEY и выбора ловушек ON/OFF/STOP с WebMSX: регистры и RAM до вызываемых процедур. |
+| `7940–7959, 7966–7968` | [basic-stick-trig.mjs](../src/rom/basic-stick-trig.mjs) | 168 сравнений STICK/TRIG и перехода к DAC с WebMSX: регистры и RAM до BIOS; реальные устройства отдельно не проверены. |
+| `791B–793F` | [basic-play-function.mjs](../src/rom/basic-play-function.mjs) | 384 сравнения состояния PLAY с WebMSX: регистры и RAM до вызываемых процедур; реальный звук отдельно не проверен. |
+| `78D7–78FF` | [basic-key-assignment.mjs](../src/rom/basic-key-assignment.mjs) | 240 сравнений записи строк функциональных клавиш с WebMSX: регистры и RAM до BIOS и обработки ошибок. |
 | `795A–7965, 7969–797F` | [basic-pad-pdl.mjs](../src/rom/basic-pad-pdl.mjs) | 480 сравнений PAD/PDL с WebMSX: регистры и RAM до BIOS GTPAD/GTPDL; реальные устройства отдельно не проверены. |
 | `7900–791A` | [basic-time-csrlin.mjs](../src/rom/basic-time-csrlin.mjs) | 144 сравнения чтения и записи TIME и CSRLIN с WebMSX: регистры и RAM до вызываемых процедур; течение времени отдельно не проверено. |
 | `78A6–78D6` | [basic-key-selection.mjs](../src/rom/basic-key-selection.mjs) | 189 сравнений выбора KEY с WebMSX: регистры и RAM до вызываемых процедур. |
