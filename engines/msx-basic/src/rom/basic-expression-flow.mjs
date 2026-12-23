@@ -43,6 +43,7 @@ import { beginBasicPrint } from './basic-print-start.mjs';
 import { stepBasicSmallEntries } from './basic-small-entries.mjs';
 import { dispatchBasicStatement } from './basic-statement-dispatch.mjs';
 import { stepBasicIntegerOverflow } from './basic-integer-overflow.mjs';
+import { stepBasicIntegerMultiply } from './basic-integer-multiply.mjs';
 import { stepBasicInputStart } from './basic-input-start.mjs';
 import { stepBasicInputAssignment } from './basic-input-assignment.mjs';
 import { stepBasicProgramEndErrorEntry } from './basic-program-end-error-entry.mjs';
@@ -748,6 +749,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x4c93)s=selectBasicExpressionPrecedence(memory,s);
     else if(s.pc===0x4d22)s=dispatchBasicNumericOperation(memory,s);
     else if([0x3186,0x318b,0x318e].includes(s.pc))s=stepBasicIntegerOverflow(memory,s);
+    else if([0x3193,0x319d,0x31a5,0x31b5,0x31bf,0x31c7,0x31c9,0x31cc,0x31d0,0x31d3,0x31d8,0x31e2,0x3215,0x321b,0x321c,0x321d].includes(s.pc))s=stepBasicIntegerMultiply(memory,s);
     else if([0x3167,0x316e].includes(s.pc))s=stepBasicIntegerSubtract(memory,s);
     else if(s.pc===0x3172||s.pc===0x3175)s=addBasicIntegers(memory,s);
     else if(s.pc===0x4ca9||s.pc===0x4cb3)s=saveBasicExpressionOperand(memory,s);
