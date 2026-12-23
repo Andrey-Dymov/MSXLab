@@ -17,3 +17,5 @@
 [Продолжение до первого `OUTDO`](../../tests/oracle/basic-boot-clrspr-to-outdo-check.mjs): три варианта совпали после реальных `INIFNK`, `DCOMPR`, `INITIO`, `INIT32` и `CLRSPR`. В JS воспроизводятся состояния BIOS WebMSX; VDP, PSG и эффекты портов не сравниваются.
 
 [Модель `INIFNK` в цепочке запуска](../../tests/oracle/basic-boot-js-inifnk-check.mjs) заменяет воспроизведение его состояния собственным JavaScript; три сценария совпали с WebMSX. Остальные BIOS-состояния в этом тесте по-прежнему воспроизводятся, аппаратные эффекты не проверены.
+
+[Модель DCOMPR в цепочке запуска](../../tests/oracle/basic-boot-js-dcompr-check.mjs) заменяет воспроизведение второй службы BIOS собственным JavaScript; три сценария совпали с WebMSX. INITIO, INIT32 и CLRSPR пока воспроизводятся по состоянию WebMSX, аппаратные эффекты не проверены.
