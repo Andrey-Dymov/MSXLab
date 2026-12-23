@@ -1,4 +1,4 @@
-// BASIC $73E5–$745A: PLAY setup and musical string preparation.
+// BASIC $73E5–$748D: PLAY setup and musical string preparation.
 export function stepBasicPlayStart(memory, registers) {
   const s={...registers},read=p=>memory.read(p&65535),write=(p,v)=>memory.write(p&65535,v&255);
   const push=v=>{s.sp=(s.sp-1)&65535;write(s.sp,v>>>8);s.sp=(s.sp-1)&65535;write(s.sp,v);};
@@ -25,6 +25,9 @@ export function stepBasicPlayStart(memory, registers) {
     case 0x744c:s.a=0;s.f=0x44;s.pc=0x744d;break;
     case 0x744d:push((s.a<<8)|s.f);write(0xfb38,s.a);s.bc=(s.a<<8)|(s.bc&255);call(0x7521,0x7455);break;
     case 0x7455:if(s.f&1)s.pc=0x74d6;else{s.a=s.bc>>>8;call(0x0150,0x745c);}break;
+    case 0x745c:s.a=read(s.hl);s.f=logic(s.a);if(!s.a){s.pc=0x74d6;break;}write(0xfb3b,s.a);s.hl=(s.hl+1)&65535;s.de=(s.de&0xff00)|read(s.hl);s.hl=(s.hl+1)&65535;s.de=(read(s.hl)<<8)|(s.de&255);s.hl=(s.hl+1)&65535;write(0xfb3c,s.de);write(0xfb3d,s.de>>>8);s.de=(s.de&0xff00)|read(s.hl);s.hl=(s.hl+1)&65535;s.de=(read(s.hl)<<8)|(s.de&255);s.hl=(s.hl+1)&65535;push(s.hl);s.hl=(s.hl&0xff00)|0x24;call(0x0153,0x7477);break;
+    case 0x7477:push(s.hl);s.hl=(read(0xfb36)|(read(0xfb37)<<8));s.hl=(s.hl-1)&65535;s.bc=pop();s.iff1=false;s.iff2=false;call(0x6253,0x7481);break;
+    case 0x7481:s.de=pop();s.hl=s.bc;s.sp=s.hl;s.iff1=true;s.iff2=true;s.a=255;write(0xf958,s.a);s.pc=0x56a2;break;
     default:throw new RangeError('Unsupported BASIC PLAY start entry');
   }
   return s;

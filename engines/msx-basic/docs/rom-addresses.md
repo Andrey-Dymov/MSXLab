@@ -22,7 +22,8 @@
 
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
-| `7432–745A` | [basic-play-start.mjs](../src/rom/basic-play-start.mjs) | 216 сравнений выбора голоса и подготовки проигрывания с WebMSX; вызовы BIOS и полное воспроизведение остаются границами. |
+| `745C–748D` | [basic-play-start.mjs](../src/rom/basic-play-start.mjs) | 72 сравнения подготовки музыкальных данных с WebMSX: регистры, RAM и IFF1; IFF2, BIOS и полное воспроизведение отдельно не проверены. |
+| `7432–745B` | [basic-play-start.mjs](../src/rom/basic-play-start.mjs) | 216 сравнений выбора голоса и подготовки проигрывания с WebMSX; вызовы BIOS и полное воспроизведение остаются границами. |
 | `7413–7431` | [basic-play-start.mjs](../src/rom/basic-play-start.mjs) | 48 сравнений распределения музыкальных строк по голосам с WebMSX; последующая обработка остаётся открытой. |
 | `73E5–7412` | [basic-play-start.mjs](../src/rom/basic-play-start.mjs) | 144 сравнения этапов подготовки PLAY с WebMSX; полная цепочка и звуковой процессор остаются непроверенными. |
 | `34A1–34D5, 34EF–34F6, 368E–36DA, 370A–370F, 3752–375E` | [basic-number-format-digits.mjs](../src/rom/basic-number-format-digits.mjs) | Формирование цифр и разделителя; отдельные и 68 связанных проверок WebMSX. Ноль дополнительно проверен в [отдельной ветви](../src/rom/basic-number-format-zero.mjs); экспоненциальная запись остаётся открытой. |
