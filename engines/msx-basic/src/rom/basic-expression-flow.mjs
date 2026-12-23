@@ -435,7 +435,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6861,0x6864,0x6865,0x6868,0x6869,0x6870,0x6876,0x6886,0x688a,0x688e,0x6891,0x6894].includes(s.pc))s=stepBasicStringSlice(memory,s);
     else if([0x6844,0x6848,0x684b,0x684d,0x6852].includes(s.pc))s=stepBasicStringFill(memory,s);
     else if(s.pc===0x6825){s.bc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;s.pc=0x6654;}
-    else if(s.pc===0x63a6)s={...s,...popHlAndReturn(memory,s.sp,s.f)};
+    else if([0x3297,0x63a6].includes(s.pc))s={...s,...popHlAndReturn(memory,s.sp,s.f)};
     else if(s.pc===0x6439){Object.assign(s,traceOff(memory));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x314a)s=multiplyBasicUnsigned(memory,s);
     else if([0x5ea4,0x5ea9,0x5eac].includes(s.pc))s=scanBasicVariableName(memory,s,options);
