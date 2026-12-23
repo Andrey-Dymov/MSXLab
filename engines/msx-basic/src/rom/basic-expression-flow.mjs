@@ -1,4 +1,6 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { readBasicOutputPosition } from './basic-output-position.mjs';
+import { subtractBasicUnsignedWords } from './basic-unsigned-difference.mjs';
 import { compareBasicDouble, compareBasicDoubleForOperator } from './basic-double-compare.mjs';
 import { compareBasicIntegers } from './basic-integer-compare.mjs';
 import { compareBasicSingle } from './basic-single-compare.mjs';
@@ -75,6 +77,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if(s.pc===0x4fc7||s.pc===0x4fcc)s=readBasicOutputPosition(memory,s);
+    else if(s.pc===0x4fc1)s=subtractBasicUnsignedWords(memory,s);
     else if(s.pc===0x2f83)s=compareBasicDoubleForOperator(memory,s);
     else if(s.pc===0x2f5c)s=compareBasicDouble(memory,s);
     else if(s.pc===0x2f4d)s=compareBasicIntegers(memory,s);
