@@ -43,7 +43,7 @@ try {
   }, {expected:Array.from(rom)});
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
-    const actual=runBasicPrintExecution(memory,{pc:row.entry,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe300,sp:0xf000});
+    const actual=runBasicPrintExecution(memory,{pc:row.entry,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe300,sp:0xf000},{stopAt:[0x485b]});
     assert.equal(actual.pc,0x485b,'DEF FN did not reach statement skip');
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
