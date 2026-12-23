@@ -531,7 +531,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x3074,0x30b3,0x30b6].includes(s.pc))s=convertBasicRealIntegerDigits(memory,s);
     else if([0x4f91,0x4f9b,0x4fa5,0x4fb3,0x4fb7].includes(s.pc))s=executeBasicLogicalOperation(memory,s);
     else if([0x4f78,0x4f7d,0x4f97,0x4fa1,0x4fab].includes(s.pc))s=dispatchBasicLogicalOperation(memory,s);
-    else if([0x303a,0x2eb1,0x2ec1,0x2ecc].includes(s.pc))s=bridgeBasicNumericConversion(memory,s);
+    else if([0x303a,0x2eb1,0x2ebe,0x2ec1,0x2ecc].includes(s.pc))s=bridgeBasicNumericConversion(memory,s);
     else if([0x4db8,0x4dbd,0x4dc1,0x4dc4].includes(s.pc))s=prepareBasicDivisionOperands(memory,s);
     else if([0x4da4,0x4da8,0x4dab,0x4dae].includes(s.pc))s=prepareBasicMixedOperands(memory,s);
     else if(s.pc===0x4d87||s.pc===0x4d8c)s=transferBasicDoubleOperand(memory,s);
