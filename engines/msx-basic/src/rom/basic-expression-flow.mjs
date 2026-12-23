@@ -359,7 +359,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x26e6,0x26f3].includes(s.pc))s=finishBasicDecimalMantissaAdd(memory,s);
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x2697)s=beginBasicDecimalAdditionFromPointer(memory,s);
-    else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
+    else if(s.pc===0x269a||s.pc===0x268c)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
     else if(s.pc===0x3058)s=checkBasicStringType(memory,s);
     else if([0x3053,0x2fbd,0x3752,0x2fc0].includes(s.pc))s=stepBasicDoubleToSingle(memory,s);
