@@ -53,6 +53,9 @@
 | `4BAA–4C2E` | [basic-input-assignment.mjs](../src/rom/basic-input-assignment.mjs) | 352 сравнения этапов INPUT/READ с WebMSX; ввод, преобразование и присваивание остаются границами. |
 | `4B6C–4BA9` | [basic-input-start.mjs](../src/rom/basic-input-start.mjs) | 360 сравнений начала INPUT/READ с WebMSX; ввод, присваивание и разбор приглашения остаются границами. |
 | `4039–406E` | [basic-program-end-error-entry.mjs](../src/rom/basic-program-end-error-entry.mjs) | 576 сравнений завершения программы и входов ошибок с WebMSX; H_PRGE, END и обработка ошибок остаются границами. |
+| `49E5–4A23` | [basic-if.mjs](../src/rom/basic-if.mjs) | 210 сравнений IF и начала LPRINT с WebMSX; вычисление, поиск ELSE и вывод остаются границами. |
+| `4C40–4C5E` | [basic-read-scan.mjs](../src/rom/basic-read-scan.mjs) | 120 сравнений поиска DATA и 30 [связанных случаев](../tests/oracle/basic-read-scan-flow-check.mjs) обработки заголовка и символа; полный READ не проверен. |
+| `6D55–6D78` | [basic-channel-redirection.mjs](../src/rom/basic-channel-redirection.mjs) | 216 сравнений выбора режима канала с WebMSX; разбор и фактическое переключение остаются границами. |
 | `49AA–49E4` | [basic-error-auto.mjs](../src/rom/basic-error-auto.mjs) | 480 сравнений ERROR/AUTO с WebMSX; разбор чисел и обработка ошибок остаются границами. |
 | `6787–67C6` | [basic-string-concat.mjs](../src/rom/basic-string-concat.mjs) | 432 сравнения этапов сложения строк и 48 [связанных случаев](../tests/oracle/basic-string-concat-copy-flow-check.mjs) копирования по дескриптору с WebMSX; вычисление, выделение и освобождение остаются границами. |
 | `490D–495C` | [basic-on-goto.mjs](../src/rom/basic-on-goto.mjs) | 360 сравнений ON GOTO/GOSUB и подготовки событий с WebMSX; поиск строки и установка событий остаются границами. |
