@@ -1,3 +1,6 @@
+import { stepBasicErrorNumberLine } from './basic-error-number-line.mjs';
+import { prepareBasicByteToDac } from './basic-byte-to-dac.mjs';
+import { storeBasicIntegerDac } from './basic-store-integer-dac.mjs';
 import { dispatchBasicExpressionSpecial } from './basic-expression-special-dispatch.mjs';
 import { stepBasicParenthesizedExpression } from './basic-parenthesized-expression.mjs';
 import { checkBasicSyntaxCharacter } from './basic-syntax-character.mjs';
@@ -17,6 +20,9 @@ export function continueBasicExpression(memory, registers, options = {}) {
     if([0x4c64,0x4c65,0x4c67,0x4c6d,0x4c70].includes(s.pc))s=beginBasicExpression(memory,s);
     else if(s.pc===0x0008||s.pc===0x558c)s=checkBasicSyntaxCharacter(memory,s,options);
     else if([0x4c62,0x4e87,0x4e8a,0x4e8c,0x4e8d,0x4e92,0x4e99].includes(s.pc))s=stepBasicParenthesizedExpression(memory,s);
+    else if([0x4dfd,0x4e05,0x4e07,0x4e13].includes(s.pc))s=stepBasicErrorNumberLine(memory,s,options);
+    else if(s.pc===0x4fcf||s.pc===0x4fd1)s=prepareBasicByteToDac(memory,s);
+    else if([0x2f99,0x2f9c,0x2f9e].includes(s.pc))s=storeBasicIntegerDac(memory,s);
     else if(s.pc===0x4ddc)s=dispatchBasicExpressionSpecial(memory,s);
     else if(s.pc===0x4dc7)s=beginBasicExpressionFactor(memory,s,options);
     else if(s.pc===0x46b8)s=resolveBasicNumericFactor(memory,s,options);
