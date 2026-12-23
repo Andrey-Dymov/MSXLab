@@ -1,3 +1,5 @@
+import { stepBasicMidAssignCopy } from './basic-mid-assign-copy.mjs';
+import { stepBasicMidAssignStart } from './basic-mid-assign-start.mjs';
 import { stepBasicStringInstrLoop } from './basic-string-instr-loop.mjs';
 import { stepBasicStringInstrSearch } from './basic-string-instr-search.mjs';
 import { stepBasicStringInstrStart } from './basic-string-instr-start.mjs';
@@ -430,6 +432,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x68bb,0x68be,0x68d6,0x68d9].includes(s.pc))s=stepBasicStringVal(memory,s);
     else if([0x6949,0x694c,0x6957,0x695a,0x695d,0x6966].includes(s.pc))s=stepBasicStringInstrLoop(memory,s);
     else if([0x6928,0x693e].includes(s.pc))s=stepBasicStringInstrSearch(memory,s);
+    else if([0x69ab,0x69c3,0x69db].includes(s.pc))s=stepBasicMidAssignCopy(memory,s);
+    else if([0x696e,0x6970,0x6973,0x6976,0x6981,0x6987,0x698e,0x6993,0x6997,0x699a,0x69a3,0x69a7].includes(s.pc))s=stepBasicMidAssignStart(memory,s);
     else if([0x68eb,0x68ec,0x68ef,0x68f9,0x6900,0x6903,0x6906,0x6908,0x6910,0x6912,0x6916].includes(s.pc))s=stepBasicStringInstrStart(memory,s);
     else if([0x689a,0x689f,0x68a8].includes(s.pc))s=stepBasicStringMid(memory,s);
     else if([0x6861,0x6864,0x6865,0x6868,0x6869,0x6870,0x6876,0x6886,0x688a,0x688e,0x6891,0x6894].includes(s.pc))s=stepBasicStringSlice(memory,s);
