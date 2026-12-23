@@ -23,6 +23,8 @@ import { lookupBasicListToken } from './basic-list-token-lookup.mjs';
 import { beginBasicListToken } from './basic-list-token-start.mjs';
 import { decodeBasicListComment } from './basic-list-decode-comment.mjs';
 import { outputBasicListNumber } from './basic-list-number-output.mjs';
+import { beginBasicListNumber } from './basic-list-number-start.mjs';
+import { dispatchNumericConstant } from './numeric-constant-dispatch.mjs';
 import { decodeBasicListText } from './basic-list-decode-text.mjs';
 import { stepBasicListLine } from './basic-list-line.mjs';
 import { stepBasicListOutput } from './basic-list-output.mjs';
@@ -128,6 +130,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x500e,0x5011,0x5014,0x5017].includes(s.pc))s=stepBasicDefUsr(memory,s);
     else if(s.pc===0x4ff4||s.pc===0x5007)s=selectBasicUsrNumber(memory,s,options);
     else if([0x5439,0x5442,0x5445,0x5449,0x5452,0x545c].includes(s.pc))s=stepBasicAddressConversion(memory,s);
+    else if([0x5361,0x5363,0x5369].includes(s.pc))s=beginBasicListNumber(memory,s);
+    else if(s.pc===0x46e8)s=dispatchNumericConstant(memory,s);
     else if(s.pc===0x537e)s=outputBasicListNumber(memory,s);
     else if([0x52ce,0x52f5,0x52f8].includes(s.pc))s=decodeBasicListComment(memory,s);
     else if(s.pc===0x5336)s=lookupBasicListToken(memory,s);
