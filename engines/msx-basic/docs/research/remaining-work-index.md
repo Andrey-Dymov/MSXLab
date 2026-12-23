@@ -282,3 +282,34 @@
 | `$4FD5–$5006`, USR | [basic-usr-call.mjs](../../src/rom/basic-usr-call.mjs), [basic-usr-number.mjs](../../src/rom/basic-usr-number.mjs), 80 и 64 случая | Произвольный машинный код и переходы: [#3472](http://localhost:8080/work_packages/3472) |
 
 `$4E43/$4E57/$4E8B/$4F0F` — параметры SYNCHR, не самостоятельные процедуры. Сквозные проверки смешанной арифметики, приоритетов и логики используют подготовленную RAM и частичные заглушки BIOS; реальный экран не проверялся.
+
+## Сверка USR, FN, WIDTH и LIST `$5000–$52FF`
+
+Сопоставлены листинг, [разборы `$5000–$5FFF`](completion-5000.md), реестры и имеющиеся свидетельства. Проверки в этом пакете не перезапускались; группы содержат внутренние, пересекающиеся входы.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$4FF4–$5006`, выбор USR | [basic-usr-number.mjs](../../src/rom/basic-usr-number.mjs), 64 этапа и часть 33 DEF USR | Произвольный машинный код, ошибки, хуки и слоты: [#3472](http://localhost:8080/work_packages/3472) |
+| `$5007–$500D`, адрес USRTAB | [usr-table-address.mjs](../../src/rom/usr-table-address.mjs), 156 случаев RAM и все значения BC с соответствующими F для регистров | IRQ, слоты и полная RAM: [#3472](http://localhost:8080/work_packages/3472) |
+| `$500E–$501C`, DEF USR | [basic-def-usr.mjs](../../src/rom/basic-def-usr.mjs), 64 этапа и 33 связанных случая | Произвольный машинный код, хуки и ошибки: [#3505](http://localhost:8080/work_packages/3505) |
+| `$501D–$5023`, выбор DEF | [basic-def-dispatch.mjs](../../src/rom/basic-def-dispatch.mjs), 512 случаев до ветви | Полные цепочки и нестандартные хуки: [#3471](http://localhost:8080/work_packages/3471) |
+| `$5024–$503F`, определение FN | [basic-def-fn.mjs](../../src/rom/basic-def-fn.mjs), 120 этапов и выборочные программы | Аргументы, ошибки и хуки: [#3471](http://localhost:8080/work_packages/3471) |
+| `$5040–$5068`, вызов FN | [basic-fn-call-start.mjs](../../src/rom/basic-fn-call-start.mjs), 128 этапов и выборочные вызовы | Состояния, ошибки и хуки: [#3471](http://localhost:8080/work_packages/3471) |
+| `$5069–$50A8`, параметры FN | [basic-fn-call-arguments.mjs](../../src/rom/basic-fn-call-arguments.mjs), 160 этапов до зависимостей | Типы и ошибки полной цепочки: [#3471](http://localhost:8080/work_packages/3471) |
+| `$50A9–$50E8`, привязка FN | [basic-fn-parameter-bind.mjs](../../src/rom/basic-fn-parameter-bind.mjs), 240 этапов и 216 перекрытий стека | Типы, IRQ и слоты: [#3471](http://localhost:8080/work_packages/3471) |
+| `$50E9–$513E`, кадр FN | [basic-fn-call-frame.mjs](../../src/rom/basic-fn-call-frame.mjs), 160 этапов, выборочные вложенные вызовы | Рекурсия, ошибки и хуки: [#3471](http://localhost:8080/work_packages/3471) |
+| `$513F–$5179`, завершение FN | [basic-fn-call-finish.mjs](../../src/rom/basic-fn-call-finish.mjs), 240 этапов и выборочные DEF/FN | Типы, рекурсия и сборка строк: [#3471](http://localhost:8080/work_packages/3471) |
+| `$517A–$5188`, преобразование | [basic-type-conversion-dispatch.mjs](../../src/rom/basic-type-conversion-dispatch.mjs), 512 случаев до границы | Все типы и ошибки: [#3450](http://localhost:8080/work_packages/3450) |
+| `$5189–$51A0`, копирование и прямой режим | [basic-memory-copy-and-direct-check.mjs](../../src/rom/basic-memory-copy-and-direct-check.mjs), 112 случаев, 72 перекрытия и 5 на шинах | Карты слотов, IRQ и вызывающие контексты: [#3445](http://localhost:8080/work_packages/3445) |
+| `$51A1–$51AC`, имя FN | [basic-fn-name-start.mjs](../../src/rom/basic-fn-name-start.mjs), 512 случаев | Поиск имени и ошибки; `$51A2` — данные SYNCHR: [#3471](http://localhost:8080/work_packages/3471) |
+| `$51AD–$51C8`, MID$/STRIG/INTERVAL | [basic-function-statement-dispatch.mjs](../../src/rom/basic-function-statement-dispatch.mjs), 512 случаев и проверки H_ISMI | Произвольные хуки, команды и IRQ: [#3495](http://localhost:8080/work_packages/3495) |
+| `$51C9–$520D`, WIDTH | [basic-width.mjs](../../src/rom/basic-width.mjs), поэтапные и связанные тесты, 48 случаев H_WIDT | Реальное видео, хуки и ошибки: [#3477](http://localhost:8080/work_packages/3477) |
+| `$520E–$5228`, байтовый аргумент | [basic-byte-operand.mjs](../../src/rom/basic-byte-operand.mjs), 72 случая до внешних преобразований | Single/double и ошибки: [#3453](http://localhost:8080/work_packages/3453) |
+| `$5229–$524C`, начало LIST | [basic-list-start.mjs](../../src/rom/basic-list-start.mjs), 72 этапа | Диапазоны, H_LIST, BIOS и устройства: [#3456](http://localhost:8080/work_packages/3456) |
+| `$524D–$526C`, строка LIST | [basic-list-line.mjs](../../src/rom/basic-list-line.mjs), 140 этапов | Полное покрытие и BIOS: [#3456](http://localhost:8080/work_packages/3456) |
+| `$526D–$5283`, вывод LIST | [basic-list-output.mjs](../../src/rom/basic-list-output.mjs), 72 этапа и 20 связанных LIST | Реальный вывод, LLIST, хуки и токены: [#3456](http://localhost:8080/work_packages/3456) |
+| `$5284–$52CD`, декодирование | [basic-list-decode-text.mjs](../../src/rom/basic-list-decode-text.mjs), 180 этапов | Полная цепочка и сочетания токенов: [#3456](http://localhost:8080/work_packages/3456) |
+| `$52CE–$52FA`, комментарий | [basic-list-decode-comment.mjs](../../src/rom/basic-list-decode-comment.mjs), 180 этапов | Границы памяти и кодировки: [#3456](http://localhost:8080/work_packages/3456) |
+| `$52FB–$530B`, флаги | [decode-flags.mjs](../../src/rom/decode-flags.mjs), [flag-tails.mjs](../../src/rom/flag-tails.mjs); 1024 случая для `$52FB–$5304` | Вся RAM и пересечение стека не сверены: [#3456](http://localhost:8080/work_packages/3456) |
+
+`$5013/$503D/$5064/$50A0/$50A6/$50F2/$51A2` — параметры SYNCHR, не самостоятельные процедуры. Проверки реального BIOS могли воспроизводить его состояния в JS; они не подтверждают произвольные устройства или машинный код.
