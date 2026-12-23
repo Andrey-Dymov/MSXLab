@@ -1,3 +1,4 @@
+import { stepBasicStringCompare } from './basic-string-compare.mjs';
 import { stepBasicNextValue } from './basic-next-value.mjs';
 import { stepBasicNextStart } from './basic-next-start.mjs';
 import { stepBasicClearMemory } from './basic-clear-memory.mjs';
@@ -398,6 +399,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x64ec,0x6500,0x6514,0x651a,0x6520].includes(s.pc))s=stepBasicClearMemory(memory,s);
     else if([0x6527,0x652a,0x652d,0x6533,0x6549,0x6551,0x6555,0x65b6,0x65c5].includes(s.pc))s=stepBasicNextStart(memory,s);
     else if([0x6557,0x655a,0x655d,0x6561,0x6565,0x6569,0x656b,0x657d,0x6594,0x659a,0x65a5,0x65a8,0x65ac,0x65b0,0x65b4].includes(s.pc))s=stepBasicNextValue(memory,s);
+    else if([0x65c8,0x65cb,0x65d6,0x65de].includes(s.pc))s=stepBasicStringCompare(memory,s);
     else if(s.pc===0x63a6)s={...s,...popHlAndReturn(memory,s.sp,s.f)};
     else if(s.pc===0x6439){Object.assign(s,traceOff(memory));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x314a)s=multiplyBasicUnsigned(memory,s);
