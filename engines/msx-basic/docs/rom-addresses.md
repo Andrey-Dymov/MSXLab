@@ -523,7 +523,7 @@
 | `6654–6676` | [push-string-descriptor.mjs](../src/rom/push-string-descriptor.mjs) | 48 случаев WebMSX: два входа, в том числе переполнение области дескрипторов; регистры и RAM до возврата или ошибки. Проверены не все адреса и перекрытия. |
 | `6678–667A` | [prepare-basic-message.mjs](../src/rom/prepare-basic-message.mjs) | 24 случая WebMSX для цепочки $6678 → $6635 → $6654, регистры и RAM до вывода или ошибки. |
 | `667B–6680` | [setup-basic-string-output.mjs](../src/rom/setup-basic-string-output.mjs) | 16 случаев WebMSX: освобождение дескриптора и подготовка регистров до $6681, регистры и вся RAM. |
-| `66A7–66A8` | [pop-af-return.mjs](../src/rom/pop-af-return.mjs) | 1024 сочетания слова стека/F, регистры и RAM. Переполнение SP сверено локально. |
+| `66A7–66A8` | [pop-af-return.mjs](../src/rom/pop-af-return.mjs) | 1024 случая слова стека/F с RAM и [все 65536 слов](../tests/oracle/pop-af-return-exhaustive-check.mjs) по регистрам; переполнение SP сверено локально. |
 | `6681–668D` | [basic-string-output.mjs](../src/rom/basic-string-output.mjs) | 240 случаев WebMSX: регистры и вся RAM. Остановка перед OUTDO, сбросом позиции или возвратом вызывающему коду. |
 | `67D3–67FE` | [free-basic-string.mjs](../src/rom/free-basic-string.mjs) | 64 случая WebMSX: четыре входа, временный/постоянный дескриптор и разные указатели FRETOP; штатный H_FRET, регистры и вся RAM. Крайние перекрытия и нестандартный хук не проверены. |
 | `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
