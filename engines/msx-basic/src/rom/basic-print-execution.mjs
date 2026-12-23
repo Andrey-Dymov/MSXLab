@@ -1,3 +1,4 @@
+import { stepBasicPrintComma } from './basic-print-comma.mjs';
 import { continueBasicExpression } from './basic-expression-flow.mjs';
 import { dispatchBasicPrintValue } from './basic-print-value-dispatch.mjs';
 import { prepareBasicNumberFormat } from './basic-number-format-flow.mjs';
@@ -31,6 +32,7 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x667b: s=setupBasicStringOutput(memory,s,options); break;
       case 0x6681: case 0x6682: case 0x6686: case 0x668b: s=stepBasicStringOutput(memory,s); break;
       case 0x4a8c: case 0x4a8d: case 0x4a90: s=continueBasicPrintAfterOutput(memory,s); break;
+      case 0x4a94: case 0x4a97: case 0x4aa1: case 0x4ab9: case 0x4abc: case 0x4abf: s=stepBasicPrintComma(memory,s); break;
       case 0x4afa: s=continueBasicPrintSemicolon(memory,s,options); break;
       case 0x4a29: case 0x4a2e: s=beginBasicPrint(memory,s,options); break;
       case 0x4aff:
