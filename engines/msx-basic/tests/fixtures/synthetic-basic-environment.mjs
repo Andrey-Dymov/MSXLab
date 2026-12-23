@@ -6,7 +6,7 @@ import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import { executeBiosPsgWrite } from '../../src/core/bios-psg-write.mjs';
 import { loadBasicSourceLine, runBasicSource } from '../../src/rom/basic-program-runtime.mjs';
 
-export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, installErrorHook = false, continueUnhandledErrors = false, psg, vdp, stubScreen = false, onScreen } = {}) {
+export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, installErrorHook = false, continueUnhandledErrors = false, psg, vdp, onVramBios, stubScreen = false, onScreen } = {}) {
   const memory = new Memory();
   memory.buffer(0, 0x8000).set(rom);
   memory.buffer(0xc000, 0x4000).fill(0);
@@ -34,6 +34,7 @@ export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefa
       else if(pc===0x00d2) {}
       else if(pc===0x005f && onScreen) return onScreen(s,memory);
       else if(pc===0x005f && stubScreen) {}
+      else if((pc===0x004a || pc===0x004d) && onVramBios) return onVramBios(pc,s,memory);
       else if((pc===0x004a || pc===0x004d) && vdp) return executeBiosVram(memory,s,vdp);
       else if(pc===0x0028) { typeCalls++; Object.assign(s,getValueType(memory)); }
       else if(pc===0x0093 && psg) return executeBiosPsgWrite(memory,s,psg);
