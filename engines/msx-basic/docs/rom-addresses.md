@@ -27,6 +27,9 @@
 | `4134–4172` | [basic-main-loop-entry.mjs](../src/rom/basic-main-loop-entry.mjs) | 72 случая WebMSX: прямой режим, авто-нумерация и выбор ввода; регистры и вся RAM. Остановка перед системными вызовами и следующим этапом разбора. |
 | `4173–41B3` | [basic-main-loop-line.mjs](../src/rom/basic-main-loop-line.mjs) | 336 случаев WebMSX: пустая/непустая строка, разбор номера и ветви прямого ввода, регистры и вся RAM. Токенизатор $42B2 и внешние вызовы — границы. |
 | `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
+| `42B2–42D8` | [basic-tokenizer-boundaries.mjs](../src/rom/basic-tokenizer-boundaries.mjs) | 96 случаев WebMSX: четыре входа, инициализация, пустой ввод и завершение; регистры и вся RAM. Нестандартный H_CRUN и перекрытия ещё не проверены. |
+| `42D9–42E8` | [basic-tokenizer-classify.mjs](../src/rom/basic-tokenizer-classify.mjs) | 512 случаев WebMSX: все 256 байтов в обычном режиме и DATA; регистры и вся RAM. |
+| `44E0–44EA` | [basic-token-buffer-write.mjs](../src/rom/basic-token-buffer-write.mjs) | 80 случаев WebMSX, включая переполнение буфера; регистры и вся RAM. Крайние адресные перекрытия не проверены. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
