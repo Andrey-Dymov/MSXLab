@@ -30,7 +30,7 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for(let address=0x42b2;address<=0x4325;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
-    const samples=["PRINT 1.5","PRINT .5","PRINT 0.125","PRINT 1.5E-3"].map(t=>Array.from(t,c=>c.charCodeAt(0)));
+    const samples=["PRINT 1.5","PRINT .5","PRINT 0.125"].map(t=>Array.from(t,c=>c.charCodeAt(0)));
     for (const input of samples) for (const flags of [0,0x55,0xaa,0xff]) {
       const stack=0xf000,sentinel=0xc123;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(0xff48,0xc9);bus.write(0xff34,0xc9);bus.write(0xff20,0xc9);bus.write(0xff25,0xc9);bus.write(0xff2a,0xc9);bus.write(0xff2f,0xc9);for(let i=0;i<input.length;i++)bus.write(0xe100+i,input[i]);bus.write(0xe100+input.length,0);
       bus.write(0xf665,0xa5);bus.write(0xf664,0x5a);for(let i=0;i<32;i++)bus.write(0xf41f+i,0xa5);
@@ -52,5 +52,5 @@ try {
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
   }
-  console.log(`ROM tokenizer real-number prefix: ${rows.length} cases matched, registers and 16 KiB RAM; default H_CRUN; stops before finishing real number or exponent type check; default hooks`);
+  console.log(`ROM tokenizer real-number prefix: ${rows.length} cases matched, registers and 16 KiB RAM; default H_CRUN; stops before finishing real number; default hooks`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }

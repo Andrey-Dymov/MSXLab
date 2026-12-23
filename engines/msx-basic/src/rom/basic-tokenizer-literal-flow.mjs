@@ -1,3 +1,7 @@
+import { stepBasicNumberExponent } from './basic-number-exponent.mjs';
+import { stepBasicTableJumpOrSign } from './basic-table-jump-sign.mjs';
+import { bridgeBasicNumericConversion } from './basic-numeric-conversion-bridge.mjs';
+import { prepareBasicSingleBinary } from './basic-single-binary-setup.mjs';
 import { appendBasicRealDigit } from './basic-number-real-digit.mjs';
 import { beginBasicToSingle } from './basic-to-single-start.mjs';
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
@@ -52,8 +56,12 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0x43cc||s.pc===0x43dd)s=outputBasicStatementToken(memory,s);
     else if(s.pc===0x43e0)s=tokenizeBasicCallName(memory,s,options);
     else if(s.pc===0x4406)s=processBasicApostropheToken(memory,s);
-    else if(s.pc===0x28){if((memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8))!==0x33a9)return s;s=accumulateBasicIntegerDigit(memory,s);}
+    else if(s.pc===0x28){const ret=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);if(ret===0x33a9)s=accumulateBasicIntegerDigit(memory,s);else if(ret===0x32d8)s=stepBasicNumberExponent(memory,s,options);else return s;}
     else if([0x334f,0x3358,0x3377,0x337e,0x3382].includes(s.pc))s=stepBasicNumberFraction(memory,s);
+    else if([0x32f9,0x3300,0x3302].includes(s.pc))s=stepBasicNumberExponent(memory,s,options);
+    else if(s.pc===0x4f47)s=stepBasicTableJumpOrSign(memory,s);
+    else if(s.pc===0x303a)s=bridgeBasicNumericConversion(memory,s);
+    else if(s.pc===0x3042)s=prepareBasicSingleBinary(memory,s);
     else if(s.pc===0x2fb2)s=beginBasicToSingle(memory,s);
     else if([0x2fc8,0x2fcb,0x2fcc].includes(s.pc))s=convertBasicIntegerToSingle(memory,s,options);
     else if(s.pc===0x33d1)s=appendBasicRealDigit(memory,s);
