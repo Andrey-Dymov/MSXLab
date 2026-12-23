@@ -207,6 +207,8 @@
 | `55A3–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | 1024 случая, A/F, регистры и RAM. |
 | `55A7–55DA` | [basic-call-name.mjs](../src/rom/basic-call-name.mjs) | 96 случаев WebMSX: имя CALL, разделители, ограничение 15 символов и поиск обработчика расширения; подготовка внешнего вызова подключена; адресация и подготовка чтения подключены; BIOS остаётся границей. |
 | `55DB–55F7` | [basic-call-handler.mjs](../src/rom/basic-call-handler.mjs) | 60 случаев этапов и 96 сквозных случаев WebMSX: имя, слот, регистры IX/IY, принятие и отказ; RDSLT/CALSLT заменены тестовыми обработчиками. |
+| `55F8–561C` | [basic-device-name.mjs](../src/rom/basic-device-name.mjs) | 56 случаев WebMSX: длина и регистр имени, поиск слота устройства. |
+| `561D–5649` | [basic-device-handler.mjs](../src/rom/basic-device-handler.mjs) | 336 случаев WebMSX: вызов устройства, IX/IY, допустимый код и отказ; BIOS остаётся границей. |
 | `7E1A–7E29` | [basic-expansion-slot-read.mjs](../src/rom/basic-expansion-slot-read.mjs) | 48 случаев WebMSX: подготовка RDSLT и обработка байта; BIOS остаётся внешней границей. |
 | `7E2A–7E4A` | [basic-expansion-slot-address.mjs](../src/rom/basic-expansion-slot-address.mjs) | 112 случаев WebMSX: номер и страница слота, в том числе расширенные слоты. 48 сквозных CALL проверены до RDSLT. |
 | `587B–5882` | [negate-hl.mjs](../src/rom/negate-hl.mjs) | 6144 комбинации HL/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |

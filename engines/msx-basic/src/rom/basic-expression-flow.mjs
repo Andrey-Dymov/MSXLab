@@ -51,6 +51,8 @@ import { parseBasicRenumArguments } from './basic-renum-arguments.mjs';
 import { selectBasicRenumRange } from './basic-renum-range.mjs';
 import { stepBasicRenumRewrite } from './basic-renum-rewrite.mjs';
 import { scanBasicCallName } from './basic-call-name.mjs';
+import { scanBasicDeviceName } from './basic-device-name.mjs';
+import { stepBasicDeviceHandler } from './basic-device-handler.mjs';
 import { stepBasicCallHandler } from './basic-call-handler.mjs';
 import { mapBasicExpansionSlot } from './basic-expansion-slot-address.mjs';
 import { readBasicExpansionSlot } from './basic-expansion-slot-read.mjs';
@@ -175,6 +177,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x4237,0x423a,0x4247,0x424a].includes(s.pc))s=finalizeBasicProgramLine(memory,s,options);
     else if([0x7e1a,0x7e1d,0x7e1e,0x7e24].includes(s.pc))s=readBasicExpansionSlot(memory,s);
     else if([0x7e2a,0x7e2d].includes(s.pc))s=mapBasicExpansionSlot(memory,s);
+    else if([0x561d,0x5622,0x5629,0x5633].includes(s.pc))s=stepBasicDeviceHandler(memory,s);
+    else if([0x55f8,0x5600,0x5603,0x5612,0x5617].includes(s.pc))s=scanBasicDeviceName(memory,s);
     else if([0x55db,0x55e1,0x55e8,0x55f0,0x55f3].includes(s.pc))s=stepBasicCallHandler(memory,s);
     else if([0x55a7,0x55a8,0x55ad,0x55be,0x55c3,0x55d0,0x55d1,0x55d5].includes(s.pc))s=scanBasicCallName(memory,s);
     else if([0x54af,0x54bd,0x54c4,0x54ce,0x54d2,0x54d5].includes(s.pc))s=stepBasicRenumRewrite(memory,s);
