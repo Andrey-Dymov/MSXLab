@@ -513,7 +513,7 @@
 | `62F0–631A` | [reset-basic-stack.mjs](../src/rom/reset-basic-stack.mjs) | 108 случаев WebMSX: регистры и вся RAM при штатных хуках. При печати сверено до BIOS LPTOUT; продолжение цепочки после BIOS проверено локально. |
 | `63DE–63E2` | [data-pointer.mjs](../src/rom/data-pointer.mjs) | 20 сочетаний памяти/F. Значения HL/DE фиксированы. |
 | `636E–6388` | [clear-trap-variables.mjs](../src/rom/clear-trap-variables.mjs) | 20 сочетаний A/F, регистры и изменения RAM в WebMSX; начальное содержимое таблиц не варьировалось. |
-| `63A6–63A7` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
+| `63A6–63A7` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F; дополнительно 176 случаев границ стека и слотов, регистры и RAM. Другие конфигурации слотов и прерывания не проверены. |
 | `6438–643D` | [trace-on.mjs](../src/rom/trace-on.mjs) | 20 случаев, регистры и RAM. |
 | `6439–643D` | [trace-off.mjs](../src/rom/trace-off.mjs) | 20 случаев, регистры и RAM. |
 | `64A7–64AE` | [is-uppercase.mjs](../src/rom/is-uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
@@ -526,7 +526,7 @@
 | `66A7–66A8` | [pop-af-return.mjs](../src/rom/pop-af-return.mjs) | 1024 случая слова стека/F с RAM и [все 65536 слов](../tests/oracle/pop-af-return-exhaustive-check.mjs) по регистрам; переполнение SP сверено локально. |
 | `6681–668D` | [basic-string-output.mjs](../src/rom/basic-string-output.mjs) | 240 случаев WebMSX: регистры и вся RAM. Остановка перед OUTDO, сбросом позиции или возвратом вызывающему коду. |
 | `67D3–67FE` | [free-basic-string.mjs](../src/rom/free-basic-string.mjs) | 64 случая WebMSX: четыре входа, временный/постоянный дескриптор и разные указатели FRETOP; штатный H_FRET, регистры и вся RAM. Крайние перекрытия и нестандартный хук не проверены. |
-| `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
+| `67EC–67ED` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F; дополнительно 176 случаев границ стека и слотов, регистры и RAM. Другие конфигурации слотов и прерывания не проверены. |
 | `68E6–68EA` | [string-argument-stack.mjs](../src/rom/string-argument-stack.mjs) | 1024 сочетания стека/F, регистры и RAM. Адрес возврата фиксирован; переполнение SP проверено локально. |
 | `695D–6965` | [instr-match-return.mjs](../src/rom/instr-match-return.mjs) | 1024 сочетания стека/F, регистры и RAM в WebMSX; H/B/C варьируются совместно. |
 | `695A–695C` | [pop-de-clear-return.mjs](../src/rom/pop-de-clear-return.mjs) | 1024 сочетания слова стека/F; [12 случаев оборачивания SP](../tests/oracle/pop-de-clear-stack-wrap-check.mjs) сверены с отображённой памятью WebMSX, регистрами и RAM. IRQ и другие карты слотов отдельно. |
@@ -536,19 +536,19 @@
 | `6A96–6A98, 6AB6` | [file-channel-hook-return.mjs](../src/rom/file-channel-hook-return.mjs) | 40 случаев WebMSX: регистры и вся RAM после возврата хука; сами хуки не выполняются. |
 | `6AAA–6AB5` | [redirect-file-channel.mjs](../src/rom/redirect-file-channel.mjs) | 96 случаев WebMSX: регистры и вся RAM. Остановка перед H_SETF/H_GETP и обработчиками ошибок; продолжение после возврата реализовано отдельно. |
 | `6B24–6B3A, 6B41–6B45, 6B4A–6B5A, 6D7B–6D82` | [close-basic-channel.mjs](../src/rom/close-basic-channel.mjs) | 96 случаев WebMSX: закрытый/открытый канал, загрузка и неверный номер; регистры и вся RAM. Дисковые хуки и диспетчер устройства — границы; $6B3B–$6B3D отдельно не достигнут. |
-| `6CF3–6CF4` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
-| `6CF5–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы. |
+| `6CF3–6CF4` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F; дополнительно 176 случаев границ стека и слотов, регистры и RAM. Другие конфигурации слотов и прерывания не проверены. |
+| `6CF5–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F; дополнительно 240 случаев с разными B/HL, включая B=0, регистры и RAM. Проверялась доступная для записи RAM; пересечение стека и слоты отдельно. |
 | `6CF6–6CFA` | [channel-fill.mjs](../src/rom/channel-fill.mjs) | 20 сочетаний A/F, регистры и RAM. B/HL фиксированы; B=0 проверено локально. |
 | `6CFB–6D02` | [channel-position.mjs](../src/rom/channel-position.mjs) | 36 случаев, включая переполнение и половинный перенос, регистры и RAM. |
 | `6D79–6D7A` | [channel-byte.mjs](../src/rom/channel-byte.mjs) | 256 байтов × 4 варианта F, регистры и RAM. |
 | `6E6B–6E91` | [file-error-dispatch.mjs](../src/rom/file-error-dispatch.mjs) | 200 случаев WebMSX для десяти входов, регистры и вся RAM. Остановка перед общим обработчиком ошибки $406F. |
-| `7300–7303` | [restore-output-registers.mjs](../src/rom/restore-output-registers.mjs) | 1024 сочетания значений стека/F, регистры и RAM. Полные комбинации трёх слов не исчерпаны. |
+| `7300–7303` | [restore-output-registers.mjs](../src/rom/restore-output-registers.mjs) | 1024 сочетания значений стека/F; дополнительно 76 случаев границ стека и слотов, регистры и RAM. Полные комбинации трёх слов и прерывания не исчерпаны. |
 | `7304–7311, 731C–731E` | [end-printer-output.mjs](../src/rom/end-printer-output.mjs) | 60 случаев WebMSX: регистры и вся RAM. При непустой строке остановка перед BIOS LPTOUT; продолжение реализовано отдельно. |
 | `7312–731B, 731F–7322` | [end-printer-output-resume.mjs](../src/rom/end-printer-output-resume.mjs) | 36 случаев WebMSX: регистры и вся RAM. Остановка перед BIOS LPTOUT либо обработчиком ошибки $73B2; адрес стека фиксирован. |
 | `7331–7346` | [reset-basic-output-position.mjs](../src/rom/reset-basic-output-position.mjs) | 40 случаев WebMSX для входа и продолжения после BIOS ISFLIO; регистры и вся RAM. |
 | `7343–7346` | [tty-position.mjs](../src/rom/tty-position.mjs) | 20 сочетаний A/F, регистры и RAM. |
 | `7391–7396` | [finish-console-input.mjs](../src/rom/finish-console-input.mjs) | 140 сочетаний HL/байта/F, регистры и RAM в $C000–$FFFE; перекрытие стека, ROM и $FFFF отдельно. |
-| `7500–7501` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
+| `7500–7501` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F; дополнительно 176 случаев границ стека и слотов, регистры и RAM. Другие конфигурации слотов и прерывания не проверены. |
 | `7830–7832` | [parse-option-returns.mjs](../src/rom/parse-option-returns.mjs) | 1024 сочетания стека/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
 | `7833–7837` | [parse-option-returns.mjs](../src/rom/parse-option-returns.mjs) | 1024 сочетания стека/F, регистры и RAM. Все слова стека не исчерпаны. |
 | `7D71–7D74` | [ram-search-next-page.mjs](../src/rom/ram-search-next-page.mjs) | 256 значений H × 4 варианта F, регистры и RAM. |
