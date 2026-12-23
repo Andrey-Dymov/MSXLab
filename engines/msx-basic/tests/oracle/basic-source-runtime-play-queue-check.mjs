@@ -1,3 +1,5 @@
+import { stepBiosPlayVoiceEnd } from '../../src/core/bios-play-voice-end.mjs';
+import { executeBiosPsgWrite } from '../../src/core/bios-psg-write.mjs';
 import { readBiosPlayQueue } from '../../src/core/bios-play-queue-read.mjs';
 import { stepBiosPlayPacketStart } from '../../src/core/bios-play-packet-start.mjs';
 import { stepBiosPlayVoiceTick } from '../../src/core/bios-play-voice-tick.mjs';
@@ -57,7 +59,14 @@ const entry=regs(),entryRAM=snapshot();let n=0;do{cpu.busClockPulsesZ80(1);}whil
    for(let channel=0;channel<3;channel++){
      word(0xf000,0xc123);const beforeTick=snapshot();cpu.reset();cpu.eval(`PC=0x113b; SP=0xf000; HL=0xe100; B=0x12; C=0x34; DE=0xe200; A=${channel}; F=0; IFF1=0; ackINT=false; T=-1;`);
      let n=0;while(!([0x1166,0x11b0,0xc123].includes(cpu.eval('PC'))&&cpu.eval('T')<=0)&&n++<100000)cpu.busClockPulsesZ80(1);if(n>=100000)throw Error('voice tick timeout');
-     ticks.push({channel,beforeTick,afterTick:snapshot(),regs:regs()});
+     const afterTick=snapshot(),tickRegs=regs();let end=null;
+     if(tickRegs.pc===0x11b0){
+       n=0;while(!(cpu.eval('PC')===0x1102&&cpu.eval('T')<=0)&&n++<100000)cpu.busClockPulsesZ80(1);if(n>=100000)throw Error('voice end PSG entry timeout');
+       const psgEntry=regs(),psgEntryRAM=snapshot();n=0;while(!(cpu.eval('PC')===0x11b8&&cpu.eval('T')<=0)&&n++<100000)cpu.busClockPulsesZ80(1);if(n>=100000)throw Error('voice end PSG return timeout');
+       const psgExit=regs(),psgExitRAM=snapshot();n=0;while(!(cpu.eval('PC')===0x11c4&&cpu.eval('T')<=0)&&n++<100000)cpu.busClockPulsesZ80(1);if(n>=100000)throw Error('voice end timeout');
+       end={psgEntry,psgEntryRAM,psgExit,psgExitRAM,finish:regs(),finishRAM:snapshot()};
+     }
+     ticks.push({channel,beforeTick,afterTick,regs:tickRegs,end});
    }
    results.push({lines,inputs,expectedValue,flags,before,varBase,beforeRun,biosEntry,biosEntryRAM,dispatchRegs,dispatchRAM,afterRun,runRegs,stubs,printed,events,ticks});
   }return results;
@@ -86,7 +95,10 @@ const entry=regs(),entryRAM=snapshot();let n=0;do{cpu.busClockPulsesZ80(1);}whil
   assert.equal(state.pc,0x7304);
   assert.ok(row.events.some(e=>e.entry.pc===0x0099),'STRTMS was called');
   assert.ok(row.events.some(e=>e.entry.pc===0x00f9&&e.entryRAM.slice(0x3975,0x3af5).some((b,i)=>b!==e.exitRAM[0x3975+i])), 'native PUTQ must change a synthetic voice queue');assert.equal(stubs,row.stubs);assert.deepEqual(printed,row.printed);assert.equal(printed.length,0);delete state.iff1;delete state.iff2;assert.deepEqual(state,row.runRegs,`${row.lines.join(" | ")}: RUN regs`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.afterRun),`${row.lines.join(" | ")}: RUN RAM`);
-  for(const tick of row.ticks){memory.write(0xf000,0x23);memory.write(0xf001,0xc1);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(tick.beforeTick),'voice tick initial RAM');const start=0xfb41+tick.channel*37;assert.equal(memory.read(start)|(memory.read(start+1)<<8),1);let actual=stepBiosPlayVoiceTick(memory,{pc:0x113b,sp:0xf000,hl:0xe100,bc:0x1234,de:0xe200,a:tick.channel,f:0});for(let n=0;n<8&&![0x1166,0x11b0].includes(actual.pc);n++)actual=actual.pc===0x11e2?readBiosPlayQueue(memory,actual):stepBiosPlayPacketStart(memory,actual);assert.ok([0x1166,0x11b0].includes(actual.pc));assert.deepEqual(actual,tick.regs,'voice tick regs');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(tick.afterTick),'voice tick RAM');}
+  if(!row.lines[0].includes(','))assert.ok(row.ticks.some(tick=>tick.end),'empty voice must reach end marker');
+  for(const tick of row.ticks){memory.write(0xf000,0x23);memory.write(0xf001,0xc1);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(tick.beforeTick),'voice tick initial RAM');const start=0xfb41+tick.channel*37;assert.equal(memory.read(start)|(memory.read(start+1)<<8),1);let actual=stepBiosPlayVoiceTick(memory,{pc:0x113b,sp:0xf000,hl:0xe100,bc:0x1234,de:0xe200,a:tick.channel,f:0});for(let n=0;n<8&&![0x1166,0x11b0].includes(actual.pc);n++)actual=actual.pc===0x11e2?readBiosPlayQueue(memory,actual):stepBiosPlayPacketStart(memory,actual);assert.ok([0x1166,0x11b0].includes(actual.pc));assert.deepEqual(actual,tick.regs,'voice tick regs');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(tick.afterTick),'voice tick RAM');
+    if(tick.end){const end=tick.end;actual=stepBiosPlayVoiceEnd(memory,actual);assert.deepEqual(actual,end.psgEntry,'voice end PSG entry');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(end.psgEntryRAM),'voice end PSG entry RAM');const ports=[];actual=executeBiosPsgWrite(memory,actual,{write(port,value){ports.push([port,value]);}});assert.deepEqual(ports,[[0xa0,end.psgEntry.a],[0xa1,end.psgEntry.de&255]],'PSG port request');delete actual.iff1;delete actual.iff2;assert.deepEqual(actual,end.psgExit,'voice end PSG exit');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(end.psgExitRAM),'voice end PSG exit RAM');actual=stepBiosPlayVoiceEnd(memory,actual);assert.deepEqual(actual,end.finish,'voice end registers');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(end.finishRAM),'voice end RAM');}
+  }
  }
- console.log(`ROM BASIC source runtime API: source PLAY → text RUN → initialized music and first voice packet: ${rows.length} cases matched, registers and 16 KiB RAM; ISFLIO/ISCNTC stubbed; synthetic queue setup; GETVCP/GETVC2/LFTQ/PUTQ/DCOMPR/STRTMS modeled in JS; stops before packet body/end playback; no interrupt cadence or audio`);
+ console.log(`ROM BASIC source runtime API: source PLAY → text RUN → initialized music and first voice packet: ${rows.length} cases matched, registers and 16 KiB RAM; ISFLIO/ISCNTC stubbed; synthetic queue setup; GETVCP/GETVC2/LFTQ/PUTQ/DCOMPR/STRTMS modeled in JS; normal packet stops before body; end packet models PSG write and stops before STRTMS; no interrupt cadence or audio`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
