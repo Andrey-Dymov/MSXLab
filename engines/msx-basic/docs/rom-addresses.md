@@ -182,7 +182,7 @@
 | `2ECC–2ED5` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | То же, проверка чтения DAC. |
 | `2EDF–2EE7` | [basic-read-four-bytes.mjs](../src/rom/basic-read-four-bytes.mjs), [read-string-descriptor.mjs](../src/rom/read-string-descriptor.mjs) | 12 случаев чтения четырёх байтов и 16 случаев дескриптора в цепочке WebMSX; перекрытия памяти не исчерпаны. |
 | `2EE6–2EE7` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
-| `2F99–2FA1, 3299–32B6` | [basic-number-parser-start.mjs](../src/rom/basic-number-parser-start.mjs) | 512 случаев WebMSX: инициализация FIN и выбор ветви; для $3386/$32B7/$4EB8 существуют частичные переносы и проверки; их продолжения и все контексты требуют сверки. |
+| `3299–32B6` | [basic-number-parser-start.mjs](../src/rom/basic-number-parser-start.mjs) | 512 случаев WebMSX: инициализация FIN и выбор ветви; для $3386/$32B7/$4EB8 существуют частичные переносы и проверки; их продолжения и все контексты требуют сверки. Логика начальной записи целого включена внутрь этого участка. |
 | `33A9–33CD` | [basic-number-digit-integer.mjs](../src/rom/basic-number-digit-integer.mjs) | 144 случая WebMSX: определение типа и накопление цифры целого числа; ветви преобразования типов остаются открыты. |
 | `3386–33A8` | [basic-number-digit-start.mjs](../src/rom/basic-number-digit-start.mjs) | 216 случаев WebMSX: ведущие нули, подготовка цифры и переход к определению типа или преобразованию. |
 | `32B7–32D7, 32DD–32F8` | [basic-number-suffix-dispatch.mjs](../src/rom/basic-number-suffix-dispatch.mjs) | 512 случаев WebMSX: точки, суффиксы и показатель степени; дальнейшие ветви остаются открыты. |
@@ -556,6 +556,7 @@
 | `7833–7837` | [parse-option-returns.mjs](../src/rom/parse-option-returns.mjs) | 1024 сочетания стека/F, регистры и RAM. Все слова стека не исчерпаны. |
 | `7D71–7D74` | [ram-search-next-page.mjs](../src/rom/ram-search-next-page.mjs) | 256 значений H × 4 варианта F, регистры и RAM. |
 | `7FB7–7FBD` | [empty-device-name.mjs](../src/rom/empty-device-name.mjs) | 1024 сочетания A/F, регистры и RAM. B в эталонной проверке фиксирован. |
+| `2F99–2FA1` | [basic-store-integer-dac.mjs](../src/rom/basic-store-integer-dac.mjs) | 36 случаев трёх входов WebMSX: запись целого и типа в DAC; HL в тесте фиксирован. |
 | `2D63–2D6A` | Данные — [реестр](rom-data.md) | Числовая константа 0.15915494309190; используется при вычислении SIN и COS. |
 | `2DEF–2E2F` | Данные — [реестр](rom-data.md) | Счётчик и восемь коэффициентов ряда для приближения SIN; указатель передаётся процедуре `$2C88`. |
 | `43B5–43C3` | Данные — [реестр](rom-data.md) | 14 токенов команд с номером строки в операнде и завершающий ноль; используется токенизатором `$43A2`. |
