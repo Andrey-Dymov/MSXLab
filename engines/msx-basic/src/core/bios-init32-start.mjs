@@ -1,5 +1,7 @@
 import { beginBiosScreenBlank } from './bios-screen-blank.mjs';
 import { finishBiosScreenRegisterWrite } from './bios-screen-shadow.mjs';
+import { beginBiosScreenColor, prepareBiosScreenColor } from './bios-screen-color-start.mjs';
+import { beginBiosVdpRegisterWrite } from './bios-vdp-register-write.mjs';
 
 // MSX1 PAL BIOS INIT32 $006F → $0538–$0563. Blanks the display, saves
 // SCREEN 1 variables, and stops before $07F7. Caller provides mapped memory
@@ -35,4 +37,13 @@ export function resumeBiosInit32AfterBlank(memory, registers) {
   s.hl=word(0xf3bd);setWord(0xf922,s.hl);s.hl=word(0xf3c1);setWord(0xf924,s.hl);
   s.hl=word(0xf3c5);setWord(0xf926,s.hl);s.hl=word(0xf3c3);setWord(0xf928,s.hl);
   push(0x0564);s.pc=0x07f7;return s;
+}
+
+// $07F7–$0801 → $0832–$083A → $057F–$0587, for INIT32's SCREEN 1.
+// Yield at EI, where the machine scheduler must handle the interrupt boundary.
+export function continueBiosInit32ColorToEi(memory, registers, vdp) {
+  if (registers.pc !== 0x07f7 || memory.read(0xfcaf) !== 1) throw new RangeError('Expected INIT32 SCREEN 1 color entry');
+  let s = beginBiosScreenColor(memory, registers);
+  s = prepareBiosScreenColor(memory, s);
+  return beginBiosVdpRegisterWrite(s, vdp);
 }
