@@ -24,6 +24,8 @@
 
 Контракты [сравнений и double](contracts-4800-next.md), [DRAW](contracts-5a00-next.md) и [BLOAD/BSAVE и устройств](contracts-6e00-next.md).
 
+Контракты [арифметики и USR](contracts-4900-next.md), [строковых функций](contracts-6500-next.md) и [подготовки голосов PLAY](contracts-7000-more.md): отдельные входы и ограничения проверок.
+
 Дополнительные исследования: [границы запуска BASIC и BIOS](basic-init-boundaries.md), [родственный Microsoft BASIC 6502 и C-порт](microsoft-6502-cport.md).
 
 ## Состояние десяти шагов
