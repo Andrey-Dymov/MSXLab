@@ -444,3 +444,61 @@
 | `$61CC–$6208`, завершение | [basic-print-using-finish.mjs](../../src/rom/basic-print-using-finish.mjs), 308 сравнений | Реальный вывод и освобождение строки: [#3456](http://localhost:8080/work_packages/3456) |
 
 Подготовленные регистры и RAM в поэтапных проверках не подтверждают полные многомерные массивы, крайние форматы, настоящие устройства или обработку ошибок.
+
+## Сверка PRINT USING, NEW и управления `$6200–$64FF`
+
+Сопоставлены реестры и аудиты [6200](accept-6200.md), [6300](accept-6300.md), [6400](accept-6400.md). Проверки ранее выполнены выборочно; сейчас не перезапускались. Существующую профильную карточку для некоторых команд ещё требуется уточнить; до этого остаток отнесён к инвентаризации [#3438](http://localhost:8080/work_packages/3438).
+
+| Диапазон / роль | Перенос и свидетельство | Остаток |
+|---|---|---|
+| `$61CC–$6208`, завершение PRINT USING | [basic-print-using-finish.mjs](../../src/rom/basic-print-using-finish.mjs), 308 этапов | Настоящие освобождение и вывод |
+| `$6209–$6245`, строка PRINT USING | [basic-print-using-string.mjs](../../src/rom/basic-print-using-string.mjs), 308 этапов | Произвольные выражения и вывод |
+| `$6246–$624F`, знак | [basic-print-using-sign.mjs](../../src/rom/basic-print-using-sign.mjs), 56 этапов | Настоящий OUTDO |
+| `$6250–$625D`, перенос памяти | [basic-memory-move-backward.mjs](../../src/rom/basic-memory-move-backward.mjs), этапы до DCOMPR и ошибки | Дальнейшие вызовы и ошибки |
+| `$625E–$6274`, стек и память | [basic-stack-words-check.mjs](../../src/rom/basic-stack-words-check.mjs), [basic-memory-space-check.mjs](../../src/rom/basic-memory-space-check.mjs), 256 этапов группы | Слоты, крайние перекрытия |
+| `$6275–$6285`, ошибка памяти | [basic-memory-error.mjs](../../src/rom/basic-memory-error.mjs), 56 этапов | Перестроение ссылок и выдача ошибки |
+| `$6286–$6299`, NEW | [basic-new.mjs](../../src/rom/basic-new.mjs), 84 этапа и 84 перекрытия | Инициализация за границей |
+| `$629A–$62B9`, начало инициализации | [basic-initialize-start.mjs](../../src/rom/basic-initialize-start.mjs), [basic-default-variable-types.mjs](../../src/rom/basic-default-variable-types.mjs), 48 и 24 этапа | Хуки, IRQ и полный NEW |
+| `$62BA–$62EF`, память и стек | [basic-initialize-memory.mjs](../../src/rom/basic-initialize-memory.mjs), [basic-initialize-stack-entry.mjs](../../src/rom/basic-initialize-stack-entry.mjs), 72 и 192 этапа | Открытые устройства и ошибки закрытия |
+| `$62F0–$631A`, сброс стека | [reset-basic-stack.mjs](../../src/rom/reset-basic-stack.mjs), 108 случаев | Настоящие устройства, хуки и IRQ |
+| `$631B–$636D`, управление ловушками | [basic-trap-control.mjs](../../src/rom/basic-trap-control.mjs), 320 случаев регистров, IFF1 и 16 КиБ RAM | IFF2, реальные события и синхронизация |
+| `$636E–$6388`, сброс ловушек | [basic-trap-clear.mjs](../../src/rom/basic-trap-clear.mjs), [clear-trap-variables.mjs](../../src/rom/clear-trap-variables.mjs), 60 случаев | IRQ и другие карты памяти |
+| `$6389–$63C8`, обработка ловушек | [basic-trap-dispatch.mjs](../../src/rom/basic-trap-dispatch.mjs), 280 этапов; [pop-hl-return.mjs](../../src/rom/pop-hl-return.mjs), 4096 комбинаций и 176 граничных | Реальные IRQ, обработчики и переполнение |
+| `$63C9–$63E2`, RESTORE | [basic-restore.mjs](../../src/rom/basic-restore.mjs), 140 этапов и повторные чтения | BIOS подготовлен, экран не проверен |
+| `$63E3–$6423`, STOP/END | [basic-stop-end.mjs](../../src/rom/basic-stop-end.mjs), 336 этапов и связанная проверка | Каналы, устройства, вывод и полный CONT |
+| `$6424–$643D`, CONT/TRON/TROFF | [basic-cont-tron.mjs](../../src/rom/basic-cont-tron.mjs), [trace-on.mjs](../../src/rom/trace-on.mjs), [trace-off.mjs](../../src/rom/trace-off.mjs), выборочные и граничные случаи | Полный STOP→CONT, трассировка и IRQ |
+| `$643E–$6476`, SWAP | [basic-swap.mjs](../../src/rom/basic-swap.mjs), 308 этапов | Реальные переменные, ошибки и перекрытия |
+| `$6477–$64A3`, ERASE | [basic-erase-array.mjs](../../src/rom/basic-erase-array.mjs), 140 этапов | Поиск массива и полный цикл |
+| `$64A4–$64A6`, совместимый вход | [basic-legacy-entries.mjs](../../src/rom/basic-legacy-entries.mjs), часть 84 сравнений | Слоты и косвенные вызовы |
+| `$64A7–$64AE`, регистр символа | [is-uppercase.mjs](../../src/rom/is-uppercase.mjs), 256 байтов × 4 F | Вызывающие контексты |
+| `$64AF–$64EB`, подготовка CLEAR | [basic-clear-setup.mjs](../../src/rom/basic-clear-setup.mjs), 252 этапа | Выражения, ошибки, слоты и каналы |
+| `$64EC–$6526`, очистка памяти | [basic-clear-memory.mjs](../../src/rom/basic-clear-memory.mjs), 140 этапов | Продолжение, инициализация и устройства |
+
+`$6200` — часть инструкции, `$6450` — параметр SYNCHR; самостоятельными процедурами не считаются. Выборочная проверка не доказывает полноценный холодный запуск или работу устройств.
+
+## Сверка NEXT и строк `$6500–$67FF`
+
+Сопоставлены реестры и аудиты [6500](accept-6500.md), [6600](accept-6600.md), [6700](accept-6700.md). Проверки ранее выполнены выборочно; сейчас не перезапускались. Привязка остатка к профильным карточкам уточняется в [#3438](http://localhost:8080/work_packages/3438).
+
+| Диапазон / роль | Перенос и свидетельство | Остаток |
+|---|---|---|
+| `$64EC–$6526`, CLEAR | [basic-clear-memory.mjs](../../src/rom/basic-clear-memory.mjs), 140 этапов | DCOMPR, инициализация и реальные каналы; косвенные вызовы входа `$6520` |
+| `$6527–$6556`, `$65B6–$65C7`, NEXT | [basic-next-start.mjs](../../src/rom/basic-next-start.mjs), 252 этапа | Поиск FOR, ошибки и вложенные NEXT |
+| `$6557–$65B5`, значение NEXT | [basic-next-value.mjs](../../src/rom/basic-next-value.mjs), 420 этапов разных типов | Арифметические зависимости, переполнение и полный double |
+| `$65C8–$65F4`, сравнение строк | [basic-string-compare.mjs](../../src/rom/basic-string-compare.mjs), 112 этапов и связанные случаи | Нестандартные хуки, слоты и IRQ |
+| `$65F5–$6610`, строка из числа | [basic-string-number-entry.mjs](../../src/rom/basic-string-number-entry.mjs), 280 этапов, целые OCT$/HEX$/BIN$ и STR$ | Дробные STR$, крайние значения и состояния кучи |
+| `$6611–$6629`, копирование и выделение | [basic-string-copy-allocation.mjs](../../src/rom/basic-string-copy-allocation.mjs), [basic-string-allocate.mjs](../../src/rom/basic-string-allocate.mjs), отдельные и связанные проверки | Сложная куча и перекрытия |
+| `$662A–$6634`, временный дескриптор | [temporary-string-descriptor.mjs](../../src/rom/temporary-string-descriptor.mjs), 144 перекрытия | IRQ, оборачивание SP, слоты |
+| `$6635–$6653`, анализ строки | [analyze-basic-string.mjs](../../src/rom/analyze-basic-string.mjs), 96 этапов | H_CHRG и крайние перекрытия |
+| `$6654–$6676`, дескриптор в стек | [push-string-descriptor.mjs](../../src/rom/push-string-descriptor.mjs), 48 случаев | Ошибка, слоты и адреса |
+| `$6677–$668D`, вывод сообщения | [prepare-basic-message.mjs](../../src/rom/prepare-basic-message.mjs), [setup-basic-string-output.mjs](../../src/rom/setup-basic-string-output.mjs), [basic-string-output.mjs](../../src/rom/basic-string-output.mjs), 24/16/240 этапов | Связанная проверка передавала в JS состояние BIOS; собственный экран и VRAM не подтверждены |
+| `$668E–$66B5`, выделение строки | [basic-string-allocate.mjs](../../src/rom/basic-string-allocate.mjs), выборочные случаи; [pop-af-return.mjs](../../src/rom/pop-af-return.mjs), все слова при фиксированном SP | Сложная куча, оборачивание SP, IRQ |
+| `$66B6–$66F9`, сборка мусора | [basic-string-gc-start.mjs](../../src/rom/basic-string-gc-start.mjs), [basic-string-gc-variables.mjs](../../src/rom/basic-string-gc-variables.mjs), отдельные и связанные случаи | Множество строк и массивов, повтор GC, ошибки, IRQ |
+| `$66FA–$6741`, массивы GC | [basic-string-gc-arrays.mjs](../../src/rom/basic-string-gc-arrays.mjs), 54 этапа и 24 связанных случая | Пустые структуры и одна строка не исчерпывают массивы |
+| `$6742–$6762`, дескриптор GC | [basic-string-gc-descriptor.mjs](../../src/rom/basic-string-gc-descriptor.mjs), часть 162 этапов и 12 связанных | Полная сборка и пересечения |
+| `$6763–$6786`, перемещение GC | [basic-string-gc-move.mjs](../../src/rom/basic-string-gc-move.mjs), 80 перекрытий до `$66B9` | Весь цикл GC |
+| `$6787–$67C6`, сложение строк | [basic-string-concat.mjs](../../src/rom/basic-string-concat.mjs), 432 этапа, копирование и связанные случаи | Программы и GC не исчерпаны |
+| `$67C7–$67CF`, копирование | [basic-string-copy-bytes.mjs](../../src/rom/basic-string-copy-bytes.mjs), часть 204 этапов | Пересечения, слоты и IRQ |
+| `$67D0–$67FE`, освобождение строки | [basic-string-free-checked.mjs](../../src/rom/basic-string-free-checked.mjs), [free-basic-string.mjs](../../src/rom/free-basic-string.mjs), 64 случая четырёх входов; [pop-hl-return.mjs](../../src/rom/pop-hl-return.mjs) | Нестандартные хуки и IRQ |
+
+`$65FF` — байт инструкции, `$67FF` — начало LEN, не отдельные процедуры с этими адресами.
