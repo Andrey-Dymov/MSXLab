@@ -45,7 +45,7 @@ try {
   }, {expected:Array.from(rom)});
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
-    const actual=tokenizeBasicLiteralFlow(memory,{pc:0x42b2,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe200,sp:0xf000});
+    const actual=tokenizeBasicLiteralFlow(memory,{pc:0x42b2,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe200,sp:0xf000},{stopAt:[0x3322]});
     assert.ok([0x3322,0x28].includes(row.pc),`Unexpected path for ${row.input}`);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`input ${row.input}, flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);

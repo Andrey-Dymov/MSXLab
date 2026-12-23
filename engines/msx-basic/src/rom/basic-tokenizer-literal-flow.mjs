@@ -1,3 +1,7 @@
+import { stepBasicNumberRealFinish } from './basic-number-real-finish.mjs';
+import { compareBasicSingle } from './basic-single-compare.mjs';
+import { negateBasicNumber } from './basic-number-negate.mjs';
+import { roundBasicDecimal } from './basic-decimal-round.mjs';
 import { stepBasicNumberExponent } from './basic-number-exponent.mjs';
 import { stepBasicTableJumpOrSign } from './basic-table-jump-sign.mjs';
 import { bridgeBasicNumericConversion } from './basic-numeric-conversion-bridge.mjs';
@@ -42,6 +46,7 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     if(s.pc!==ret)throw new Error('Tokenizer hook changed its return address');return true;
   };
   for(let i=0;i<maxSteps;i++){
+    if(options.stopAt?.includes(s.pc))return s;
     if([0x42bc,0x42c2,0x42c6].includes(s.pc))s=stepBasicTokenizerBoundary(memory,s);
     else if(s.pc===0x42d9)s=classifyBasicTokenCharacter(memory,s);
     else if(s.pc===0x42e9||s.pc===0x4316||s.pc===0x4318)s=stepBasicTokenizerLiteral(memory,s,options);
@@ -66,7 +71,11 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if([0x2fc8,0x2fcb,0x2fcc].includes(s.pc))s=convertBasicIntegerToSingle(memory,s,options);
     else if(s.pc===0x33d1)s=appendBasicRealDigit(memory,s);
     else if(s.pc===0x32b7)s=dispatchBasicNumberSuffix(memory,s,options);
-    else if(s.pc===0x331e)s=finishBasicIntegerNumber(memory,s);
+    else if([0x331e,0x3334,0x3339].includes(s.pc))s=finishBasicIntegerNumber(memory,s);
+    else if([0x3322,0x334c,0x2fa2,0x2fab,0x3346,0x3347,0x334a,0x3297].includes(s.pc))s=stepBasicNumberRealFinish(memory,s);
+    else if(s.pc===0x2f21)s=compareBasicSingle(memory,s);
+    else if(s.pc===0x2e86||s.pc===0x2e8d)s=negateBasicNumber(memory,s);
+    else if(s.pc===0x273c||s.pc===0x2741)s=roundBasicDecimal(memory,s);
     else if(s.pc===0x3386)s=beginBasicNumberDigit(memory,s);
     else if(s.pc===0x3299||s.pc===0x32b3)s=beginBasicNumberParsing(memory,s,options);
     else if(s.pc===0x4457||s.pc===0x445d)s=processBasicNumericToken(memory,s);
