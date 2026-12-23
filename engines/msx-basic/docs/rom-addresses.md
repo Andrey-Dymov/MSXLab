@@ -41,6 +41,7 @@
 | `437F–4397` | [basic-keyword-match-result.mjs](../src/rom/basic-keyword-match-result.mjs) | 72 случая WebMSX: токены функций и операторов, переполнение буфера; регистры и вся RAM. |
 | `43A2–43B4, 43C4–43CB` | [basic-statement-token-classify.mjs](../src/rom/basic-statement-token-classify.mjs) | 320 случаев WebMSX: все значения токена и вход к H_NTFN. Таблица $43B5–$43C3 читается из ROM и не включена в диапазон кода. |
 | `43CC–43DF` | [basic-statement-token-output.mjs](../src/rom/basic-statement-token-output.mjs) | 96 случаев WebMSX: ELSE, CALL и переполнение буфера до следующей ветви. |
+| `43E0–4405` | [basic-call-tokenizer.mjs](../src/rom/basic-call-tokenizer.mjs) | 512 случаев WebMSX: символы имени CALL, графический префикс, разделители и переполнение. |
 | `4406–441C` | [basic-apostrophe-token.mjs](../src/rom/basic-apostrophe-token.mjs) | В составе 92 случаев WebMSX: развёртывание апострофа в REM и проверка переполнения. |
 | `441D–4456` | [basic-tokenizer-line-number.mjs](../src/rom/basic-tokenizer-line-number.mjs) | 360 случаев WebMSX: номера строк, границы буфера и выбор ветви; обычные числа остаются за $4457. |
 | `4457–44A1` | [basic-numeric-token.mjs](../src/rom/basic-numeric-token.mjs) | 432 случая WebMSX: упаковка целых и вещественных чисел, граница буфера. Начало разбора $3299 перенесено; его последующие ветви ещё открыты. |

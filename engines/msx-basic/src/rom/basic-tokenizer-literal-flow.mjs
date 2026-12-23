@@ -16,6 +16,7 @@ import { beginBasicNumberDigit } from './basic-number-digit-start.mjs';
 import { beginBasicNumberParsing } from './basic-number-parser-start.mjs';
 import { processBasicNumericToken } from './basic-numeric-token.mjs';
 import { processBasicTokenizerLineNumber } from './basic-tokenizer-line-number.mjs';
+import { tokenizeBasicCallName } from './basic-call-tokenizer.mjs';
 import { processBasicUnrecognizedToken } from './basic-unrecognized-token.mjs';
 import { processBasicSpecialCharacter } from './basic-special-character-token.mjs';
 import { classifyBasicRadixPrefix } from './basic-radix-prefix.mjs';
@@ -43,6 +44,7 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if([0x43a2,0x43a3,0x43a7,0x43c8].includes(s.pc))s=classifyBasicStatementToken(memory,s,options);
     else if(s.pc===0xff2f){if(!hook(0xff2f,options.onStatementTokenHook,0x43a7))return s;}
     else if(s.pc===0x43cc||s.pc===0x43dd)s=outputBasicStatementToken(memory,s);
+    else if(s.pc===0x43e0)s=tokenizeBasicCallName(memory,s,options);
     else if(s.pc===0x4406)s=processBasicApostropheToken(memory,s);
     else if(s.pc===0x28){if((memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8))!==0x33a9)return s;s=accumulateBasicIntegerDigit(memory,s);}
     else if(s.pc===0x32b7)s=dispatchBasicNumberSuffix(memory,s,options);
