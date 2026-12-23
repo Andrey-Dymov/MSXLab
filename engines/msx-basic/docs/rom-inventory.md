@@ -4,6 +4,8 @@
 
 | Адрес | Метка | Роль и установленная часть контракта | Связи | Реализация и проверка |
 |---|---|---|---|---|
+| `$0567–$0569, $071E–$0720` | Вход инициализации шрифта | Передаёт управление изменяемому хуку H.INIP. | H.INIP `$FDC7`, загрузка шрифта `$0721`. | [bios-screen-font-entry.mjs](../src/core/bios-screen-font-entry.mjs): 72 сравнения с WebMSX; исполнение хука, копирование шрифта и IRQ отдельно. |
+| `$145F–$1469, $1B45–$1B5B, $1BBB–$1BBE` | OUTDO / ISFLIO | Выбирает экранный, файловый или принтерный путь вывода символа. | H.OUTD, H.ISFL, CHPUT, файл, принтер. | [bios-outdo-route.mjs](../src/core/bios-outdo-route.mjs): 72 сравнения с пустыми хуками; собственный CHPUT, обработка файлов и принтер отдельно. |
 | `$7F27–$7F32` | RDPRIM / WRPRIM | Шаблоны копируются в RAM и читают или пишут байт выбранного первичного слота через порт `$A8`. | Первичные слоты, RAM-код `$F380–$F38B`. | [bios-primary-access.mjs](../src/core/bios-primary-access.mjs), [WebMSX](../tests/oracle/bios-primary-access-check.mjs): 64 сравнения с нерасширенными RAM-слотами; расширенные слоты, IRQ и самомодификация не реализованы. |
 | `$7F33–$7F40` | CLPRIM / CLPRM1 | Копируемые в RAM шаблоны переключения первичного слота и вызова процедуры через IX. | Порт `$A8`, IX, стек, RAM-код `$F38C–$F399`. | [bios-primary-call.mjs](../src/core/bios-primary-call.mjs), [WebMSX](../tests/oracle/bios-primary-call-check.mjs): 32 сравнения; вызываемая процедура, расширенные слоты и IRQ внешние. |
 | `$7F93–$7F98` | MAXUPD / MINUPD | Копируемые JP-шаблоны используют изменяемые адреса назначения в RAM. | RAM `$F3EC/$F3EF`, графические процедуры. | [basic-graphics-vector.mjs](../src/rom/basic-graphics-vector.mjs): 48 сравнений и 16 сценариев LINE с WebMSX; замена opcode и вывод внешние. |

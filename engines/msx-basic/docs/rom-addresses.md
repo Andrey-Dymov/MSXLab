@@ -46,6 +46,8 @@
 
 | Диапазон ROM | Тип или реализация | Назначение и проверка |
 |---|---|---|
+| `0567–0569, 071E–0720` | [bios-screen-font-entry.mjs](../src/core/bios-screen-font-entry.mjs) | Вход инициализации шрифта до H.INIP; 72 сравнения с WebMSX, хук и копирование шрифта не проверены. |
+| `145F–1469, 1B45–1B5B, 1BBB–1BBE` | [bios-outdo-route.mjs](../src/core/bios-outdo-route.mjs) | Маршрутизация вывода на экран, в файл или принтер; 72 сравнения до вызываемых процедур. |
 | `7F27–7F32` | [bios-primary-access.mjs](../src/core/bios-primary-access.mjs) | Копируемые в RAM шаблоны RDPRIM/WRPRIM; 64 сравнения с WebMSX на нерасширенных RAM-слотах. Расширенные слоты, IRQ и самомодификация остаются ограничениями. |
 | `7F33–7F40` | [bios-primary-call.mjs](../src/core/bios-primary-call.mjs) | Шаблоны CLPRIM/CLPRM1; 32 сравнения с WebMSX. Вызываемая процедура, расширенные слоты и IRQ остаются внешними. |
 | `7F93–7F98` | [basic-graphics-vector.mjs](../src/rom/basic-graphics-vector.mjs) | Динамические переходы MAXUPD/MINUPD в RAM; 48 сравнений и 16 сценариев LINE. Изменение кода операции и вывод внешние. |
