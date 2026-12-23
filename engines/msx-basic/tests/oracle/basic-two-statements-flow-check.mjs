@@ -33,7 +33,7 @@ try {
  },{expected:Array.from(rom)});
  for(const row of rows){const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);let state={pc:0x4620,sp:0xf000,hl:0xe300,bc:0x1234,de:0xe400,a:0,f:0,iff1:false};let visits=0,stubs=0;
   for(let i=0;i<16;i++){state=continueBasicExpression(memory,state,{stopAt:[0x4601,0x00ba,0x4055,0x406f,0x6275]});if(state.pc===0x4601){visits++;if(visits===2)break;state=continueBasicExpression(memory,state,{stopAt:[0x00ba,0x4055,0x406f,0x6275]});}if(state.pc===0x00ba){state.pc=memory.read(state.sp)|(memory.read((state.sp+1)&65535)<<8);state.sp=(state.sp+2)&65535;stubs++;continue;}throw new Error(`Unexpected boundary ${state.pc.toString(16)}`);}
-  assert.equal(visits,2);assert.equal(stubs,row.stubs);assert.equal(memory.read(0xe203)|(memory.read(0xe204)<<8),row.second);delete state.iff2;assert.deepEqual(state,row.registers,`registers ${row.first},${row.second}`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.after),'RAM mismatch');
+  assert.equal(visits,2);assert.equal(stubs,1);assert.equal(stubs,row.stubs);assert.equal(memory.read(0xe203)|(memory.read(0xe204)<<8),row.second);delete state.iff2;assert.deepEqual(state,row.registers,`registers ${row.first},${row.second}`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.after),'RAM mismatch');
  }
  console.log(`ROM BASIC two sequential assignments: ${rows.length} cases matched, registers, IFF1 and 16 KiB RAM; prepared tokenized line, ISCNTC stubbed, stops at next statement`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
