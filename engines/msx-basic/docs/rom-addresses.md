@@ -24,6 +24,7 @@
 
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
+| `7766–77A4` | [basic-locate.mjs](../src/rom/basic-locate.mjs) | 270 сравнений LOCATE с WebMSX: регистры и RAM до парсера и BIOS POSIT; сквозной экран отдельно не проверен. |
 | `7758–7765` | [basic-put-get-entry.mjs](../src/rom/basic-put-get-entry.mjs) | 96 сравнений входов PUT/GET и выбора SPRITE с WebMSX: регистры и RAM до вызываемых процедур. |
 | `7726–7753` | [basic-play-parameters.mjs](../src/rom/basic-play-parameters.mjs) | 120 сравнений формирования и передачи записи в очередь с WebMSX: регистры и RAM до вызываемых процедур; полное воспроизведение отдельно не проверено. |
 | `76EA–7725` | [basic-play-parameters.mjs](../src/rom/basic-play-parameters.mjs) | 120 сравнений формирования записи ноты для очереди с WebMSX: регистры и RAM до BIOS; полное воспроизведение отдельно не проверено. |
