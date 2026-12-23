@@ -25,6 +25,8 @@ const script = name => {
 
 test('общая таблица синхронизирована с реестрами данных и машинных границ', async () => {
   const [registry, data, machine] = await Promise.all([read('docs/rom-addresses.md'), read('docs/rom-data.md'), read('docs/rom-machine-code.md')]);
+  const table = registry.split('| Диапазон ROM | Тип или реализация | Назначение и проверка |')[1].split('## Исследование диапазонов')[0];
+  assert.doesNotMatch(table, /\n\s*\n\|/, 'Строки данных должны оставаться частью общей Markdown-таблицы');
   const all = registryRows(registry);
   for (const [source, link] of [[data, 'Данные — [реестр](rom-data.md)'], [machine, 'Машинная граница — [реестр](rom-machine-code.md)']]) {
     const expected = sourceRows(source).map(row => [row[0], row[1]]);
