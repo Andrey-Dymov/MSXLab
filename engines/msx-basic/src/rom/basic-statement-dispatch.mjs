@@ -9,6 +9,7 @@ export function dispatchBasicStatement(memory, registers, { onCharacterHook } = 
   const sub=(a,b)=>{const d=a-b,v=d&255;return [v,(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0)];};
   const cp=(a,b)=>{const [,f]=sub(a,b);return (f&~0x28)|(b&0x28);};
   if(s.pc===0x4640){push(0x4641);Object.assign(s,getBasicCharacter(memory,s,{advance:true,onCharacterHook}));if(s.pc!==0x4641)throw new Error('CHRGTR changed return address');s.de=0x4601;push(s.de);if(s.f&0x40){s.pc=pop();return s;}push(0x4649);s.pc=0xff43;return s;}
+  if(s.pc===0x4646){push(0x4649);s.pc=0xff43;return s;}
   if(s.pc!==0x4649)throw new RangeError('Unsupported statement-dispatch entry');
   s.f=cp(s.a,0x5f);if(s.a===0x5f){s.pc=0x55a7;return s;}
   [s.a,s.f]=sub(s.a,0x81);if(s.f&1){s.pc=0x4880;return s;}
