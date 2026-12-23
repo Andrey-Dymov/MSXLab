@@ -1,3 +1,5 @@
+import { analyzeBasicString } from './analyze-basic-string.mjs';
+import { pushStringDescriptor } from './push-string-descriptor.mjs';
 import { moveBasicMemoryBackward } from './basic-memory-move-backward.mjs';
 import { finishBasicVariableSearch } from './basic-variable-search-result.mjs';
 import { searchBasicVariables } from './basic-variable-search.mjs';
@@ -27,6 +29,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
   for(let i=0;i<65536;i++){
     if(hooks.has(s.pc)){const [callback,ret]=hooks.get(s.pc);if(callback)callback(memory,s);else if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;if(s.pc!==ret)throw new Error('Expression hook changed return address');continue;}
     if([0x4c64,0x4c65,0x4c67,0x4c6d,0x4c70].includes(s.pc))s=beginBasicExpression(memory,s);
+    else if([0x6635,0x6636,0x6638,0x6639].includes(s.pc))s=analyzeBasicString(memory,s,options);
+    else if(s.pc===0x6654||s.pc===0x6658)s=pushStringDescriptor(memory,s);
     else if(s.pc===0x0008||s.pc===0x558c)s=checkBasicSyntaxCharacter(memory,s,options);
     else if([0x4c62,0x4e87,0x4e8a,0x4e8c,0x4e8d,0x4e92,0x4e99].includes(s.pc))s=stepBasicParenthesizedExpression(memory,s);
     else if([0x4dfd,0x4e05,0x4e07,0x4e13].includes(s.pc))s=stepBasicErrorNumberLine(memory,s,options);

@@ -1,3 +1,5 @@
+import { stepBasicLetString } from './basic-let-string.mjs';
+import { freeBasicString } from './free-basic-string.mjs';
 import { stepBasicLetAssignment } from './basic-let-assignment.mjs';
 import { dispatchBasicFunctionStatement } from './basic-function-statement-dispatch.mjs';
 import { stepBasicWidth } from './basic-width.mjs';
@@ -36,6 +38,8 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x51ad: case 0x51c6: s=dispatchBasicFunctionStatement(memory,s); break;
       case 0x51c9: case 0x51cc: case 0x51cf: case 0x51ea: case 0x5200: s=stepBasicWidth(memory,s); break;
       case 0x520e: case 0x520f: case 0x5212: case 0x5216: case 0x521b: case 0x521c: case 0x521f: case 0x5222: s=stepBasicByteOperand(memory,s,options); break;
+      case 0x48b0: case 0x48d1: case 0x48d2: case 0x48d3: case 0x48d6: case 0x48da: case 0x48dd: s=stepBasicLetString(memory,s); break;
+      case 0x67ee: if(!options.onFreeHook && memory.read(0xff9d)!==0xc9) return s; s=freeBasicString(memory,s,options); break;
       case 0x4880: case 0x4883: case 0x4885: case 0x4891: case 0x4892: case 0x4893: case 0x489e: case 0x48a1: case 0x48ab: case 0x48de: case 0x48e1: s=stepBasicLetAssignment(memory,s); break;
       case 0x5ea4: case 0x2ef3: s=continueBasicExpression(memory,s,options); break;
       case 0x4c64: s=continueBasicExpression(memory,s,options); break;
