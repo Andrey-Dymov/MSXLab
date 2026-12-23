@@ -1,4 +1,4 @@
-// BASIC $73E5–$7506: PLAY setup and musical string preparation.
+// BASIC $73E5–$752D: PLAY setup and musical string preparation.
 export function stepBasicPlayStart(memory, registers) {
   const s={...registers},read=p=>memory.read(p&65535),write=(p,v)=>memory.write(p&65535,v&255);
   const push=v=>{s.sp=(s.sp-1)&65535;write(s.sp,v>>>8);s.sp=(s.sp-1)&65535;write(s.sp,v);};
@@ -40,6 +40,12 @@ export function stepBasicPlayStart(memory, registers) {
     case 0x7500:s.hl=pop();s.pc=pop();break;
     case 0x7502:call(0x0090,0x7505);break;
     case 0x7505:s.pc=0x7500;break;
+    case 0x7507:s.a=inc(read(0xfb35));write(0xfb35,s.a);s.de=(s.de&0xff00)|255;s.pc=0x7510;break;
+    case 0x7510:push(s.hl);push(s.bc);s.pc=0x7512;break;
+    case 0x7512:push(s.de);s.a=read(0xfb38);s.iff1=false;s.iff2=false;call(0x00f9,0x751a);break;
+    case 0x751a:s.iff1=true;s.iff2=true;s.de=pop();if(s.f&0x40){s.pc=0x7512;break;}s.bc=pop();s.hl=pop();s.pc=pop();break;
+    case 0x7521:s.a=read(0xfb38);push(s.bc);s.iff1=false;s.iff2=false;call(0x00f6,0x7529);break;
+    case 0x7529:s.iff1=true;s.iff2=true;s.bc=pop();cp(8);s.pc=pop();break;
     default:throw new RangeError('Unsupported BASIC PLAY start entry');
   }
   return s;
