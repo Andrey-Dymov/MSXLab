@@ -1,3 +1,4 @@
+import { beginBasicProgramLineEdit } from './basic-program-line-edit.mjs';
 import { decideBasicProgramLine } from './basic-program-line-decision.mjs';
 import { prepareBasicProgramLine } from './basic-program-line-prepare.mjs';
 import { findBasicProgramLine } from './basic-program-line-search.mjs';
@@ -12,4 +13,10 @@ export function prepareAndFindBasicProgramLine(memory, registers, options = {}) 
 export function prepareFindAndDecideBasicProgramLine(memory, registers, options = {}) {
   const found=prepareAndFindBasicProgramLine(memory,registers,options);
   return found.pc===0x41de?decideBasicProgramLine(memory,found):found;
+}
+
+// Continue through line editing while pointers need no conversion.
+export function prepareAndBeginBasicProgramLineEdit(memory, registers, options = {}) {
+  const decision=prepareFindAndDecideBasicProgramLine(memory,registers,options);
+  return decision.pc===0x54ea?beginBasicProgramLineEdit(memory,decision,options):decision;
 }
