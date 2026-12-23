@@ -36,6 +36,9 @@
 | `7B5A–7BA2` | [basic-base-statement.mjs](../src/rom/basic-base-statement.mjs) | 252 сравнения BASE с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
 | `7C08–7C15` | [basic-byte-argument-bound.mjs](../src/rom/basic-byte-argument-bound.mjs) | 288 сравнений проверки аргумента с максимумом с WebMSX; все 65 536 пар байтов дополнительно проверены. |
 | `7C16–7C75` | [basic-extension-hooks.mjs](../src/rom/basic-extension-hooks.mjs) | 152 сравнения выбора вызовов расширений с WebMSX; содержимое хуков остаётся внешним. |
+| `7C8F–7C9F` | [basic-init-system-variables.mjs](../src/rom/basic-init-system-variables.mjs) | 48 сравнений начального копирования системных переменных с WebMSX; RAM и слоты должны быть настроены. |
+| `7CA0–7CCE` | [basic-init-variables.mjs](../src/rom/basic-init-variables.mjs) | 48 сравнений подготовки переменных с WebMSX до выделения каналов; BIOS и слоты остаются границами. |
+| `7D14–7D28` | [basic-boot-resume.mjs](../src/rom/basic-boot-resume.mjs) | 96 сравнений запуска и повторного входа с WebMSX; исполнение расширений и вывод остаются границами. |
 | `7C76–7C8E` | [basic-init-start.mjs](../src/rom/basic-init-start.mjs) | 24 сравнения начала инициализации с WebMSX; слоты и RAM предполагаются настроенными, прерывания внутри LDIR и физические флаги Z80 не проверены. |
 | `7BCB–7C07` | [basic-vram-access.mjs](../src/rom/basic-vram-access.mjs) | 320 сравнений этапов BASE/VPOKE/VPEEK и три [связанных случая VPOKE с BIOS WebMSX](../tests/oracle/basic-vpoke-real-bios-check.mjs); VRAM отдельно не сравнена. |
 | `7AAF–7AF8` | [basic-put-sprite-start.mjs](../src/rom/basic-put-sprite-start.mjs) | 312 сравнений подготовки PUT SPRITE с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
