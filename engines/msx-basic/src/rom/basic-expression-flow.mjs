@@ -1,4 +1,5 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { dispatchBasicLogicalOperation } from './basic-logical-operation-dispatch.mjs';
 import { bridgeBasicNumericConversion } from './basic-numeric-conversion-bridge.mjs';
 import { prepareBasicDivisionOperands } from './basic-division-operand-setup.mjs';
 import { prepareBasicMixedOperands } from './basic-mixed-operand-setup.mjs';
@@ -61,6 +62,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if([0x4f78,0x4f7d,0x4f97,0x4fa1,0x4fab].includes(s.pc))s=dispatchBasicLogicalOperation(memory,s);
     else if([0x303a,0x2eb1,0x2ec1,0x2ecc].includes(s.pc))s=bridgeBasicNumericConversion(memory,s);
     else if([0x4db8,0x4dbd,0x4dc1,0x4dc4].includes(s.pc))s=prepareBasicDivisionOperands(memory,s);
     else if([0x4da4,0x4da8,0x4dab,0x4dae].includes(s.pc))s=prepareBasicMixedOperands(memory,s);
