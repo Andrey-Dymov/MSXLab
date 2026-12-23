@@ -16,5 +16,6 @@ for (const name of names) {
   }
 }
 const detailed = results.filter(r => r.detailed).length, accepted = results.filter(r => r.accepted).length;
-console.log(`Плановых блоков: ${results.length}; подробный разбор: ${detailed}; без подробного разбора: ${results.length-detailed}; полная приёмка: ${accepted}.`);
-console.log('Это учёт документации и статусов, не процент реализованных процедур или прогноз времени.');
+console.log(`Подробно разобрано: ${detailed} из ${results.length} блоков (${(100*detailed/results.length).toFixed(1)}%); осталось разобрать: ${results.length-detailed}.`);
+console.log(`Полностью принято: ${accepted} из ${results.length} блоков; остальные требуют проверки или доработки.`);
+console.log('Блоки разного размера: это прогресс разбора, а не процент готовности интерпретатора или прогноз срока.');
