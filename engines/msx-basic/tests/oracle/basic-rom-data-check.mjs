@@ -8,6 +8,12 @@ const rom = await readFile(path);
 assert.equal(createHash('sha1').update(rom).digest('hex'), 'e998f0c441f4f1800ef44e42cd1659150206cf79');
 assert.deepEqual(rom.subarray(0x43b5, 0x43c4), Buffer.from('8ca9aaa8a7e1a18a939e898eda8d00', 'hex'));
 assert.deepEqual(rom.subarray(0x555a, 0x556a), Buffer.from('Undefined line \0', 'ascii'));
+// The annotated RENUM path loads the address immediately after reporting a
+// missing line. This byte-pattern check does not exclude indirect references.
+assert.deepEqual(rom.subarray(0x5543, 0x5546), Buffer.from([0x21, 0x5a, 0x55]));
+const directLoads = [];
+for (let i = 0; i < rom.length - 2; i++) if (rom[i] === 0x21 && rom[i+1] === 0x5a && rom[i+2] === 0x55) directLoads.push(i);
+assert.deepEqual(directLoads, [0x5543]);
 assert.deepEqual(rom.subarray(0x4b3a, 0x4b4d), Buffer.from('?Redo from start\r\n\0', 'ascii'));
 assert.deepEqual(rom.subarray(0x4c2f, 0x4c40), Buffer.from('?Extra ignored\r\n\0', 'ascii'));
 assert.deepEqual(rom.subarray(0x7ed8, 0x7f27), Buffer.from('MSX  system\0version 1.0\r\n\0MSX BASIC \0Copyright 1983 by Microsoft\r\n\0 Bytes free\0', 'ascii'));
