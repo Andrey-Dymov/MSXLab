@@ -65,6 +65,7 @@
 | `057F–0587` | [bios-vdp-register-write.mjs](../src/core/bios-vdp-register-write.mjs) | Запись регистра VDP; 66 отдельных и 132 связанных проверки с WebMSX до EI. |
 | `07DF–07E9` | [bios-vram-set-write.mjs](../src/core/bios-vram-set-write.mjs) | Установка адреса записи VRAM; 36 сравнений до EI. |
 | `07F7–0801, 0824–083A` | [bios-screen-color-start.mjs](../src/core/bios-screen-color-start.mjs) | Выбор и подготовка цвета экрана; 48 и 96 сравнений до последующих вызовов. |
+| `0802–0823` | [bios-screen-color-fill.mjs](../src/core/bios-screen-color-fill.mjs) | Заполнение таблицы цветов SCREEN 1; 36 сравнений CPU, RAM, VRAM и VDP без IRQ. |
 | `0C3C–0C4C` | [bios-keyint-entry.mjs](../src/core/bios-keyint-entry.mjs) | Сохранение регистров при входе IRQ; 18 сравнений и реальный IRQ при загрузке. |
 | `0C4D–0C55` | [bios-keyint-status.mjs](../src/core/bios-keyint-status.mjs) | Выбор ветви IRQ по статусу VDP; 18 сравнений при внешнем чтении статуса. |
 | `0C56–0C72` | [bios-keyint-timer.mjs](../src/core/bios-keyint-timer.mjs) | Статус VDP, событие спрайтов и интервальный таймер; 60 сравнений с отключённым повторным IRQ. |
