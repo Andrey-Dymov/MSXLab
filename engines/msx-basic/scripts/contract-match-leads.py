@@ -29,7 +29,7 @@ for row in rows(inventory,5):
 contract_docs=[(p, p.read_text().upper()) for p in (root/'docs/research').glob('contracts*.md')]
 audit_docs=[(p, p.read_text()) for p in (root/'docs/research').glob('accept-*.md')]
 writer=csv.writer(sys.stdout, lineterminator="\n")
-writer.writerow(['registry_range','registry_js','registry_evidence','address_only','candidate_contract_docs','candidate_audit_docs','matching_audit_rows','meaning'])
+writer.writerow(['registry_range','registry_js','registry_evidence','address_only','candidate_contract_docs','candidate_audit_docs','matching_audit_rows','candidate_address_only_rows','meaning'])
 for row in rows(registry,3):
     if '../src/' not in row[1]:continue
     starts,all_addresses=addresses(row[0]);js=files(' '.join(row))
@@ -46,4 +46,11 @@ for row in rows(registry,3):
             if not line.startswith('| `') or not any(name in line for name in js):continue
             cells=line.split('|')[1:-1]
             if cells and addresses(cells[0])[1] & all_addresses:audit_rows.append(f'{doc.name}:{lineno}')
-    writer.writerow([row[0].strip(),', '.join(sorted(js)),row[2].strip(),category,', '.join(mentions),', '.join(audits),', '.join(sorted(set(audit_rows))),'Candidate evidence by filename and overlapping address; review entry, branches, test result and contract'])
+    address_rows=[]
+    if not audit_rows:
+        for doc,text in audit_docs:
+            for lineno,line in enumerate(text.splitlines(),1):
+                if not re.match(r'^\|\s*[`$]',line):continue
+                cells=line.split('|')[1:-1]
+                if cells and addresses(cells[0])[1] & all_addresses:address_rows.append(f'{doc.name}:{lineno}')
+    writer.writerow([row[0].strip(),', '.join(sorted(js)),row[2].strip(),category,', '.join(mentions),', '.join(audits),', '.join(sorted(set(audit_rows))),', '.join(sorted(set(address_rows))),'Filename+address and address-only matches are candidates; review entry, branches, result and contract'])
