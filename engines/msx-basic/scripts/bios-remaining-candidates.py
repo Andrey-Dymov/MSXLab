@@ -31,6 +31,16 @@ for group, (members, task_ids) in groups.items():
 if set(assignment) != {row['символ'] for row in rows}:
     raise SystemExit('Group assignment does not match BIOS selection')
 verified = {
+    'CKCNTC': 'tests/oracle/basic-out-wait-check.mjs: 432 общих этапных случая OUT/WAIT до границ, CKCNTC в списке остановок; число дошедших не подсчитано',
+    'CLRSPR': 'tests/oracle/basic-boot-js-inifnk-check.mjs: 3 подготовленных случая запуска, CLRSPR выполняется в WebMSX, состояние воспроизводится в JS; устройство не сравнивается',
+    'INIFNK': 'src/core/bios-inifnk.mjs; tests/oracle/basic-boot-js-inifnk-check.mjs: 3 подготовленных случая запуска с JS INIFNK; аппаратные эффекты и холодный запуск отдельно',
+    'INIT32': 'tests/oracle/basic-boot-js-inifnk-check.mjs: 3 подготовленных случая запуска, INIT32 исполняется в WebMSX, состояние воспроизводится в JS; устройство не сравнивается',
+    'INITXT': 'tests/oracle/basic-boot-display-check.mjs: 288 общих этапных случаев запуска, INITXT в списке границ; число дошедших не подсчитано',
+    'ISCNTC': 'tests/oracle/basic-source-runtime-division-zero-check.mjs: сценарий ошибки с заглушкой ISCNTC; поведение настоящего BIOS не проверено этим тестом',
+    'ISFLIO': 'src/core/bios-outdo-route.mjs; tests/oracle/bios-outdo-route-check.mjs: тело $145F в составе 72 общих случаев маршрута с RET-хуками; прямой вектор $014A отдельно не запускался',
+    'LEFTC': 'tests/oracle/basic-graphics-line-vectors-flow-check.mjs: 16 случаев LINE с графическими заглушками, LEFTC в списке границ; число дошедших не подсчитано',
+    'TOTEXT': 'tests/oracle/basic-error-display-prepare-check.mjs: 64 общих этапных случая подготовки ошибки до BIOS или ветви сообщения; число дошедших до TOTEXT не подсчитано',
+    'WRTVDP': 'src/core/webmsx-vdp-register-bios.mjs; tests/oracle/basic-webmsx-vdp-register-bios-check.mjs: 16 случаев с устройством WebMSX, регистры VDP; прерывания не доставляются',
     'CNVCHR': 'tests/oracle/basic-key-list-check.mjs: 468 общих этапных случаев KEY LIST, CNVCHR в списке границ; число дошедших не подсчитано',
     'DSPFNK': 'tests/oracle/basic-key-selection-check.mjs: 189 общих этапных случаев KEY, DSPFNK в списке границ; число дошедших не подсчитано',
     'ERAFNK': 'tests/oracle/basic-key-selection-check.mjs: 189 общих этапных случаев KEY, ERAFNK в списке границ; число дошедших не подсчитано',
