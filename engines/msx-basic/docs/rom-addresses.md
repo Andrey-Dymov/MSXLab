@@ -101,6 +101,7 @@
 | `4F41–4F56` | [basic-table-jump-sign.mjs](../src/rom/basic-table-jump-sign.mjs) | 512 случаев WebMSX: переход по таблице и все байты знака выражения. |
 | `4EFC–4F0E, 4F10–4F40` | [basic-function-table-dispatch.mjs](../src/rom/basic-function-table-dispatch.mjs) | 384 случая WebMSX: токен и таблица; ещё 112 — подготовка аргументов. `$4F0F` — параметр проверки, а вызываемые процедуры остаются границами. |
 | `4C62, 4E87–4E8A, 4E8C–4E9A` | [basic-parenthesized-expression.mjs](../src/rom/basic-parenthesized-expression.mjs) | 84 случая WebMSX: границы проверки скобок, вычисления и отрицания. `$4C63` и `$4E8B` — параметры проверки. |
+| `4DDC–4DFC` | [basic-expression-special-dispatch.mjs](../src/rom/basic-expression-special-dispatch.mjs) | 512 случаев WebMSX: все токены выражения; унарный плюс дополнительно проверен в двух сквозных случаях с BIOS WebMSX. |
 | `51A1, 51A3–51AC` | [basic-fn-name-start.mjs](../src/rom/basic-fn-name-start.mjs) | 512 случаев WebMSX: граница проверки FN и все байты первого символа имени; `$51A2` — параметр, не инструкция. Поиск имени остаётся границей. |
 | `2F8A–2F91` | [basic-to-integer-start.mjs](../src/rom/basic-to-integer-start.mjs) | 126 случаев WebMSX: целое, строка и переход к преобразованию вещественного. |
 | `558C–5596` | [basic-syntax-character.mjs](../src/rom/basic-syntax-character.mjs) | 72 случая WebMSX: проверка символа и синтаксическая ошибка. Целочисленные TAB/SPC дополнительно проверены сквозным тестом с BIOS WebMSX. |
