@@ -22,6 +22,12 @@ export function stepBasicNumberFraction(memory, registers, { onCharacterHook } =
     }
     case 0x3358:
       s.a=read(0xf7f6);s.f=logical(s.a);if(s.a===0)s.de&=0x00ff;s.pc=0x32b3;return s;
+    case 0x3362: {
+      push(0x3363);Object.assign(s,getBasicCharacter(memory,s,{advance:true,onCharacterHook}));
+      if(s.pc!==0x3363)throw new Error('CHRGTR changed return address');
+      const af=pop();s.a=af>>>8;s.f=af&255;push(s.hl);s.hl=0x3297;push(s.hl);
+      s.hl=0x2f8a;push(s.hl);push((s.a<<8)|s.f);s.pc=0x331e;return s;
+    }
     case 0x3370:s.f=logical(s.a);
     case 0x3371:push(0x3374);s.pc=0x3377;return s;
     case 0x3374:

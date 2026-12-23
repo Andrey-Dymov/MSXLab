@@ -1,3 +1,7 @@
+import { beginBasicToInteger } from './basic-to-integer-start.mjs';
+import { beginBasicRealToInteger } from './basic-real-to-integer-start.mjs';
+import { convertBasicRealIntegerDigits } from './basic-real-to-integer-digits.mjs';
+import { negateBasicInteger } from './basic-integer-negate.mjs';
 import { stepBasicDoubleToSingle } from './basic-double-to-single.mjs';
 import { storeBasicIntegerDac } from './basic-store-integer-dac.mjs';
 import { convertBasicNumberOverflow } from './basic-number-overflow-convert.mjs';
@@ -65,13 +69,17 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0x43e0)s=tokenizeBasicCallName(memory,s,options);
     else if(s.pc===0x4406)s=processBasicApostropheToken(memory,s);
     else if(s.pc===0x28){const ret=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);if(ret===0x33a9)s=accumulateBasicIntegerDigit(memory,s);else if(ret===0x32d8)s=stepBasicNumberExponent(memory,s,options);else return s;}
-    else if([0x334f,0x3358,0x3370,0x3371,0x3374,0x3377,0x337e,0x3382].includes(s.pc))s=stepBasicNumberFraction(memory,s,options);
+    else if([0x334f,0x3358,0x3362,0x3370,0x3371,0x3374,0x3377,0x337e,0x3382].includes(s.pc))s=stepBasicNumberFraction(memory,s,options);
     else if([0x32f9,0x3300,0x3302].includes(s.pc))s=stepBasicNumberExponent(memory,s,options);
     else if(s.pc===0x4f47)s=stepBasicTableJumpOrSign(memory,s);
     else if(s.pc===0x303a)s=bridgeBasicNumericConversion(memory,s);
     else if(s.pc===0x3042)s=prepareBasicSingleBinary(memory,s);
     else if([0x3053,0x2fbd,0x3752,0x2fc0].includes(s.pc))s=stepBasicDoubleToSingle(memory,s);
     else if([0x2f99,0x2f9c,0x2f9e].includes(s.pc))s=storeBasicIntegerDac(memory,s);
+    else if(s.pc===0x2f8a)s=beginBasicToInteger(memory,s);
+    else if([0x2f92,0x2f95,0x305d,0x30ba].includes(s.pc))s=beginBasicRealToInteger(memory,s);
+    else if([0x3074,0x30b3,0x30b6].includes(s.pc))s=convertBasicRealIntegerDigits(memory,s);
+    else if([0x3221,0x322b,0x3231,0x3236].includes(s.pc))s=negateBasicInteger(memory,s);
     else if(s.pc===0x2fb2)s=beginBasicToSingle(memory,s);
     else if([0x2fc8,0x2fcb,0x2fcc].includes(s.pc))s=convertBasicIntegerToSingle(memory,s,options);
     else if(s.pc===0x33ce)s=convertBasicNumberOverflow(memory,s);
