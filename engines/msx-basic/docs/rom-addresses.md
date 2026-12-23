@@ -46,6 +46,7 @@
 
 | Диапазон ROM | Тип или реализация | Назначение и проверка |
 |---|---|---|
+| `7F27–7F32` | [bios-primary-access.mjs](../src/core/bios-primary-access.mjs) | Копируемые в RAM шаблоны RDPRIM/WRPRIM; 64 сравнения с WebMSX на нерасширенных RAM-слотах. Расширенные слоты, IRQ и самомодификация остаются ограничениями. |
 | `049D–04BC` | [bios-initio-prefix.mjs](../src/core/bios-initio-prefix.mjs) | Начало INITIO; [проверка WebMSX](../tests/oracle/bios-initio-prefix-check.mjs), вход R14 внешний. |
 | `04BD–04D2` | [bios-initio-music-clear.mjs](../src/core/bios-initio-music-clear.mjs) | Очистка музыкального состояния; [проверка WebMSX](../tests/oracle/bios-initio-music-clear-check.mjs). |
 | `04D3–04E1` | [bios-initio-queue-start.mjs](../src/core/bios-initio-queue-start.mjs) | Подготовка одной музыкальной очереди; [проверка WebMSX](../tests/oracle/bios-initio-queue-start-check.mjs). |
@@ -72,7 +73,9 @@
 | `0C73–0C8F` | [bios-play-dispatch.mjs](../src/core/bios-play-dispatch.mjs) | Выбор музыкальных каналов в IRQ; 384 отдельных и 32 связанных сравнения. |
 | `0C90–0C98` | [bios-keyint-scan-counter.mjs](../src/core/bios-keyint-scan-counter.mjs) | Счётчик опроса клавиатуры; 35 сравнений с WebMSX, собственный опрос ещё не завершён. |
 | `0C99–0CB9` | [bios-keyint-triggers.mjs](../src/core/bios-keyint-triggers.mjs) | Опрос кнопок джойстиков и пробела до обработки событий; 256 сравнений с подставленными ответами устройств. |
+| `0CBA–0CE7` | [bios-keyint-trigger-events.mjs](../src/core/bios-keyint-trigger-events.mjs) | Выбор пяти событий STRIG; 224 сравнения с WebMSX, сами обработчики внешние. |
 | `0564–0566, 077E–0791` | [bios-screen-name-clear.mjs](../src/core/bios-screen-name-clear.mjs) | Очистка таблицы имён SCREEN 0/1; 16 сравнений, IRQ в цикле и отрисовка не проверены. |
+| `0792–07A0, 0A69–0A6C, 0A7F–0A84` | [bios-screen-cursor-home.mjs](../src/core/bios-screen-cursor-home.mjs) | Курсор и таблица строк; 36 сравнений и связная загрузка с нативным IRQ. |
 | `0D02–0D11` | [bios-keyint-return.mjs](../src/core/bios-keyint-return.mjs) | Восстановление регистров и возврат IRQ; 27 связанных сравнений с внешним статусом. |
 | `1166–11AF` | [bios-play-packet-body.mjs](../src/core/bios-play-packet-body.mjs) | Обработка музыкального пакета; 432 сравнения до вызовов очереди или PSG. |
 | `113B–1149` | [bios-play-voice-tick.mjs](../src/core/bios-play-voice-tick.mjs) | Обновление счётчика голоса; [проверка WebMSX](../tests/oracle/bios-play-voice-tick-check.mjs). |
@@ -561,7 +564,7 @@
 | `7FDE–7FFF` | Данные — [реестр](rom-data.md) | Нулевое заполнение после последней инструкции обработчика слота в выбранном PAL ROM. |
 | `7ED8–7F26` | Данные — [реестр](rom-data.md) | Строки приветствия, версии, авторских прав и свободной памяти; завершаются нулём. |
 | `7BA3–7BCA` | Данные — [реестр](rom-data.md) | 20 little-endian масок допустимых адресов таблиц для оператора BASE. |
-| `7F27–7F40` | Машинная граница — [реестр](rom-machine-code.md) | Шаблоны RDPRIM, WRPRIM, CLPRIM и CLPRM1 копируются в RAM и работают со слотами через порт $A8. См. [образ рабочей области](research/rom-workarea-image.md). |
+| `7F33–7F40` | Машинная граница — [реестр](rom-machine-code.md) | Шаблоны CLPRIM и CLPRM1 копируются в RAM и работают со слотами через порт $A8. См. [образ рабочей области](research/rom-workarea-image.md). RDPRIM/WRPRIM `$7F27–$7F32` перенесены с ограничениями, указанными в основном реестре. |
 | `7F93–7F98` | Машинная граница — [реестр](rom-machine-code.md) | Копируемые в RAM изменяемые JP-шаблоны MAXUPD/MINUPD. Их адреса и выполнение зависят от графических процедур. См. [образ рабочей области](research/rom-workarea-image.md). |
 | `7FBE–7FDD` | Машинная граница — [реестр](rom-machine-code.md) | Исправление BIOS для расширенных слотов: вызывает код через $0179/$018A, временно переключает вторичный регистр $FFFF и восстанавливает его. BASIC использует BIOS RDSLT, например, при чтении ROM расширений $7E1A/$7E1E. Плоская модель RAM не реализует эту семантику. |
 

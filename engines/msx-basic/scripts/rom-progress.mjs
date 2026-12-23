@@ -4,7 +4,7 @@ const text = await readFile(new URL('../docs/rom-addresses.md', import.meta.url)
 const rows = text.split('## Исследование диапазонов')[0].split('\n');
 const covered = new Set();
 for (const row of rows) {
-  if (!row.startsWith('| `') || !row.includes('../src/rom/')) continue;
+  if (!row.startsWith('| `') || !/\.\.\/src\/(?:rom|core)\//.test(row)) continue;
   const column = row.split('|')[1];
   for (const match of column.matchAll(/([\dA-F]{4})\s*[–-]\s*([\dA-F]{4})/gi)) {
     const first = Math.max(0x4000, parseInt(match[1], 16));

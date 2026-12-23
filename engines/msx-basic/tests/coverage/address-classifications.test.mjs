@@ -38,7 +38,7 @@ test('общая таблица синхронизирована с реестр
 
 test('учёт кода, данных и машинных границ не дублирует адреса', async () => {
   const [registry, data, machine] = await Promise.all([read('docs/rom-addresses.md'), read('docs/rom-data.md'), read('docs/rom-machine-code.md')]);
-  const all = registryRows(registry), code = all.filter(row => row[1].includes('../src/rom/'));
+  const all = registryRows(registry), code = all.filter(row => /\.\.\/src\/(?:rom|core)\//.test(row[1]));
   assert.ok(code.length > 0);
   const codeSet = union(code), withData = union(sourceRows(data), codeSet), withMachine = union(sourceRows(machine), withData);
   const progress = script('rom-progress');
