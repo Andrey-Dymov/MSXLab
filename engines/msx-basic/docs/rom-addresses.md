@@ -195,7 +195,8 @@
 | `5305–530B, 5300–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5517–5554` | [basic-line-number-to-pointer.mjs](../src/rom/basic-line-number-to-pointer.mjs) | 160 случаев этапов и 12 сквозных случаев WebMSX: номера строк, поиск и ERROR GOTO 0; сообщение об отсутствующей строке проверено по этапам. |
 | `5555–5559, 556A–5582` | [basic-line-pointer-replace.mjs](../src/rom/basic-line-pointer-replace.mjs) | 72 случая отдельных этапов и 9 сквозных случаев WebMSX: замена указателей на номера строк. |
-| `36DB–3709` | [basic-integer-format-digits.mjs](../src/rom/basic-integer-format-digits.mjs) | 54 случая WebMSX: разложение целого DAC на цифры и разделители; удаление ведущих нулей пока отдельный этап. |
+| `345D–34A0` | [basic-number-format-trim.mjs](../src/rom/basic-number-format-trim.mjs) | 144 случая WebMSX: удаление ведущих нулей и оформление числа; вывод номера строки проверен сквозным тестом в 32 случаях. |
+| `36DB–3709` | [basic-integer-format-digits.mjs](../src/rom/basic-integer-format-digits.mjs) | 54 случая WebMSX: разложение целого DAC на цифры и разделители; удаление ведущих нулей подключено. |
 | `340A–3424, 6677` | [basic-line-number-output.mjs](../src/rom/basic-line-number-output.mjs) | 60 случаев WebMSX: подготовка вывода номера и сообщения; вход $3441 проверен отдельно в 192 случаях. |
 | `7367–7373` | [basic-character-output.mjs](../src/rom/basic-character-output.mjs) | 96 случаев WebMSX: вывод символа и обработка перевода строки до BIOS. |
 | `5583–558B` | [store-token.mjs](../src/rom/store-token.mjs) | Часть 2048 случаев совместного теста с $5597, регистры, стек и RAM. |
