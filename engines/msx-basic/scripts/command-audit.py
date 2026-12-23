@@ -117,6 +117,19 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
         tasks.add('3505')
         if keyword in {'DSKO$','DSKF','FIELD','KILL','LSET','NAME','RSET'}:
             tasks.update({'3504','3506'})
+    # Address overlap alone can attach a neighbouring entry's task. These
+    # keywords share dispatch addresses or ranges with distinct operations.
+    task_overrides = {
+        'BASE': {'3475', '3479'},
+        'DATA': {'3457', '3467'},
+        'REM': {'3457'},
+        'ELSE': {'3457', '3465'},
+        'LINE': {'3477', '3482'},
+        'LPRINT': {'3471', '3477'},
+        'READ': {'3467', '3477'},
+    }
+    if keyword in task_overrides:
+        tasks = task_overrides[keyword]
     literals = []
     for name in sorted(names):
         for folder in ('src/rom', 'src/core'):
@@ -126,6 +139,12 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     # Textual presence may be a comment, operand, or unreachable branch.
     literal_evidence = ', '.join(literals) if literals else ('Не найдено текстом' if names else 'Нет кандидата JS')
     evidence = ' / '.join(f'rom-addresses.md:{line}: {text}' for line, _, text in matches)
+    if keyword == 'LINE':
+        names.add('basic-graphics-line-start.mjs')
+        evidence += ' / remaining-work-index.md:378: 96 этапов и 12 связанных случаев графического LINE; рисование отдельно'
+    elif keyword == 'READ':
+        names.add('basic-input-assignment.mjs')
+        evidence += ' / remaining-work-index.md:256: 352 общих этапа и READ с подготовленным DATA; устройства и ошибки отдельно'
     status = ('Кандидат по адресу; вход и проверка всей команды не подтверждены' if names else
               'Адрес BIOS; связать с реализацией и проверкой' if address < 0x268c else
               'Не установлено; проверить семантическую реализацию и тесты')
@@ -148,6 +167,12 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
         'RENUM': 'Выборочно: 168 этапов аргументов и связанные проверки; полный RENUM и ошибки отдельно',
         'NEW': 'Выборочно: 84 этапа и 84 перекрытия; инициализация и устройства отдельно',
         'AUTO': 'Выборочно: часть 480 общих этапов ERROR/AUTO; полный ввод и ошибки отдельно',
+        'LPRINT': 'Общий участок IF/LPRINT; 210 этапов IF не доказывают проверку LPRINT. Печать и принтер отдельно',
+        'LINE': 'Общий вход LINE INPUT и графического LINE; 210 этапов LINE INPUT и 96 этапов графики. Ввод и рисование отдельно',
+        'DATA': 'Общий поиск следующего оператора проверен; хранение и чтение DATA требуют отдельных сценариев',
+        'REM': 'Общий поиск следующего оператора и часть токенизации проверены; крайние случаи требуют дополнительных сценариев',
+        'ELSE': 'Общий поиск следующего оператора проверен; условия и вложенные ветви требуют отдельных сценариев',
+        'READ': '360 этапов INPUT/READ общие; связанное чтение с подготовленными DATA проверено отдельно, устройства и ошибки остаются',
     }
     if keyword in string_status and names:
         status = string_status[keyword]
