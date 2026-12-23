@@ -181,6 +181,24 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
         'SCREEN': '4 случая SCREEN 0–3: сравнение RAM и регистров до и после BIOS WebMSX; состояние BIOS воспроизводится в JS, VRAM и изображение не сравнивались',
         'COLOR': '2 случая COLOR: сравнение RAM и регистров до и после BIOS WebMSX; состояние BIOS воспроизводится в JS, VRAM и изображение не сравнивались',
     }
+    # Direct entry tests and their limits were inspected individually; these
+    # statuses are selective evidence, not acceptance of the full statement.
+    checked_entries = {
+        'FOR': ('Проверены этапы входа и подготовка цикла; вычисление, ошибки и хуки отдельно', 'basic-for-start-check.mjs'),
+        'GOTO': ('Проверены этапы перехода; разбор и поиск строки, ошибки и хуки отдельно', 'basic-gosub-goto-check.mjs'),
+        'GO TO': ('Проверены этапы общего входа GOTO; разбор и поиск строки, ошибки и хуки отдельно', 'basic-gosub-goto-check.mjs'),
+        'GOSUB': ('Проверены этапы входа и подготовка кадра; стек, ошибки и события отдельно', 'basic-run-gosub-start-check.mjs'),
+        'RUN': ('Проверены этапы входа и выборочные подготовленные программы; ввод, устройства и ошибки отдельно', 'basic-run-gosub-start-check.mjs'),
+        'IF': ('Проверены этапы входа и выборочные THEN/ELSE; вложенность, типы и хуки отдельно', 'basic-if-check.mjs'),
+        'LET': ('Проверены этапы входа и выборочные присваивания; ошибки, память и хуки отдельно', 'basic-let-assignment-check.mjs'),
+        'NEXT': ('Проверены этапы поиска FOR и выбора типа; арифметика, ошибки и вложенность отдельно', 'basic-next-start-check.mjs'),
+        'RETURN': ('Проверены этапы входа и подготовленные кадры; хуки, слоты и ошибки отдельно', 'basic-return-check.mjs'),
+        'SOUND': ('Проверены этапы до BIOS и выборочные обращения к модели PSG; реальное устройство и звук отдельно', 'basic-motor-sound-check.mjs'),
+        'PLAY': ('Проверены этапы входа и выборочный путь с моделями BIOS; реальные очереди, IRQ и звук отдельно', 'basic-play-start-check.mjs'),
+    }
+    if keyword in checked_entries and names:
+        status, test = checked_entries[keyword]
+        evidence += '; tests/oracle/' + test + ' (сравнение этапов WebMSX; общий набор)'
     if keyword in string_status and names:
         status = string_status[keyword]
     elif keyword in {'BEEP','CLS'} and not names:
