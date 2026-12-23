@@ -34,7 +34,7 @@
 | `3433–345C` | [basic-number-format-tail.mjs](../src/rom/basic-number-format-tail.mjs) | 192 случая WebMSX: знак, ноль и выбор ветви формирования цифр. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
-| `58C1–58FB` | [basic-graphics-box-fill.mjs](../src/rom/basic-graphics-box-fill.mjs) | 216 случаев подготовки и 144 случая цикла WebMSX: координаты, размеры, регистры и вся RAM. Пиксельные операции остаются вызовами BIOS. |
+| `58C1–58FB` | [basic-graphics-box-fill.mjs](../src/rom/basic-graphics-box-fill.mjs) | 216 случаев подготовки и 144 случая цикла WebMSX: координаты, размеры, регистры и вся RAM. Дополнительно 16 сквозных случаев до возврата с проверкой последовательности вызовов; пиксельные операции BIOS заменены заглушками. |
 | `593C–59B3` | [basic-graphics-line-draw.mjs](../src/rom/basic-graphics-line-draw.mjs) | 216 сравнений подготовки, 48 выбора осей и 216 цикла с WebMSX: регистры и вся RAM. Сравнение координат и видеовызовы остаются границами; сквозной показ ещё не проверен. |
 | `5912–593B` | [basic-graphics-line-wrapper.mjs](../src/rom/basic-graphics-line-wrapper.mjs) | 120 случаев WebMSX: четыре стороны прямоугольника, координаты, регистры и вся RAM. Отдельное рисование линии остаётся границей. |
 | `58FC–5911, 59B4–59BB` | [basic-graphics-line-wrapper.mjs](../src/rom/basic-graphics-line-wrapper.mjs) | 72 случая WebMSX: граница рисования линии, обновление координат и деление дельты; регистры и вся RAM. Само рисование пока не перенесено. |
