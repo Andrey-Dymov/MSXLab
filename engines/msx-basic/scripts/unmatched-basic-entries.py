@@ -46,9 +46,9 @@ for label, url in entries:
     elif addr <= 0x2ce1:
         task = 3450
     elif addr <= 0x323a:
-        task = 3449 if addr in (0x2e82,0x2e97,0x30be,0x30cf) else 3450
+        task = 3448 if addr in (0x31e6, 0x323a) else (3449 if addr in (0x2e82,0x2e97,0x30be,0x30cf) else 3450)
     else:
-        task = 3449 if addr >= 0x383f else 3453
+        task = 3449 if addr in (0x37c8, 0x37d7, 0x383f) else 3453
     web = ('Выборочные прямые 0/1/−1 и вход из подготовленной строки: sin-webmsx-trace.md' if label == 'C29AC' else 'Не установлено')
     writer.writerow([f'${addr:04X}',url, '; '.join(transfers) or 'В первом блоке не найдено; продолжение не проверено',
         'Не найдена зарегистрированная адресная связь; семантическая реализация не исключена',web,
