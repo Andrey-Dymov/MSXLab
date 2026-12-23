@@ -221,6 +221,8 @@
 | `584D–5870, 59BC–59C4` | [basic-graphics-colour.mjs](../src/rom/basic-graphics-colour.mjs) | 192 случая WebMSX: режим экрана, выбор цвета и граница SETATR. |
 | `7E1A–7E29` | [basic-expansion-slot-read.mjs](../src/rom/basic-expansion-slot-read.mjs) | 48 случаев WebMSX: подготовка RDSLT и обработка байта; BIOS остаётся внешней границей. |
 | `7E2A–7E4A` | [basic-expansion-slot-address.mjs](../src/rom/basic-expansion-slot-address.mjs) | 112 случаев WebMSX: номер и страница слота, в том числе расширенные слоты. 48 сквозных CALL проверены до RDSLT. |
+| `5871–587A, 5883–588D, 5898–589A` | [basic-graphics-difference.mjs](../src/rom/basic-graphics-difference.mjs) | 375 случаев WebMSX: разница координат, знак и подготовка обмена координат. |
+| `58A7–58C0` | [basic-graphics-line-start.mjs](../src/rom/basic-graphics-line-start.mjs) | 96 случаев этапов и 12 связанных случаев WebMSX: координаты, цвет и выбор LINE/B/BF; рисование пока не перенесено. |
 | `587B–5882` | [negate-hl.mjs](../src/rom/negate-hl.mjs) | 6144 комбинации HL/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
 | `588E–5897` | [exchange-graphics-y.mjs](../src/rom/exchange-graphics-y.mjs) | 120 сочетаний DE/GYPOS/F, регистры и RAM. Перекрытие стека с GYPOS проверено локально. |
 | `589B–58A6` | [exchange-graphics-x.mjs](../src/rom/exchange-graphics-x.mjs) | 120 сочетаний BC/GXPOS/F, регистры и RAM. Перекрытие стека с GXPOS проверено локально. |
