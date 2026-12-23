@@ -1,3 +1,4 @@
+import { finishBasicFormatZero } from './basic-number-format-zero.mjs';
 import { beginBasicFormatDigits } from './basic-number-format-digits-start.mjs';
 import { finishBasicFormatDigits } from './basic-number-format-digits-finish.mjs';
 import { getBasicNumberSign } from './basic-number-sign.mjs';
@@ -12,6 +13,7 @@ export function prepareBasicNumberFormat(memory, registers, options = {}) {
     if(options.stopAt?.includes(s.pc)) return s;
     if([0x3425,0x3426,0x3042,0x3768,0x3772].includes(s.pc))s=beginBasicNumberFormat(memory,s);
     else if(s.pc===0x2fc8||s.pc===0x2fcb)s=convertBasicIntegerToSingle(memory,s,options);
+    else if(s.pc===0x34ef||s.pc===0x34f0)s=finishBasicFormatZero(memory,s);
     else if(s.pc===0x34a1)s=beginBasicFormatDigits(memory,s);
     else if(s.pc===0x368e)s=finishBasicFormatDigits(memory,s,options);
     else if(s.pc===0x2ea1)s=getBasicNumberSign(memory,s);

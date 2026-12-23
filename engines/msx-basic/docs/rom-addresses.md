@@ -14,7 +14,7 @@
 
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
-| `34A1–34D5, 34F0–34F6, 368E–36DA, 370A–370F, 3752–375E` | [basic-number-format-digits.mjs](../src/rom/basic-number-format-digits.mjs) | Формирование цифр и разделителя; отдельные и 68 связанных проверок WebMSX. Ветви нуля и экспоненциальной записи остаются открыты. |
+| `34A1–34D5, 34EF–34F6, 368E–36DA, 370A–370F, 3752–375E` | [basic-number-format-digits.mjs](../src/rom/basic-number-format-digits.mjs) | Формирование цифр и разделителя; отдельные и 68 связанных проверок WebMSX. Ноль дополнительно проверен в [отдельной ветви](../src/rom/basic-number-format-zero.mjs); экспоненциальная запись остаётся открытой. |
 | `2EC1–2ECB` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | 1024 случая для пары $2EC1/$2ECC, регистры и RAM. Все 32-битные входы не исчерпаны. |
 | `2ECC–2ED5` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | То же, проверка чтения DAC. |
 | `2EE1–2EE7` | [read-string-descriptor.mjs](../src/rom/read-string-descriptor.mjs) | 16 случаев WebMSX в цепочке $667B → $67D3 → $2EE1; не все адреса и перекрытия памяти проверены. |
