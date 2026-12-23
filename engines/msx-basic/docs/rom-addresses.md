@@ -144,6 +144,7 @@
 | `5EA4–5EC4` | [basic-variable-name-scan.mjs](../src/rom/basic-variable-name-scan.mjs) | 81 случай WebMSX: граница H_PTRG, имя, цифры и неверные имена; определение типа соединено; поиск остаётся границей. |
 | `5EC5–5F07` | [basic-variable-type-select.mjs](../src/rom/basic-variable-type-select.mjs) | 512 случаев WebMSX: суффиксы, типы по умолчанию и выбор режима поиска; 81 связанный случай разбора имени. Поиск остаётся границей. |
 | `5F08–5F5C` | [basic-variable-search.mjs](../src/rom/basic-variable-search.mjs) | 30 случаев WebMSX: поиск локальных и обычных имён, включая отсутствие; 15 связанных случаев с чтением имени и типа. Обработка результата остаётся границей. |
+| `60B1–60DB` | [basic-print-using-start.mjs](../src/rom/basic-print-using-start.mjs) | 224 сравнения с WebMSX: подготовка строки формата PRINT USING и ошибка пустого формата; регистры и вся RAM. Дальнейший разбор формата остаётся границей. |
 | `6064–6081, 60AD–60B0` | [basic-array-clear.mjs](../src/rom/basic-array-clear.mjs) | 128 сравнений WebMSX: очистка массива и подготовка индексирования; регистры и вся RAM. |
 | `6082–60AC` | [basic-array-index.mjs](../src/rom/basic-array-index.mjs) | 224 сравнения WebMSX: проверка индексов и смещение элемента; регистры и вся RAM. Умножение и сравнение проверяются отдельно. |
 | `6023–6063` | [basic-array-create.mjs](../src/rom/basic-array-create.mjs) | 192 сравнения с WebMSX: создание описателя, размеров и резервирование памяти; регистры и вся RAM. Умножение, проверка и очистка памяти остаются границами. |
