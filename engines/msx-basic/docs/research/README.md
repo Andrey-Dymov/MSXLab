@@ -26,6 +26,8 @@
 
 Контракты [арифметики и USR](contracts-4900-next.md), [строковых функций](contracts-6500-next.md) и [подготовки голосов PLAY](contracts-7000-more.md): отдельные входы и ограничения проверок.
 
+Новые частичные контракты: [сравнение строк](contracts-strings-audit.md), [заполнение LINE BF](contracts-graphics-audit.md), [сравнение слов BIOS DCOMPR](contracts-bios-audit.md).
+
 Дополнительные исследования: [границы запуска BASIC и BIOS](basic-init-boundaries.md), [родственный Microsoft BASIC 6502 и C-порт](microsoft-6502-cport.md).
 
 ## Состояние десяти шагов
