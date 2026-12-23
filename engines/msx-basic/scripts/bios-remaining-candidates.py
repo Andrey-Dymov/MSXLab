@@ -31,6 +31,13 @@ for group, (members, task_ids) in groups.items():
 if set(assignment) != {row['символ'] for row in rows}:
     raise SystemExit('Group assignment does not match BIOS selection')
 verified = {
+    'TAPION': 'src/rom/basic-tape-bios.mjs; tests/oracle/basic-tape-bios-check.mjs: 336 общих этапных случаев до кассетных границ; число дошедших до каждого входа не установлено',
+    'TAPIN': 'src/rom/basic-tape-bios.mjs; tests/oracle/basic-tape-bios-check.mjs: 336 общих этапных случаев до кассетных границ; число дошедших до каждого входа не установлено',
+    'TAPIOF': 'src/rom/basic-tape-bios.mjs и basic-tape-channel-open-close.mjs; 336 и 264 общих этапных случая до границ; число дошедших до входа не установлено',
+    'TAPOON': 'src/rom/basic-tape-bios.mjs; tests/oracle/basic-tape-bios-check.mjs: 336 общих этапных случаев до кассетных границ; число дошедших до каждого входа не установлено',
+    'TAPOUT': 'src/rom/basic-tape-bios.mjs; tests/oracle/basic-tape-bios-check.mjs: 336 общих этапных случаев до кассетных границ; число дошедших до каждого входа не установлено',
+    'TAPOOF': 'src/rom/basic-tape-save.mjs; tests/oracle/basic-tape-save-check.mjs включает вход как границу; число дошедших не установлено, этот тест повторно не запускался',
+    'STMOTR': 'src/rom/basic-motor-sound.mjs; tests/oracle/basic-motor-sound-check.mjs: 432 общих этапных случая MOTOR/SOUND до границ, число дошедших не установлено',
     'SYNCHR': 'src/rom/basic-syntax-character.mjs; tests/oracle/basic-syntax-character-check.mjs: 72 общих случая $0008/$558C, регистры и RAM; все значения и хуки не исчерпаны',
     'CHRGTR': 'src/rom/get-basic-character.mjs; tests/oracle/get-basic-character-check.mjs: 2048 общих случаев $4666/$466A, регистры и RAM; прямой RST в этом тесте не запускается, H_CHRG и перекрытия отдельно',
     'GETYPR': 'src/rom/value-type.mjs; tests/oracle/value-type-store-check.mjs: 2048 общих случаев $5597/$5583, регистры и RAM; прямой RST в этом тесте не запускается, аппаратные флаги отдельно',
