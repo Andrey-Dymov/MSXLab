@@ -63,6 +63,10 @@
 | `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; преобразование при ненулевом значении остаётся отдельной границей. |
 | `629A–62B9` | [basic-initialize-start.mjs](../src/rom/basic-initialize-start.mjs), [basic-default-variable-types.mjs](../src/rom/basic-default-variable-types.mjs) | 48 + 24 случая WebMSX для начала инициализации и таблицы типов; дальнейшая инициализация остаётся открытой. |
 | `636E–6388` | [basic-trap-clear.mjs](../src/rom/basic-trap-clear.mjs) | Очистка проверена в составе 48 случаев инициализации WebMSX. |
+| `2C24–2C2B, 2C6A–2C6E, 2EF7–2EFD` | [basic-random-initialize.mjs](../src/rom/basic-random-initialize.mjs) | В составе 72 случаев WebMSX: копирование начального значения RNDX из ROM. |
+| `62BA–62EF` | [basic-initialize-memory.mjs](../src/rom/basic-initialize-memory.mjs), [basic-initialize-stack-entry.mjs](../src/rom/basic-initialize-stack-entry.mjs) | 72 случая сброса памяти и 192 случая подготовки стека WebMSX; закрытие каналов проверено отдельно. |
+| `63C9–63CE, 63DD–63E2` | [basic-initialize-memory.mjs](../src/rom/basic-initialize-memory.mjs) | Путь RESTORE без аргумента, в составе 72 случаев WebMSX. |
+| `6BE7–6BFA, 6C1C–6C29` | [basic-close-all-channels.mjs](../src/rom/basic-close-all-channels.mjs) | 192 случая WebMSX: обход каналов и граница отдельных устройств. |
 | `6250–625D, 6267–6274` | [basic-memory-move-backward.mjs](../src/rom/basic-memory-move-backward.mjs), [basic-memory-space-check.mjs](../src/rom/basic-memory-space-check.mjs) | 256 случаев WebMSX: проверка памяти и обратное копирование; обработчик ошибки $6275 остаётся границей. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |

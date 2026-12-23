@@ -1,3 +1,8 @@
+import { initializeBasicRandom } from './basic-random-initialize.mjs';
+import { initializeBasicMemory } from './basic-initialize-memory.mjs';
+import { closeAllBasicChannelsStep } from './basic-close-all-channels.mjs';
+import { closeBasicChannel } from './close-basic-channel.mjs';
+import { prepareBasicInitializationStack } from './basic-initialize-stack-entry.mjs';
 import { finalizeBasicProgramLine } from './basic-program-line-finalize.mjs';
 import { startBasicInitialization } from './basic-initialize-start.mjs';
 import { initializeBasicDefaultTypes } from './basic-default-variable-types.mjs';
@@ -46,4 +51,18 @@ export function prepareAndInitializeBasicProgramLine(memory, registers, options 
     else return s;
   }
   throw new Error('BASIC line initialization exceeded stage limit');
+}
+
+// Continue through random/memory initialization and available channel closures.
+export function prepareAndResetBasicProgramLine(memory, registers, options = {}) {
+  let s=prepareAndInitializeBasicProgramLine(memory,registers,options);
+  for(let i=0;i<1024;i++){
+    if(s.pc===0x2c24)s=initializeBasicRandom(memory,s);
+    else if(s.pc===0x62ba)s=initializeBasicMemory(memory,s);
+    else if([0x6c1c,0x6bf3].includes(s.pc))s=closeAllBasicChannelsStep(memory,s);
+    else if(s.pc===0x6b24)s=closeBasicChannel(memory,s);
+    else if([0x62db,0x62e5].includes(s.pc))s=prepareBasicInitializationStack(memory,s);
+    else return s;
+  }
+  throw new Error('BASIC initialization exceeded stage limit');
 }
