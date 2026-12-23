@@ -55,3 +55,9 @@
 [Начало INIT32](../../tests/oracle/bios-init32-start-check.mjs) проверено в 18 случаях до `$07F7` без доставляемого IRQ. Сквозной эксперимент с настоящим IRQ выявил отличие стека после `EI` и сохранён локально в `/tmp/msx-init32-irq-experiment.mjs`; загрузка с обработкой прерываний пока не подтверждена.
 
 [Начальные переменные SCREEN 0/1/2](../../tests/oracle/bios-screen-initializer-check.mjs) сверены в 288 случаях до следующих BIOS-вызовов; `EI`/IRQ и отрисовка не проверены.
+
+[Установка адреса записи VRAM](../../tests/oracle/bios-vram-set-write-check.mjs) проверена в 36 случаях до `EI`, включая состояние VRAM и VDP; доставка IRQ не проверена. [Выбор ветви цветов](../../tests/oracle/bios-screen-color-start-check.mjs) проверен в 48 случаях, [подготовка цветов текста и рамки](../../tests/oracle/bios-screen-color-prepare-check.mjs) — в 96 случаях до записи регистра VDP. Полная смена режима и отрисовка остаются открытыми.
+
+[Вход обработчика IRQ](../../tests/oracle/bios-keyint-entry-check.mjs) проверен в 18 случаях после приёма прерывания процессором; [проверка загрузки](../../tests/oracle/basic-boot-vdp-irq-entry-check.mjs) также дошла до `H.KEYI` при реальном IRQ WebMSX. Выполнение хука, сброс статуса VDP, возврат, тайминг и полная холодная загрузка не проверены.
+
+[Тело пакета PLAY](../../tests/oracle/bios-play-packet-body-check.mjs) проверено в 432 случаях до вызовов очереди или PSG. [Сквозной тест трёх голосов](../../tests/oracle/basic-source-runtime-play-body-check.mjs) использует синтетические очереди и заглушки `ISFLIO`/`ISCNTC`; частота IRQ и воспроизведение звука не проверены.
