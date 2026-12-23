@@ -1,3 +1,4 @@
+import { getBiosPlayVoicePointer } from '../../src/core/bios-play-voice-pointer.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -64,11 +65,13 @@ const entry=regs(),entryRAM=snapshot();let n=0;do{cpu.busClockPulsesZ80(1);}whil
    s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;
   }});}catch(error){if(!error.state)throw error;state=error.state;}
   for(const [index,ev] of row.events.entries()){
-    const entry={...state};delete entry.iff1;delete entry.iff2;assert.deepEqual(entry,ev.entry,`BIOS ${index} entry`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.entryRAM),`BIOS ${index} entry RAM`);memory.buffer(0xc000,0x4000).set(ev.exitRAM);state={...state,...ev.exit};
+    const entry={...state};delete entry.iff1;delete entry.iff2;assert.deepEqual(entry,ev.entry,`BIOS ${index} entry`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.entryRAM),`BIOS ${index} entry RAM`);if([0x0150,0x0153].includes(ev.entry.pc)){
+      state=getBiosPlayVoicePointer(memory,state);const actual={...state};delete actual.iff1;delete actual.iff2;assert.deepEqual(actual,ev.exit,`BIOS ${index} exit`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.exitRAM),`BIOS ${index} exit RAM`);
+    }else{memory.buffer(0xc000,0x4000).set(ev.exitRAM);state={...state,...ev.exit};}
     state=continueBasicExpression(memory,state,{stopAt:[0x0099,0x0150,0x0153,0x00f6,0x00f9,0x0020,0x00ba,0x014a,0x0018,0x0028,0x4055,0x406f]});
   }
   assert.equal(state.pc,0x0099);
   assert.ok(row.events.some(e=>e.entry.pc===0x00f9&&e.entryRAM.slice(0x3975,0x3af5).some((b,i)=>b!==e.exitRAM[0x3975+i])), 'native PUTQ must change a synthetic voice queue');assert.equal(stubs,row.stubs);assert.deepEqual(printed,row.printed);assert.equal(printed.length,0);delete state.iff1;delete state.iff2;assert.deepEqual(state,row.runRegs,`${row.lines.join(" | ")}: RUN regs`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.afterRun),`${row.lines.join(" | ")}: RUN RAM`);
  }
- console.log(`ROM BASIC source runtime API: source PLAY → text RUN → start music BIOS: ${rows.length} cases matched, registers and 16 KiB RAM; ISFLIO/ISCNTC stubbed; synthetic queue setup; GETVCP/LFTQ/PUTQ/DCOMPR effects replayed from WebMSX; stops before STRTMS/audio`);
+ console.log(`ROM BASIC source runtime API: source PLAY → text RUN → start music BIOS: ${rows.length} cases matched, registers and 16 KiB RAM; ISFLIO/ISCNTC stubbed; synthetic queue setup; GETVCP/GETVC2 modeled in JS, LFTQ/PUTQ/DCOMPR effects replayed from WebMSX; stops before STRTMS/audio`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
