@@ -695,7 +695,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6a0e,0x6a11,0x6a15,0x6a22,0x6a29,0x6a3b,0x6a47,0x6a4a,0x6a4d,0x6a61].includes(s.pc))s=stepBasicFilename(memory,s);
     else if([0x69f2,0x6a01,0x6a04].includes(s.pc))s=stepBasicFreeMemory(memory,s);
     else if([0x69e4,0x69ec,0x69ef,0x69f1].includes(s.pc))s=stepBasicStringOptionalLength(memory,s);
-    else if(s.pc===0x3299){const next=tokenizeBasicLiteralFlow(memory,s,options);if(next.pc===s.pc)return next;s=next;}
+    else if(s.pc===0x3299){const inner={...options,stopAt:options.stopAt?.filter(pc=>pc!==0x28)};const next=tokenizeBasicLiteralFlow(memory,s,inner);if(next.pc===s.pc)return next;s=next;}
     else if([0x68bb,0x68be,0x68d6,0x68d9].includes(s.pc))s=stepBasicStringVal(memory,s);
     else if([0x6949,0x694c,0x6957,0x695a,0x695d,0x6966].includes(s.pc))s=stepBasicStringInstrLoop(memory,s);
     else if([0x6928,0x693e].includes(s.pc))s=stepBasicStringInstrSearch(memory,s);
