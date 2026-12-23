@@ -31,6 +31,13 @@ for group, (members, task_ids) in groups.items():
 if set(assignment) != {row['символ'] for row in rows}:
     raise SystemExit('Group assignment does not match BIOS selection')
 verified = {
+    'DOWNC': 'tests/oracle/basic-graphics-box-fill-flow-check.mjs: 96 общих случаев LINE BF, BIOS-точки подменены; число обращений к DOWNC отдельно не подсчитано',
+    'NSETCX': 'tests/oracle/basic-graphics-box-fill-flow-check.mjs: 96 общих случаев LINE BF, BIOS-точки подменены; число обращений к NSETCX отдельно не подсчитано',
+    'STOREC': 'tests/oracle/basic-graphics-box-fill-flow-check.mjs: 96 общих случаев LINE BF, BIOS-точки подменены; число обращений к STOREC отдельно не подсчитано',
+    'TDOWNC': 'tests/oracle/basic-graphics-paint-direction-check.mjs: 320 общих этапных случаев PAINT, TDOWNC в списке границ; число дошедших не подсчитано',
+    'TUPC': 'tests/oracle/basic-graphics-paint-direction-check.mjs: 320 общих этапных случаев PAINT, TUPC в списке границ; число дошедших не подсчитано',
+    'GTASPC': 'tests/oracle/basic-graphics-circle-angles-check.mjs: 168 общих этапных случаев CIRCLE, GTASPC в списке границ; число дошедших не подсчитано',
+    'PNTINI': 'tests/oracle/basic-graphics-paint-start-check.mjs: 240 общих этапных случаев PAINT, PNTINI в списке границ; число дошедших не подсчитано',
     'CHGCLR': 'tests/oracle/basic-screen-color-real-bios-check.mjs: 2 случая COLOR с выполнением BIOS WebMSX и воспроизведением состояния в JS; VRAM и изображение не сравниваются',
     'CHGMOD': 'tests/oracle/basic-screen-color-real-bios-check.mjs: 4 случая SCREEN 0–3 с выполнением BIOS WebMSX и воспроизведением состояния в JS; VRAM и изображение не сравниваются',
     'MAPXYC': 'tests/oracle/basic-graphics-line-flow-check.mjs: 16 случаев LINE с фиксацией последовательности вызовов, графический BIOS подменён; достижение конкретного входа отдельно не подсчитано',
