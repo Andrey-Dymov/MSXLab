@@ -22,6 +22,7 @@
 
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
+| `763E–7683` | [basic-play-parameters.mjs](../src/rom/basic-play-parameters.mjs) | 200 сравнений чтения обозначения ноты и расчёта частоты с WebMSX: регистры и RAM; вызовы BIOS и полное воспроизведение отдельно не проверены. |
 | `759E–75BD, 75FC–763D` | [basic-play-parameters.mjs](../src/rom/basic-play-parameters.mjs) | 200 сравнений параметров огибающей, паузы и выбора ноты с WebMSX: регистры и RAM; вызовы BIOS и полное воспроизведение отдельно не проверены. |
 | `7586–759D, 75BE–75FB` | [basic-play-parameters.mjs](../src/rom/basic-play-parameters.mjs) | 280 сравнений параметров громкости, длительности, темпа и октавы с WebMSX: регистры и RAM; вызовы BIOS и полное воспроизведение отдельно не проверены. |
 | `7507–752D` | [basic-play-start.mjs](../src/rom/basic-play-start.mjs) | 360 сравнений подготовки и опроса звуковой очереди с WebMSX: регистры, RAM и IFF1; IFF2, BIOS PUTQ/LFTQ и полное воспроизведение отдельно не проверены. |
