@@ -8,7 +8,7 @@ export function stepBiosKeyInterruptTimer(memory, registers) {
   const logicFlags = (v, half = false) => (v & 0xa8) | (v === 0 ? 0x40 : 0) | (parity(v) ? 4 : 0) | (half ? 0x10 : 0);
   switch (s.pc) {
     case 0x0c56:
-      s.iff1 = true;
+      s.iff1 = true; s.iff2 = true;
       memory.write(0xf3e7, s.a);
       s.a &= 0x20;
       s.f = logicFlags(s.a, true);

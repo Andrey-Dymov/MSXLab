@@ -8,7 +8,7 @@ test('KEYINT exposes hooks and restores a non-VDP interrupt without inventing th
   memory.write(0xf000, 0x34); memory.write(0xf001, 0x12);
   const initial = { pc: 0x0038, sp: 0xf000, hl: 0x3456, de: 0xabcd, bc: 0x1234,
     a: 0x55, f: 0x81, af2: 0xa1b2, bc2: 0xc3d4, de2: 0xe5f6, hl2: 0x789a,
-    ix: 0x1357, iy: 0x2468, iff1: false };
+    ix: 0x1357, iy: 0x2468, iff1: false, iff2: false };
   let result = executeBiosKeyInterrupt(memory, initial);
   assert.equal(result.boundary, 'H.KEYI');
   let state = result.state;
@@ -20,5 +20,5 @@ test('KEYINT exposes hooks and restores a non-VDP interrupt without inventing th
   result = executeBiosKeyInterrupt(memory, result.state, { readStatus: () => { reads++; return 0; } });
   assert.equal(result.boundary, 'returned');
   assert.equal(reads, 1);
-  assert.deepEqual(result.state, { ...initial, pc: 0x1234, sp: 0xf002, iff1: true });
+  assert.deepEqual(result.state, { ...initial, pc: 0x1234, sp: 0xf002, iff1: true, iff2: true });
 });

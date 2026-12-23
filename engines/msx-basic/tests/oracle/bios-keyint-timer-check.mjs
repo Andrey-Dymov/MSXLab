@@ -1,3 +1,4 @@
+// WebMSX exposes only IFF1; separate IFF2 is checked in bios-keyint-iff.test.mjs.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -27,8 +28,8 @@ try {
  },{expected:Array.from(rom)});
  for(const row of cases){const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);const input={pc:row.entry,sp:0xf000,hl:0x3456,de:0xabcd,bc:0x1234,a:row.value,f:0x81,iff1:false};
   const actual=stepBiosKeyInterruptTimer(memory,input);
-  assert.deepEqual(actual,row.regs,`registers entry=${row.entry.toString(16)} value=${row.value} counter=${row.counter}`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.after),`RAM entry=${row.entry.toString(16)} value=${row.value} counter=${row.counter}`);
-  if(row.entry===0x0c56 && (row.value&0x80)){ const linkedMemory=new Memory();linkedMemory.buffer(0,0x8000).set(rom);linkedMemory.buffer(0xc000,0x4000).set(row.before); let state=dispatchBiosKeyInterrupt(linkedMemory,{...input,pc:0x0c4d},()=>row.value);assert.equal(state.pc,0xfd9f);state={...state,pc:linkedMemory.read(state.sp)|(linkedMemory.read(state.sp+1)<<8),sp:(state.sp+2)&0xffff};state=stepBiosKeyInterruptTimer(linkedMemory,state);assert.deepEqual(state,row.regs); }
+  assert.deepEqual(Object.fromEntries(Object.entries(actual).filter(([key])=>key!=='iff2')),row.regs,`registers entry=${row.entry.toString(16)} value=${row.value} counter=${row.counter}`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.after),`RAM entry=${row.entry.toString(16)} value=${row.value} counter=${row.counter}`);
+  if(row.entry===0x0c56 && (row.value&0x80)){ const linkedMemory=new Memory();linkedMemory.buffer(0,0x8000).set(rom);linkedMemory.buffer(0xc000,0x4000).set(row.before); let state=dispatchBiosKeyInterrupt(linkedMemory,{...input,pc:0x0c4d},()=>row.value);assert.equal(state.pc,0xfd9f);state={...state,pc:linkedMemory.read(state.sp)|(linkedMemory.read(state.sp+1)<<8),sp:(state.sp+2)&0xffff};state=stepBiosKeyInterruptTimer(linkedMemory,state);assert.deepEqual(Object.fromEntries(Object.entries(state).filter(([key])=>key!=='iff2')),row.regs); }
  }
  console.log(`PAL BIOS IRQ timer $0C56–$0C72: ${cases.length} cases matched WebMSX; default RET H.TIMI in linked cases; sprite/interval event callback, repeated IRQ disabled, delivery and timing external`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}

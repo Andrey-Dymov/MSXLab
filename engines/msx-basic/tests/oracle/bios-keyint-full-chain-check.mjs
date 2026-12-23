@@ -1,3 +1,4 @@
+// WebMSX exposes only IFF1; separate IFF2 is checked in bios-keyint-iff.test.mjs.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -28,7 +29,7 @@ try {
   let result=executeBiosKeyInterrupt(memory,s,{readStatus:()=>row.status,ports:{}});assert.equal(result.boundary,'H.KEYI');s=result.state;assert.equal(memory.read(s.pc),0xc9);s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&0xffff)<<8);s.sp=(s.sp+2)&0xffff;
   result=executeBiosKeyInterrupt(memory,s,{readStatus:()=>row.status,ports:{}});assert.equal(result.boundary,'H.TIMI');s=result.state;assert.equal(memory.read(s.pc),0xc9);s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&0xffff)<<8);s.sp=(s.sp+2)&0xffff;
   result=executeBiosKeyInterrupt(memory,s,{readStatus:()=>row.status,ports:{}});assert.equal(result.boundary,'keyboard-handler');s=result.state;
-  assert.deepEqual(s,row.regs,`registers value=${row.value} flags=${row.flags} status=${row.status}`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.after),`RAM value=${row.value} flags=${row.flags} status=${row.status}`);
+  assert.deepEqual(Object.fromEntries(Object.entries(s).filter(([key])=>key!=='iff2')),row.regs,`registers value=${row.value} flags=${row.flags} status=${row.status}`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.after),`RAM value=${row.value} flags=${row.flags} status=${row.status}`);
  }
  console.log(`MSX1 BIOS VDP IRQ entry → H.KEYI/H.TIMI → timer → music → keyboard boundary: ${cases.length} cases matched WebMSX; status supplied from WebMSX, hooks RET, no nested IRQ, non-expiring voices; keyboard and timing remain boundaries`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}

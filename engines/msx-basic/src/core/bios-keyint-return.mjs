@@ -11,6 +11,6 @@ export function returnBiosKeyInterrupt(memory, registers) {
   af = (s.a << 8) | s.f; s.a = s.af2 >>> 8; s.f = s.af2 & 0xff; s.af2 = af;
   [s.bc, s.bc2] = [s.bc2, s.bc]; [s.de, s.de2] = [s.de2, s.de]; [s.hl, s.hl2] = [s.hl2, s.hl];
   af = pop(); s.a = af >>> 8; s.f = af & 0xff;
-  s.bc = pop(); s.de = pop(); s.hl = pop(); s.pc = pop(); s.iff1 = true;
+  s.bc = pop(); s.de = pop(); s.hl = pop(); s.pc = pop(); s.iff1 = true; s.iff2 = true;
   return s;
 }
