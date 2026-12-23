@@ -1,3 +1,8 @@
+import { checkBasicPrintLineFit } from './basic-print-line-fit.mjs';
+import { beginBasicPrintTextOutput } from './basic-print-text-output.mjs';
+import { continueBasicPrintAfterOutput } from './basic-print-after-output.mjs';
+import { setupBasicStringOutput } from './setup-basic-string-output.mjs';
+import { restoreScreenOutput } from './restore-screen-output.mjs';
 import { prepareBasicPrintOutput } from './basic-print-output-flow.mjs';
 import { beginEndPrinterOutput } from './end-printer-output.mjs';
 import { stepBasicOnError } from './basic-on-error.mjs';
@@ -543,6 +548,12 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x49e5,0x49e8,0x49ee,0x49f4,0x49f5,0x49f9,0x49fc,0x49fd,0x4a0c,0x4a0e,0x4a11,0x4a14,0x4a1d].includes(s.pc))s=stepBasicIf(memory,s);
     else if(s.pc===0x4a4e)s=dispatchBasicPrintValue(memory,s);
     else if(s.pc===0x4a55||s.pc===0x4a61)s=prepareBasicPrintOutput(memory,s,options);
+    else if(s.pc===0x4a64||s.pc===0x4a86)s=checkBasicPrintLineFit(memory,s);
+    else if(s.pc===0x4a89){if(!options.onFreeHook&&memory.read(0xff9d)!==0xc9)return s;s=beginBasicPrintTextOutput(memory,s,options);}
+    else if(s.pc===0x667b){if(!options.onFreeHook&&memory.read(0xff9d)!==0xc9)return s;s=setupBasicStringOutput(memory,s,options);}
+    else if([0x4a8c,0x4a8d,0x4a90].includes(s.pc))s=continueBasicPrintAfterOutput(memory,s);
+    else if(s.pc===0x4aff){if(!options.onFinishInputHook&&memory.read(0xff5c)!==0xc9)return s;s=restoreScreenOutput(memory,s,options);}
+
     else if([0x4a24,0x4a29,0x4a2e].includes(s.pc)) {
       if((s.pc===0x4a29||(s.pc===0x4a24&&s.a!==0x23))&&!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;
       s=beginBasicPrint(memory,s,options);
