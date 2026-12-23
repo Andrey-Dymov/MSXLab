@@ -1,4 +1,5 @@
 import { prepareBasicPrintOutput } from './basic-print-output-flow.mjs';
+import { beginEndPrinterOutput } from './end-printer-output.mjs';
 import { stepBasicOnError } from './basic-on-error.mjs';
 import { dispatchBasicPrintValue } from './basic-print-value-dispatch.mjs';
 import { startBasicInitialization } from './basic-initialize-start.mjs';
@@ -380,6 +381,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x36db)s=writeBasicIntegerFormatDigits(memory,s);
     else if(s.pc===0x3441)s=continueBasicNumberFormat(memory,s);
     else if([0x7367,0x7368,0x736e,0x7371].includes(s.pc))s=outputBasicCharacter(memory,s);
+    else if(s.pc===0x7304)s=beginEndPrinterOutput(memory,s);
     else if(s.pc===0x7323)s=prepareBasicErrorOutput(memory,s);
     else if([0x7328,0x732b,0x732e].includes(s.pc))s=stepBasicNewlineOutput(memory,s);
     else if(s.pc===0x6678)s=beginBasicMessageOutput(memory,s,options);
