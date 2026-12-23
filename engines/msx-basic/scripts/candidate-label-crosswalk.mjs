@@ -10,6 +10,7 @@ const REGISTRY = 'docs/rom-addresses.md';
 const INVENTORY = 'docs/rom-inventory.md';
 const SUMMARY = 'docs/research/remaining-work-index.md';
 const DATA = 'docs/rom-data.md';
+const IMPORT_LEADS = 'docs/research/oracle-import-leads.md';
 
 export function addresses(column) {
   const result = new Set();
@@ -53,7 +54,7 @@ function linkedNames(text, kind) {
   return [...new Set([...text.matchAll(pattern)].map(match => match[1]))];
 }
 
-export function buildCrosswalk({ labels, registry, inventory, summary, data, jsPaths, testNames }) {
+export function buildCrosswalk({ labels, registry, inventory, summary, data, leads = [], jsPaths, testNames }) {
   const jsByName = new Map();
   for (const path of jsPaths) {
     const name = path.split('/').at(-1);
@@ -65,7 +66,7 @@ export function buildCrosswalk({ labels, registry, inventory, summary, data, jsP
     const reg = at(registry), inv = at(inventory), summaries = at(summary), dataRows = at(data);
     const js = [...new Set(reg.flatMap(row => linkedNames(row.text, 'js')).map(name => jsByName.get(name)).filter(Boolean))].sort();
     const testSources = new Map();
-    for (const [source, rows] of [[REGISTRY, reg], [INVENTORY, inv], [SUMMARY, summaries]]) for (const row of rows) {
+    for (const [source, rows] of [[REGISTRY, reg], [INVENTORY, inv], [SUMMARY, summaries], [IMPORT_LEADS, at(leads)]]) for (const row of rows) {
       for (const name of linkedNames(row.text, 'test')) if (testNames.has(name)) {
         if (!testSources.has(name)) testSources.set(name, new Set());
         testSources.get(name).add(`${source}:${row.line}`);
@@ -77,7 +78,7 @@ export function buildCrosswalk({ labels, registry, inventory, summary, data, jsP
 }
 
 export function renderCrosswalk(rows) {
-  const header = `# Кандидаты входов C/J: сопоставление по адресам\n\nАвтоматическое сопоставление четырёх индексов меток исходного листинга с [диапазонами JavaScript](../rom-addresses.md), [начальным реестром контрактов](../rom-inventory.md), [общей сверкой](remaining-work-index.md) и [каталогом данных](../rom-data.md). Входы C/J — **метки, а не число процедур**. Прямые и косвенные вызовы, смысл входа, границы функций и фактическую поддержку необходимо проверять отдельно. Интервал может охватывать встроенные данные или другой вход.\n\nСсылки на тесты найдены только как явные ссылки в совпавших по адресу строках реестра, контракта и общей сверки. Это кандидаты для проверки: ссылка на тест группы не доказывает запуск этого входа, выполнение ветвей, прежний результат или его применимость к этой метке. Дополнительно показаны тесты с совпадающим именем JS, отдельно от явных ссылок. Их имя не доказывает выполнение входа. Если кандидат не найден, результат **не установлен**; отсутствие кандидата не доказывает отсутствия теста. «Строка» — номер на момент генерации; связи требуется обновлять после изменения исходных документов. Ссылка на контракт обозначает пересечение поля адреса, а не подтверждённый индивидуальный контракт. Для всех строк поддержка самостоятельного входа, ветви, косвенные переходы и завершённость проверки **не установлены**.\n\nВоспроизведение: \`node scripts/candidate-label-crosswalk.mjs > docs/research/candidate-label-crosswalk.md\`. Никакие тесты WebMSX при генерации не запускаются. Рабочие задачи: [#3438](http://localhost:8080/work_packages/3438), [#3445](http://localhost:8080/work_packages/3445), [#3441](http://localhost:8080/work_packages/3441).\n\n| Метка в листинге | Кандидат JS по диапазону | Кандидат контракта | Явные ссылки на тесты группы и источник | Пересечение данных |\n|---|---|---|---|---|\n`;
+  const header = `# Кандидаты входов C/J: сопоставление по адресам\n\nАвтоматическое сопоставление четырёх индексов меток исходного листинга с [диапазонами JavaScript](../rom-addresses.md), [начальным реестром контрактов](../rom-inventory.md), [общей сверкой](remaining-work-index.md) и [каталогом данных](../rom-data.md). Входы C/J — **метки, а не число процедур**. Прямые и косвенные вызовы, смысл входа, границы функций и фактическую поддержку необходимо проверять отдельно. Интервал может охватывать встроенные данные или другой вход.\n\nСсылки на тесты найдены только как явные ссылки в совпавших по адресу строках реестра, контракта, общей сверки и отчёта о кандидатах прямого импорта. Это кандидаты для проверки: ссылка на тест группы не доказывает запуск этого входа, выполнение ветвей, прежний результат или его применимость к этой метке. Дополнительно показаны тесты с совпадающим именем JS, отдельно от явных ссылок. Их имя не доказывает выполнение входа. Если кандидат не найден, результат **не установлен**; отсутствие кандидата не доказывает отсутствия теста. «Строка» — номер на момент генерации; связи требуется обновлять после изменения исходных документов. Ссылка на контракт обозначает пересечение поля адреса, а не подтверждённый индивидуальный контракт. Для всех строк поддержка самостоятельного входа, ветви, косвенные переходы и завершённость проверки **не установлены**.\n\nВоспроизведение: \`node scripts/candidate-label-crosswalk.mjs > docs/research/candidate-label-crosswalk.md\`. Никакие тесты WebMSX при генерации не запускаются. Рабочие задачи: [#3438](http://localhost:8080/work_packages/3438), [#3445](http://localhost:8080/work_packages/3445), [#3441](http://localhost:8080/work_packages/3441).\n\n| Метка в листинге | Кандидат JS по диапазону | Кандидат контракта | Явные ссылки на тесты группы и источник | Пересечение данных |\n|---|---|---|---|---|\n`;
   const table = rows.map(row => {
     const js = row.js.length ? row.js.map(path => `[${path.split('/').at(-1)}](../../${path})`).join(', ') : 'Не установлено';
     const contracts = row.inventoryRows.length ? row.inventoryRows.map(line => `[строка ${line}](../rom-inventory.md)`).join(', ') : 'Не установлено';
@@ -92,12 +93,12 @@ export function renderCrosswalk(rows) {
 async function main() {
   const load = path => readFile(new URL(path, ROOT), 'utf8');
   const files = await Promise.all(LABEL_FILES.map(async base => ({ path: `docs/research/${base}.md`, text: await load(`docs/research/${base}.md`) })));
-  const [registry, inventory, summary, data, romFiles, coreFiles, oracleFiles] = await Promise.all([
-    load(REGISTRY), load(INVENTORY), load(SUMMARY), load(DATA),
+  const [registry, inventory, summary, data, leads, romFiles, coreFiles, oracleFiles] = await Promise.all([
+    load(REGISTRY), load(INVENTORY), load(SUMMARY), load(DATA), load(IMPORT_LEADS),
     readdir(new URL('src/rom/', ROOT)), readdir(new URL('src/core/', ROOT)), readdir(new URL('tests/oracle/', ROOT)),
   ]);
   const jsPaths = [...romFiles.map(file => `src/rom/${file}`), ...coreFiles.map(file => `src/core/${file}`)];
-  const result = buildCrosswalk({ labels: parseLabels(files), registry: parseRows(registry.split('## Исследование диапазонов')[0]), inventory: parseRows(inventory), summary: parseRows(summary), data: parseRows(data), jsPaths, testNames: new Set(oracleFiles) });
+  const result = buildCrosswalk({ labels: parseLabels(files), registry: parseRows(registry.split('## Исследование диапазонов')[0]), inventory: parseRows(inventory), summary: parseRows(summary), data: parseRows(data), leads: parseRows(leads), jsPaths, testNames: new Set(oracleFiles) });
   process.stdout.write(renderCrosswalk(result));
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

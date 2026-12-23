@@ -21,6 +21,9 @@ test('crosswalk preserves uncertainty and ties explicit test links to their row'
   const named = buildCrosswalk({ labels, registry: parseRows('| `4001` | [x](../src/rom/example.mjs) | evidence |'), inventory: [], summary: [], data: [], jsPaths: ['src/rom/example.mjs'], testNames: new Set(['example-check.mjs']) });
   assert.deepEqual(named[0].namedTests, ['example-check.mjs']);
   assert.match(renderCrosswalk(named), /по имени JS/);
+  const leads = parseRows('| `$4001` | [candidate](../../tests/oracle/import-check.mjs) |');
+  const withLeads = buildCrosswalk({ labels, registry, inventory, summary, data, leads, jsPaths: ['src/rom/example.mjs'], testNames: new Set(['example-check.mjs', 'import-check.mjs']) });
+  assert.deepEqual(withLeads[0].tests.find(test => test.name === 'import-check.mjs').sources, ['docs/research/oracle-import-leads.md:1']);
   assert.deepEqual(rows[1].js, []);
   assert.deepEqual(rows[1].inventoryRows, []);
   assert.deepEqual(rows[1].tests, []);
