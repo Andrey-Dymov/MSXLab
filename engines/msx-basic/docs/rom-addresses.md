@@ -168,6 +168,7 @@
 | `5284–52CD` | [basic-list-decode-text.mjs](../src/rom/basic-list-decode-text.mjs) | 180 случаев WebMSX: текст LIST, кавычки, разделители и переходы к токенам; остальные ветви декодера ещё не перенесены. |
 | `52CE–52FA` | [basic-list-decode-comment.mjs](../src/rom/basic-list-decode-comment.mjs) | 180 случаев WebMSX: REM, апостроф, восстановление стека и переход к выводу. |
 | `530C–5360` | [basic-list-token-start.mjs](../src/rom/basic-list-token-start.mjs), [basic-list-token-lookup.mjs](../src/rom/basic-list-token-lookup.mjs) | 250 + 64 случая WebMSX: определение DATA/REM и поиск ключевых слов в ROM с ограничением буфера. Другие ветви LIST ещё не завершены. |
+| `537E–53E1` | [basic-list-number-output.mjs](../src/rom/basic-list-number-output.mjs) | 180 случаев WebMSX: вывод числа, префиксы, суффиксы и граница буфера. Преобразование значения до вывода ещё не подключено. |
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
