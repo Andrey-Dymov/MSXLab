@@ -3,11 +3,12 @@ import { dispatchBiosKeyInterrupt } from './bios-keyint-status.mjs';
 import { stepBiosKeyInterruptTimer } from './bios-keyint-timer.mjs';
 import { executeBiosPlayInterrupt } from './bios-play-interrupt.mjs';
 import { returnBiosKeyInterrupt } from './bios-keyint-return.mjs';
+import { stepBiosKeyInterruptScanCounter } from './bios-keyint-scan-counter.mjs';
 
 // Resume a PAL BIOS KEYINT path until it returns or reaches an unimplemented
 // external service. The caller must execute hooks and event/keyboard handlers,
 // and supply the real status-port read and PSG bus. This does not schedule IRQs.
-export function executeBiosKeyInterrupt(memory, registers, { readStatus, ports, maxSteps = 32 } = {}) {
+export function executeBiosKeyInterrupt(memory, registers, { readStatus, ports, scanCounter = false, maxSteps = 32 } = {}) {
   let state = { ...registers };
   for (let n = 0; n < maxSteps; n++) {
     switch (state.pc) {
@@ -23,7 +24,10 @@ export function executeBiosKeyInterrupt(memory, registers, { readStatus, ports, 
       case 0xfd9a: return { state, boundary: 'H.KEYI' };
       case 0xfd9f: return { state, boundary: 'H.TIMI' };
       case 0x0ef1: return { state, boundary: 'event-handler' };
-      case 0x0c90: return { state, boundary: 'keyboard-handler' };
+      case 0x0c90:
+        if (!scanCounter) return { state, boundary: 'keyboard-handler' };
+        state = stepBiosKeyInterruptScanCounter(memory, state); break;
+      case 0x0c99: return { state, boundary: 'joystick-handler' };
       default: throw new Error(`Unsupported BIOS IRQ continuation $${state.pc.toString(16)}`);
     }
   }
