@@ -1,3 +1,4 @@
+import { tokenizeBasicLiteralFlow } from './basic-tokenizer-literal-flow.mjs';
 import { stepBasicStringVal } from './basic-string-val.mjs';
 import { stepBasicStringOptionalLength } from './basic-string-optional-length.mjs';
 import { stepBasicStringMid } from './basic-string-mid.mjs';
@@ -422,6 +423,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6829,0x682a,0x682c,0x682f,0x6832,0x6835,0x6837,0x683a,0x683f,0x6841].includes(s.pc))s=stepBasicStringRepeatArguments(memory,s);
     else if([0x68e3,0x68e6].includes(s.pc))s=stepBasicStringSliceArguments(memory,s);
     else if([0x69e4,0x69ec,0x69ef,0x69f1].includes(s.pc))s=stepBasicStringOptionalLength(memory,s);
+    else if(s.pc===0x3299){const next=tokenizeBasicLiteralFlow(memory,s,options);if(next.pc===s.pc)return next;s=next;}
     else if([0x68bb,0x68be,0x68d6,0x68d9].includes(s.pc))s=stepBasicStringVal(memory,s);
     else if([0x689a,0x689f,0x68a8].includes(s.pc))s=stepBasicStringMid(memory,s);
     else if([0x6861,0x6864,0x6865,0x6868,0x6869,0x6870,0x6876,0x6886,0x688a,0x688e,0x6891,0x6894].includes(s.pc))s=stepBasicStringSlice(memory,s);
