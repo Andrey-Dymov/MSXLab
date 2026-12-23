@@ -11,8 +11,25 @@ if len(rows) != 49:
     raise SystemExit('Direct-call selection changed; review before regenerating')
 sources = {str(p.relative_to(root)): p.read_text() for base in ('src','tests/oracle') for p in (root/base).rglob('*.mjs')}
 exclude = {'tests/oracle/basic-bios-vectors-webmsx-check.mjs','tests/oracle/basic-all-named-bios-vectors-check.mjs'}
-basic_vectors = {'SYNCHR','CHRGTR','GETYPR'}
 cassette = {'TAPION','TAPIN','TAPIOF','TAPOON','TAPOUT','TAPOOF','STMOTR'}
+# Grouping is a planning lead, not a proof of complete hardware behavior.
+groups = {
+    'RST: через вектор обратно в BASIC': ('SYNCHR CHRGTR GETYPR', '3445 3439'),
+    'Кассета': ('STMOTR TAPIN TAPIOF TAPION TAPOOF TAPOON TAPOUT', '3501 3439'),
+    'Графика и экран': ('CHGCLR CHGMOD CLRSPR DOWNC GSPSIZ GTASPC INIT32 INITXT LEFTC MAPXYC NSETCX PNTINI SCALXY SCANL SCANR SETATR SETGRP SETMLT SETTXT STOREC TDOWNC TOTEXT TUPC WRTVDP', '3473 3475 3478 3485'),
+    'Клавиатура и клавиши': ('CNVCHR DSPFNK ERAFNK FNKSB INIFNK CKCNTC ISCNTC', '3491 3462'),
+    'Звуковые очереди': ('GETVC2 GETVCP LFTQ PUTQ STRTMS', '3489'),
+    'Маршрутизация вывода': ('ISFLIO OUTDO', '3473 3503'),
+    'Сравнение слов': ('DCOMPR', '3439'),
+}
+assignment = {}
+for group, (members, task_ids) in groups.items():
+    for member in members.split():
+        if member in assignment:
+            raise ValueError(f'Duplicate group assignment: {member}')
+        assignment[member] = (group, task_ids.split())
+if set(assignment) != {row['символ'] for row in rows}:
+    raise SystemExit('Group assignment does not match BIOS selection')
 writer = csv.writer(sys.stdout,lineterminator='\n')
 writer.writerow(['символ','вход_rom','цель_перехода_rom','классификация','кандидаты_js','кандидаты_тестов','свидетельство_вектора_webmsx','ограничения','существующие_задачи'])
 for row in rows:
@@ -20,8 +37,8 @@ for row in rows:
     p=re.compile(r'(?<![A-Za-z0-9])'+re.escape(name)+r'(?![A-Za-z0-9])|(?i:0x0*'+addr[1:]+r')(?![0-9A-Fa-f])',re.I)
     js=sorted(path for path,text in sources.items() if path.startswith('src/') and p.search(text))
     tests=sorted(path for path,text in sources.items() if path.startswith('tests/oracle/') and path not in exclude and p.search(text))
-    cls='RST: через вектор обратно в BASIC' if name in basic_vectors else ('Кассетный вектор BIOS' if name in cassette else 'Именованный JP-вектор; роль уточнить')
+    cls, tasks = assignment[name]
     web='В WebMSX MSX1E отличается от PAL ROM; проверка вектора поведение не охватывает' if name in cassette else 'Байты вектора совпали в WebMSX MSX1E и PAL ROM; проверка вектора поведение не охватывает'
     writer.writerow([name,addr,target,cls,'; '.join(js) or 'Не найдено по имени и литералу входа', '; '.join(tests) or 'Не найдено по имени и литералу входа',web,
         'Текстовое совпадение может быть данными или границей; другие имена и косвенные вызовы не охвачены',
-        'http://localhost:8080/work_packages/3445; http://localhost:8080/work_packages/3439'])
+        '; '.join('http://localhost:8080/work_packages/'+task for task in ['3445', *tasks])])
