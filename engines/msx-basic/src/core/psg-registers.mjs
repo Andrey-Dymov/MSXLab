@@ -1,10 +1,13 @@
 import { PsgToneClock } from './psg-tone-clock.mjs';
+import { PsgNoiseClock } from './psg-noise-clock.mjs';
 
 // MSX PSG register-facing state matching the tested WebMSX behavior. This is
 // not an AY audio generator, timer, envelope or complete joystick model.
 export class PsgRegisters {
   #registers = new Uint8Array(16);
   #selected = 0;
+  #mixer = 0xff; // WebMSX audio reset, independent of raw R7.
+  #noise = new PsgNoiseClock();
   #tones = [new PsgToneClock(), new PsgToneClock(), new PsgToneClock()];
   #readController;
   #onControllerPin8;
@@ -18,6 +21,21 @@ export class PsgRegisters {
   }
   get selected() { return this.#selected; }
   get toneStates() { return this.#tones.map(tone => tone.state); }
+  get noiseState() { return this.#noise.state; }
+  // One mono sample at WebMSX PSG cadence. Envelope, stereo and browser audio
+  // are intentionally not implemented; refuse envelope output explicitly.
+  nextSample() {
+    if ([8, 9, 10].some(index => this.#registers[index] & 0x10)) throw new Error('PSG envelope output is not implemented');
+    const tones = this.nextToneSample();
+    const noise = this.#noise.nextSample((this.#mixer & 0x38) !== 0x38);
+    let sample = 0;
+    for (let channel = 0; channel < 3; channel++) {
+      const level = this.#registers[8 + channel] & 15;
+      if (!level || (!(this.#mixer & (1 << channel)) && !tones[channel]) || (!(this.#mixer & (8 << channel)) && !noise)) continue;
+      sample += Math.pow(2, -(15 - level) / 2) * 0.28;
+    }
+    return sample;
+  }
   nextToneSample() { return this.#tones.map(tone => tone.nextSample()); }
   get registers() { return this.#registers.slice(); }
   get effective() {
@@ -39,6 +57,8 @@ export class PsgRegisters {
       const channel = this.#selected >>> 1, index = channel * 2;
       this.#tones[channel].setPeriod(this.#registers[index] | ((this.#registers[index + 1] & 15) << 8));
     }
+    if (this.#selected === 6) this.#noise.setPeriod(value & 31);
+    if (this.#selected === 7) this.#mixer = value;
     if (this.#selected === 15 && this.#onControllerPin8) {
       this.#onControllerPin8(0, (value >>> 4) & 1);
       this.#onControllerPin8(1, (value >>> 5) & 1);
