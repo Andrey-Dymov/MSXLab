@@ -4,6 +4,7 @@
 
 | Адрес | Метка | Роль и установленная часть контракта | Связи | Реализация и проверка |
 |---|---|---|---|---|
+| `$303A–$3041` | CDBL: выбор преобразования | Проверяет тип DAC; возвращается для double, передаёт ошибку типа либо выбирает переход к преобразованию или продолжению. | GETYPR, `$2FC8`, `$3042`, `$406D`, стек. | [JS](../src/rom/basic-numeric-conversion-bridge.mjs); [60 случаев входа](../tests/oracle/basic-numeric-conversion-bridge-check.mjs) в составе 240 сравнений WebMSX. Конечное преобразование и ошибки за границами. |
 | `$6825–$6828` | Общий хвост CHR$/SPACE$ | Извлекает слово из стека в BC, увеличивает SP и передаёт управление `$6654`. | `$6654`, стек; используется после CHR$ и SPACE$. [Описание](research/contracts-6500-next.md). | [JS](../src/rom/basic-expression-flow.mjs); самостоятельная проверка этого входа не установлена. |
 | `$65C8–$65F4` | Сравнение строк | Проверяет и читает дескрипторы, сравнивает байты и длины; изменяет регистры и стек. | `$67D0`, `$67D7`, `$2E79`, дескрипторы. | [JS](../src/rom/basic-string-compare.mjs); 112 этапов и [96 связанных случаев](../tests/oracle/basic-string-compare-connected-check.mjs); H_FRET заглушен, парсер отдельно; [контракт](research/contracts-strings-audit.md). |
 | `$58C1–$58FB` | LINE BF: заполнение | Подготавливает координаты и вызывает BIOS в цикле заполнения прямоугольника. | SCALXY, MAPXYC, FETCHC, STOREC, DOWNC. | [JS](../src/rom/basic-graphics-box-fill.mjs); 216 + 144 + 96 случаев; [контракт](research/contracts-graphics-audit.md), BIOS и VRAM отдельно. |
