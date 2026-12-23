@@ -1,3 +1,4 @@
+import { stepBasicLetString } from './basic-let-string.mjs';
 import { stepBasicSmallEntries } from './basic-small-entries.mjs';
 import { dispatchBasicStatement } from './basic-statement-dispatch.mjs';
 import { stepBasicIntegerOverflow } from './basic-integer-overflow.mjs';
@@ -349,6 +350,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x625e)s=checkBasicStackWords(memory,s);
     else if(s.pc===0x6267||s.pc===0x6268)s=checkBasicMemorySpace(memory,s);
     else if(s.pc===0x517a||s.pc===0x5187)s=dispatchBasicTypeConversion(memory,s);
+    else if([0x48b0,0x48d1,0x48d2,0x48d3,0x48d6,0x48da,0x48dd].includes(s.pc))s=stepBasicLetString(memory,s);
     else if([0x4880,0x4883,0x4885,0x4891,0x4892,0x4893,0x489e,0x48a1,0x48ab,0x48de,0x48e1].includes(s.pc))s=stepBasicLetAssignment(memory,s);
     else if([0x5189,0x518e,0x5193].includes(s.pc))s=stepBasicCopyAndDirectCheck(memory,s);
     else if([0x513f,0x5141,0x5153,0x5156,0x516a].includes(s.pc))s=finishBasicFnCall(memory,s);
