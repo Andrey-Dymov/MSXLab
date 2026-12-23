@@ -38,6 +38,7 @@
 | `593C–59B3` | [basic-graphics-line-draw.mjs](../src/rom/basic-graphics-line-draw.mjs) | 216 сравнений подготовки, 48 выбора осей и 216 цикла с WebMSX: регистры и вся RAM. Дополнительно 16 сквозных сравнений с настоящим BIOS DCOMPR в WebMSX; видеовызовы заменены заглушками, показ не проверен. |
 | `5A38–5A70` | [basic-graphics-paint-span.mjs](../src/rom/basic-graphics-paint-span.mjs) | 160 сравнений с WebMSX: поиск участка, сохранение его границ, регистры и вся RAM. Дальнейшая заливка и видеовызовы остаются границами. |
 | `5A71–5AC1` | [basic-graphics-paint-loop.mjs](../src/rom/basic-graphics-paint-loop.mjs) | 288 сравнений с WebMSX: сравнение участков, обход границы, регистры и вся RAM. Видеовызовы остаются границами. |
+| `5D17–5D6D` | [basic-graphics-circle-argument.mjs](../src/rom/basic-graphics-circle-argument.mjs) | 420 сравнений с WebMSX: параметры углов, пропуски и отрицательные значения; регистры и вся RAM. Арифметические вызовы проверяются отдельно. |
 | `5CEB–5D16` | [basic-graphics-circle-scale.mjs](../src/rom/basic-graphics-circle-scale.mjs) | 120 сравнений с WebMSX: масштабирование координат и целочисленное умножение, регистры и вся RAM. |
 | `5C70–5CCC` | [basic-graphics-circle-render.mjs](../src/rom/basic-graphics-circle-render.mjs) | 360 сравнений с WebMSX: выбор и вывод точек дуги, регистры и вся RAM. Видеовызовы остаются границами; изображение не проверено. |
 | `5C48–5C6F` | [basic-graphics-circle-arc.mjs](../src/rom/basic-graphics-circle-arc.mjs) | 96 сравнений с WebMSX: сравнение точек с границами дуги, регистры и вся RAM. |
