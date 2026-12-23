@@ -63,6 +63,8 @@ import { readBasicFourBytes } from './basic-read-four-bytes.mjs';
 import { stepBasicMusicNumber } from './basic-music-number.mjs';
 import { negateBasicMusicNumber } from './basic-music-negate.mjs';
 import { stepBasicMusicVariable } from './basic-music-variable.mjs';
+import { stepBasicGraphicsCoordinates } from './basic-graphics-coordinates.mjs';
+import { stepBasicByteOperand } from './basic-byte-operand.mjs';
 import { isUppercaseAscii } from './is-uppercase.mjs';
 import { stepBasicCallHandler } from './basic-call-handler.mjs';
 import { mapBasicExpansionSlot } from './basic-expansion-slot-address.mjs';
@@ -158,6 +160,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x3053,0x2fbd,0x3752,0x2fc0].includes(s.pc))s=stepBasicDoubleToSingle(memory,s);
     else if(s.pc===0x2e71||s.pc===0x2ea1)s=getBasicNumberSign(memory,s);
     else if([0x4fd5,0x4fd8,0x4fdc,0x4fee].includes(s.pc))s=stepBasicUsrCall(memory,s);
+    else if(s.pc===0x4666){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=getBasicCharacter(memory,s,{...options,advance:true});}
+    else if([0x520e,0x520f,0x5212,0x5216,0x521b,0x521c,0x521f,0x5222].includes(s.pc))s=stepBasicByteOperand(memory,s,options);
     else if(s.pc===0x0010){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=getBasicCharacter(memory,s,{...options,advance:true});}
     else if(s.pc===0x51a1||s.pc===0x51a3)s=beginBasicFnName(memory,s);
     else if(s.pc===0x625e)s=checkBasicStackWords(memory,s);
@@ -188,6 +192,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x4237,0x423a,0x4247,0x424a].includes(s.pc))s=finalizeBasicProgramLine(memory,s,options);
     else if([0x7e1a,0x7e1d,0x7e1e,0x7e24].includes(s.pc))s=readBasicExpansionSlot(memory,s);
     else if([0x7e2a,0x7e2d].includes(s.pc))s=mapBasicExpansionSlot(memory,s);
+    else if([0x579c,0x57a2,0x57ab,0x57b2,0x57b4,0x57b7,0x57ba,0x57bd,0x57bf,0x57c1].includes(s.pc))s=stepBasicGraphicsCoordinates(memory,s);
     else if([0x575a,0x575d,0x5766,0x5768,0x5771,0x5773,0x5776,0x577a,0x577d,0x5780,0x5782,0x5785,0x5792].includes(s.pc))s=stepBasicMusicVariable(memory,s);
     else if(s.pc===0x64a8){Object.assign(s,isUppercaseAscii(s.a));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x5795)s=negateBasicMusicNumber(memory,s);
