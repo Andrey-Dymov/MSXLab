@@ -29,6 +29,8 @@
 | `7940–7959, 7966–7968` | [basic-stick-trig.mjs](../src/rom/basic-stick-trig.mjs) | 168 сравнений STICK/TRIG и перехода к DAC с WebMSX: регистры и RAM до BIOS; реальные устройства отдельно не проверены. |
 | `791B–793F` | [basic-play-function.mjs](../src/rom/basic-play-function.mjs) | 384 сравнения состояния PLAY с WebMSX: регистры и RAM до вызываемых процедур; реальный звук отдельно не проверен. |
 | `78D7–78FF` | [basic-key-assignment.mjs](../src/rom/basic-key-assignment.mjs) | 240 сравнений записи строк функциональных клавиш с WebMSX: регистры и RAM до BIOS и обработки ошибок. |
+| `7980–79CB` | [basic-color-statement.mjs](../src/rom/basic-color-statement.mjs) | 180 сравнений COLOR с WebMSX: регистры и RAM до вызываемых процедур; экран и BIOS отдельно не проверены. |
+| `79CC–7A2C` | [basic-screen.mjs](../src/rom/basic-screen.mjs) | 396 сравнений SCREEN с WebMSX: регистры и RAM до вызываемых процедур; экран и BIOS отдельно не проверены. |
 | `7A2D–7A47` | [basic-tape-speed.mjs](../src/rom/basic-tape-speed.mjs) | 80 сравнений выбора скорости кассеты с WebMSX; неопределённые флаги физических Z80 отдельно не проверены. |
 | `795A–7965, 7969–797F` | [basic-pad-pdl.mjs](../src/rom/basic-pad-pdl.mjs) | 480 сравнений PAD/PDL с WebMSX: регистры и RAM до BIOS GTPAD/GTPDL; реальные устройства отдельно не проверены. |
 | `7900–791A` | [basic-time-csrlin.mjs](../src/rom/basic-time-csrlin.mjs) | 144 сравнения чтения и записи TIME и CSRLIN с WebMSX: регистры и RAM до вызываемых процедур; течение времени отдельно не проверено. |

@@ -1,3 +1,6 @@
+import { stepBasicWidth } from './basic-width.mjs';
+import { stepBasicColorStatement } from './basic-color-statement.mjs';
+import { stepBasicScreen } from './basic-screen.mjs';
 import { stepBasicTapeSpeed } from './basic-tape-speed.mjs';
 import { stepBasicStickTrig } from './basic-stick-trig.mjs';
 import { stepBasicKeyAssignment } from './basic-key-assignment.mjs';
@@ -269,7 +272,7 @@ import { selectBasicExpressionPrecedence } from './basic-expression-precedence.m
 import { saveBasicExpressionOperand } from './basic-expression-operand-save.mjs';
 // Connect transferred expression stages; arithmetic execution remains a boundary.
 export function continueBasicExpression(memory, registers, options = {}) {
-  let s={...registers};const hooks=new Map([[0xfdea,[options.onOnGoHook,0x7813]],[0xffc5,[options.onPlayHook,0x73e8]],[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
+  let s={...registers};const hooks=new Map([[0xffc0,[options.onScreenHook,0x79cf]],[0xfdea,[options.onOnGoHook,0x7813]],[0xffc5,[options.onPlayHook,0x73e8]],[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
   for(let i=0;i<65536;i++){
     if(options.stopAt?.includes(s.pc))return s;
     if(hooks.has(s.pc)){const [callback,ret]=hooks.get(s.pc);if(callback)callback(memory,s);else if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;if(s.pc!==ret)throw new Error('Expression hook changed return address');continue;}
@@ -483,6 +486,9 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if(s.pc===0x5201)s=stepBasicWidth(memory,s);
+    else if([0x7980,0x7990,0x7998,0x799a,0x799c,0x79a5,0x79ad,0x79af,0x79b1,0x79b4,0x79bc,0x79ca].includes(s.pc))s=stepBasicColorStatement(memory,s);
+    else if([0x79cc,0x79cf,0x79d6,0x79df,0x79e6,0x79e9,0x79ea,0x79ec,0x79f3,0x7a05,0x7a08,0x7a09,0x7a0b,0x7a12,0x7a17,0x7a18,0x7a1a,0x7a21,0x7a23,0x7a24,0x7a26,0x7a29].includes(s.pc))s=stepBasicScreen(memory,s);
     else if([0x7a2d,0x7a30].includes(s.pc))s=stepBasicTapeSpeed(memory,s);
     else if([0x7940,0x7943,0x794a,0x794c,0x794f,0x7951,0x7957,0x7966].includes(s.pc))s=stepBasicStickTrig(memory,s);
     else if([0x78d7,0x78db,0x78e8,0x78f5,0x78fa,0x78fe].includes(s.pc))s=stepBasicKeyAssignment(memory,s);
