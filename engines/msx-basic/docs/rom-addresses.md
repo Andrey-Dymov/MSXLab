@@ -29,7 +29,7 @@
 | `2C53–2C58, 2C5C–2C60` | [basic-eight-byte-to-dac.mjs](../src/rom/basic-eight-byte-to-dac.mjs) | Копирование восьми байтов проверено в составе 68 случаев подготовки числа WebMSX. |
 | `2E71–2E7C, 2EA1–2EB0` | [basic-number-sign.mjs](../src/rom/basic-number-sign.mjs) | 144 случая WebMSX: знак, ноль и несовместимый тип. |
 | `2E86–2E96` | [basic-number-negate.mjs](../src/rom/basic-number-negate.mjs) | 80 случаев WebMSX: знак вещественного числа и границы целого/строки. |
-| `2FC8–302F, 3221–322A` | [basic-integer-to-single.mjs](../src/rom/basic-integer-to-single.mjs) | 136 случаев WebMSX: целое в формат single, включая отрицательные значения и границы. |
+| `2FC8–302F` | [basic-integer-to-single.mjs](../src/rom/basic-integer-to-single.mjs) | 136 случаев WebMSX: целое в формат single, включая отрицательные значения и границы. |
 | `303A–3057, 3425–3432, 375F–377A` | [basic-number-format-start.mjs](../src/rom/basic-number-format-start.mjs) | 192 случая WebMSX: подготовка вывода и преобразование типа до вызовов. |
 | `3433–345C` | [basic-number-format-tail.mjs](../src/rom/basic-number-format-tail.mjs) | 192 случая WebMSX: знак, ноль и выбор ветви формирования цифр. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
@@ -118,6 +118,8 @@
 | `51A1, 51A3–51AC` | [basic-fn-name-start.mjs](../src/rom/basic-fn-name-start.mjs) | 512 случаев WebMSX: граница проверки FN и все байты первого символа имени; `$51A2` — параметр, не инструкция. Поиск имени остаётся границей. |
 | `2F8A–2F91` | [basic-to-integer-start.mjs](../src/rom/basic-to-integer-start.mjs) | 126 случаев WebMSX: целое, строка и переход к преобразованию вещественного. |
 | `2FB2–2FBC` | [basic-to-single-start.mjs](../src/rom/basic-to-single-start.mjs) | 126 случаев WebMSX: выбор пути преобразования; 6 сквозных присваиваний целого в переменную одинарной точности. Другие преобразования остаются открыты. |
+| `2F92–2F98, 305D–3073, 30BA–30BB` | [basic-real-to-integer-start.mjs](../src/rom/basic-real-to-integer-start.mjs) | 160 случаев WebMSX: границы показателя, ноль и переполнение. Преобразование цифр `$3074` остаётся границей. |
+| `3221–3239` | [basic-integer-negate.mjs](../src/rom/basic-integer-negate.mjs) | 84 случая WebMSX: отрицание и граница -32768; два сквозных PRINT с отрицательным целым и BIOS WebMSX. |
 | `558C–5596` | [basic-syntax-character.mjs](../src/rom/basic-syntax-character.mjs) | 72 случая WebMSX: проверка символа и синтаксическая ошибка. Целочисленные TAB/SPC дополнительно проверены сквозным тестом с BIOS WebMSX. |
 | `4AF3–4AF9` | [basic-print-spaces.mjs](../src/rom/basic-print-spaces.mjs) | 24 случая WebMSX: вывод пробелов до следующей зоны; 8 сквозных случаев с заглушками BIOS и 2 с реальным BIOS WebMSX. |
 | `4AFA–4AFE` | [basic-print-semicolon.mjs](../src/rom/basic-print-semicolon.mjs) | 18 случаев WebMSX: возврат к тексту и переход за разделитель; 8 сквозных случаев `PRINT ...;` без перевода строки с заглушками BIOS. Два и три целочисленных выражения проверены в связанной цепочке; другие типы и операторы ещё не подтверждены. |
