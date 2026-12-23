@@ -1,3 +1,4 @@
+import { stepBasicArraySubscript } from './basic-array-subscript.mjs';
 import { stepBasicDimEntry } from './basic-dim-entry.mjs';
 import { stepBasicGraphicsDrawCoordinate } from './basic-graphics-draw-coordinate.mjs';
 import { stepBasicGraphicsDrawMove } from './basic-graphics-draw-move.mjs';
@@ -341,6 +342,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x5f08,0x5f23,0x5f36,0x5f3a,0x5f52].includes(s.pc))s=searchBasicVariables(memory,s,options);
     else if(s.pc===0x5ec5)s=selectBasicVariableType(memory,s,options);
     else if([0x5e9a,0x5e9c,0x5e9f].includes(s.pc))s=stepBasicDimEntry(memory,s);
+    else if([0x5fba,0x5fc0,0x5fc5,0x5fdc,0x5fdd].includes(s.pc))s=stepBasicArraySubscript(memory,s);
     else if([0x5ea4,0x5ea9,0x5eac].includes(s.pc))s=scanBasicVariableName(memory,s,options);
     else if([0x4e9b,0x4e9e,0x4ea7].includes(s.pc))s=stepBasicVariableValue(memory,s);
     else if(s.pc===0x4e15||s.pc===0x4e64)s=dispatchBasicSystemFunction(memory,s);
