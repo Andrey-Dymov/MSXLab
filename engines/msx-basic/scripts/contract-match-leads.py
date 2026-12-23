@@ -26,7 +26,7 @@ def files(text):
 candidates=[]
 for row in rows(inventory,5):
     starts,all_addresses=addresses(row[0]);candidates.append((starts,all_addresses,files(' '.join(row))))
-writer=csv.writer(sys.stdout)
+writer=csv.writer(sys.stdout, lineterminator="\n")
 writer.writerow(['registry_range','registry_js','address_only','meaning'])
 for row in rows(registry,3):
     if '../src/' not in row[1]:continue
