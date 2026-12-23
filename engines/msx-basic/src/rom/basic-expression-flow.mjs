@@ -39,6 +39,7 @@ import { continueBasicNumberFormat } from './basic-number-format-tail.mjs';
 import { writeBasicIntegerFormatDigits } from './basic-integer-format-digits.mjs';
 import { trimBasicFormattedNumber } from './basic-number-format-trim.mjs';
 import { stepBasicNewlineOutput } from './basic-newline-output.mjs';
+import { prepareBasicErrorOutput } from './basic-error-output.mjs';
 import { resetBasicOutputPosition } from './reset-basic-output-position.mjs';
 import { prepareBasicLinePointers } from './basic-line-pointer-prepare.mjs';
 import { scanBasicLinePointers } from './basic-line-pointer-scan.mjs';
@@ -162,6 +163,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x36db)s=writeBasicIntegerFormatDigits(memory,s);
     else if(s.pc===0x3441)s=continueBasicNumberFormat(memory,s);
     else if([0x7367,0x7368,0x736e,0x7371].includes(s.pc))s=outputBasicCharacter(memory,s);
+    else if(s.pc===0x7323)s=prepareBasicErrorOutput(memory,s);
     else if([0x7328,0x732b,0x732e].includes(s.pc))s=stepBasicNewlineOutput(memory,s);
     else if(s.pc===0x6678)s=beginBasicMessageOutput(memory,s,options);
     else if([0x6681,0x6682,0x6686,0x668b].includes(s.pc))s=stepBasicStringOutput(memory,s);

@@ -82,7 +82,7 @@
 | `5468–5495` | [basic-renum-arguments.mjs](../src/rom/basic-renum-arguments.mjs) | 168 случаев WebMSX: параметры RENUM, значения по умолчанию и проверка шага. |
 | `5496–54AE` | [basic-renum-range.mjs](../src/rom/basic-renum-range.mjs) | 36 случаев WebMSX: поиск и проверка диапазона; запись номеров подключена и проверена в сквозных сценариях. |
 | `54AF–54E9` | [basic-renum-rewrite.mjs](../src/rom/basic-renum-rewrite.mjs) | 120 случаев этапов и 16 сквозных случаев WebMSX: переполнение, запись номеров и нулевой шаг; дополнительно 12 сквозных случаев проверяют GOTO и ERROR GOTO 0. |
-| `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; оба направления преобразования соединены; ветвь сообщения об отсутствующей строке требует сквозной проверки. |
+| `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; оба направления преобразования соединены; сообщение об отсутствующей строке проверено сквозным тестом. |
 | `54F1–5516` | [basic-line-pointer-scan.mjs](../src/rom/basic-line-pointer-scan.mjs) | 112 случаев WebMSX: режим преобразования и начало обхода строк до обработки токена или системного хука. |
 | `629A–62B9` | [basic-initialize-start.mjs](../src/rom/basic-initialize-start.mjs), [basic-default-variable-types.mjs](../src/rom/basic-default-variable-types.mjs) | 48 + 24 случая WebMSX для начала инициализации и таблицы типов; дальнейшая инициализация остаётся открытой. |
 | `636E–6388` | [basic-trap-clear.mjs](../src/rom/basic-trap-clear.mjs) | Очистка проверена в составе 48 случаев инициализации WebMSX. |

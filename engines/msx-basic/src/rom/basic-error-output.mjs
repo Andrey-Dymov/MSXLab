@@ -9,6 +9,7 @@ export function prepareBasicErrorOutput(memory, registers) {
   const parity=v=>{v^=v>>>4;v^=v>>>2;v^=v>>>1;return !(v&1);};
   const logical=v=>(v&0xa8)|(v===0?0x40:0)|(parity(v)?4:0);
   const cp=(a,b)=>{const d=a-b;return(d&0x80)|(b&0x28)|(d===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^d)&0x80)?4:0)|2|(d<0?1:0);};
+  if(s.pc===0x7323){s.a=read(0xf661);s.f=logical(s.a);if(s.a===0)s.pc=pop();else s.pc=0x7328;return s;}
   if(s.pc===0x40d3){
     s.a=0;s.f=0x44;write(s.hl,0);s.de=(s.de&0xff00)|(s.bc&255);
     push(0x40d9);s.a=read(0xf661);s.f=logical(s.a);
