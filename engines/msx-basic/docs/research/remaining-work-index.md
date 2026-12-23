@@ -502,3 +502,53 @@
 | `$67D0–$67FE`, освобождение строки | [basic-string-free-checked.mjs](../../src/rom/basic-string-free-checked.mjs), [free-basic-string.mjs](../../src/rom/free-basic-string.mjs), 64 случая четырёх входов; [pop-hl-return.mjs](../../src/rom/pop-hl-return.mjs) | Нестандартные хуки и IRQ |
 
 `$65FF` — байт инструкции, `$67FF` — начало LEN, не отдельные процедуры с этими адресами.
+
+## Сверка строковых функций и файлов `$6800–$69F1`, `$6C00–$6CFF`
+
+Сопоставлены реестры и аудиты [6800](accept-6800.md), [6900](accept-6900.md), [6C00](accept-6c00.md). Проверки ранее выполнены выборочно; сейчас не перезапускались. Привязка остатка к профильным карточкам уточняется в [#3438](http://localhost:8080/work_packages/3438); соседний диапазон `$69F2–$6C29` разобран выше.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток |
+|---|---|---|
+| `$67FF–$6824`, LEN/ASC/CHR$ | [basic-string-character.mjs](../../src/rom/basic-string-character.mjs), 96 связанных LEN/ASC и 36 CHR$ | Все кучи, ошибки, хуки |
+| `$6825–$6828`, дескриптор | [basic-expression-flow.mjs](../../src/rom/basic-expression-flow.mjs), общий хвост | Стек и очистка |
+| `$6829–$6847`, STRING$ | [basic-string-repeat-arguments.mjs](../../src/rom/basic-string-repeat-arguments.mjs), [basic-string-fill.mjs](../../src/rom/basic-string-fill.mjs), 240 этапов и 8 связанных | Ошибки и память |
+| `$6848–$6860`, SPACE$ | [basic-string-fill.mjs](../../src/rom/basic-string-fill.mjs), 140 этапов и 36 связанных | Границы памяти и ошибки |
+| `$6861–$6899`, LEFT$/RIGHT$ | [basic-string-slice.mjs](../../src/rom/basic-string-slice.mjs), 336 этапов и 240 связанных | Перекрытия и куча |
+| `$689A–$68BA`, MID$ | [basic-string-mid.mjs](../../src/rom/basic-string-mid.mjs), 84 этапа и 150 связанных | Ошибки и карты памяти |
+| `$68BB–$68E2`, VAL | [basic-string-val.mjs](../../src/rom/basic-string-val.mjs), по 32 целых и десятичных связанных случая | Переполнение, ошибочные значения и форматы |
+| `$68E3–$68EA`, аргументы | [basic-string-slice-arguments.mjs](../../src/rom/basic-string-slice-arguments.mjs), 56 этапов | Стек и изменяемый SYNCHR |
+| `$68EB–$6927`, начало INSTR | [basic-string-instr-start.mjs](../../src/rom/basic-string-instr-start.mjs), 264 этапа и 8 полных выражений | Выражения, ошибки и хуки |
+| `$6928–$696D`, поиск INSTR | [basic-string-instr-search.mjs](../../src/rom/basic-string-instr-search.mjs), [basic-string-instr-loop.mjs](../../src/rom/basic-string-instr-loop.mjs), 56 этапов и связанные случаи; внутренние [pop-de-clear-return.mjs](../../src/rom/pop-de-clear-return.mjs), [instr-match-return.mjs](../../src/rom/instr-match-return.mjs) | Состояния, перекрытия памяти, IRQ и слоты |
+| `$696E–$69E3`, присваивание MID$ | [basic-mid-assign-start.mjs](../../src/rom/basic-mid-assign-start.mjs), [basic-mid-assign-copy.mjs](../../src/rom/basic-mid-assign-copy.mjs), 288 подготовок и копирования; перекрываются [string-copy-prepare.mjs](../../src/rom/string-copy-prepare.mjs), [string-copy-loop.mjs](../../src/rom/string-copy-loop.mjs) | Полный оператор и карты слотов |
+| `$69E4–$69F1`, необязательная длина | [basic-string-optional-length.mjs](../../src/rom/basic-string-optional-length.mjs), 64 этапа и 150 связанных MID$ | Вызовы и ошибки |
+| `$6BFB–$6C29`, CLOSE | [basic-close-list.mjs](../../src/rom/basic-close-list.mjs), [basic-close-all-channels.mjs](../../src/rom/basic-close-all-channels.mjs), выборочные этапы | Фактическое закрытие устройств |
+| `$6C2A–$6C86`, файловый ввод-вывод | [basic-file-io.mjs](../../src/rom/basic-file-io.mjs), 456 этапов и 150 перекрытий входа `$6C62` | Файловые хуки, реальные дисковые операции и ошибки |
+| `$6C87–$6CE9`, INPUT$ | [basic-input-string.mjs](../../src/rom/basic-input-string.mjs), 432 этапа | Парсер, выделение строки, клавиатура и канал за границами |
+| `$6CEA–$6CF2`, дополнительный канал | [basic-channel-extra.mjs](../../src/rom/basic-channel-extra.mjs), часть 210 этапов | B=0 и переполнение при очистке |
+| `$6CF3–$6CFA`, хвосты | [pop-hl-return.mjs](../../src/rom/pop-hl-return.mjs), 4096 сочетаний и 176 граничных; [channel-fill.mjs](../../src/rom/channel-fill.mjs), 20 и 240 случаев | Пересечения стека и слоты |
+| `$6CFB–$6D02`, позиция канала | [channel-position.mjs](../../src/rom/channel-position.mjs), 36 случаев | Полные файловые цепочки |
+
+`$6800–$6802` и `$6920` — не самостоятельные входы; параметры SYNCHR `$682B/$6831/$6836/$68E5/$68FF/$6907/$6911/$696F/$6996/$69EB/$69F0/$6C89/$6C8B/$6CB5` следует отдельно сверить с каталогом ROM-данных.
+
+## Сверка файлов и устройств `$6D00–$6FFF`
+
+Сопоставлены реестры и аудиты [6D00](accept-6d00.md), [6E00](accept-6e00.md), [6F00](accept-6f00.md). Проверки ранее выполнены выборочно; сейчас не перезапускались. Привязка остатка к профильным карточкам уточняется в [#3438](http://localhost:8080/work_packages/3438).
+
+| Диапазон / роль | Перенос и свидетельство | Остаток |
+|---|---|---|
+| `$6CFB–$6D02`, позиция канала | [channel-position.mjs](../../src/rom/channel-position.mjs), 36 сравнений | Полные файловые цепочки |
+| `$6D03–$6D47`, LOC/LOF/EOF/FPOS | [basic-file-functions.mjs](../../src/rom/basic-file-functions.mjs), 408 этапов | Хуки, файлы и ошибки за границами |
+| `$6D48–$6D54`, непосредственная команда | [basic-direct-statement-entry.mjs](../../src/rom/basic-direct-statement-entry.mjs), 32 этапа и связанный dispatch | BIOS, закрытие, ошибка |
+| `$6D55–$6D7A`, перенаправление | [basic-channel-redirection.mjs](../../src/rom/basic-channel-redirection.mjs), 216 этапов; [channel-byte.mjs](../../src/rom/channel-byte.mjs), 1024 сочетания | Полный разбор, устройства, ошибки |
+| `$6D7B–$6D82`, закрытие канала | [close-basic-channel.mjs](../../src/rom/close-basic-channel.mjs), часть 96 сравнений | Дисковые хуки и диспетчер |
+| `$6D83–$6DC5`, начало ввода | [basic-file-input-start.mjs](../../src/rom/basic-file-input-start.mjs), 240 этапов | GETYPR, поиск переменной и чтение |
+| `$6DC6–$6E0C`, разбор ввода | [basic-file-input-scan.mjs](../../src/rom/basic-file-input-scan.mjs), 192 этапа и 864 связанных сравнения | Реальное устройство и завершение поля |
+| `$6E0D–$6E6A`, завершение ввода | [basic-file-input-finish.mjs](../../src/rom/basic-file-input-finish.mjs), 408 этапов | H_BAKU, диск, полное преобразование и присваивание |
+| `$6E6B–$6E91`, ошибка файла | [file-error-dispatch.mjs](../../src/rom/file-error-dispatch.mjs), 200 случаев до `$406F` | Общий обработчик, сообщение и закрытие файлов |
+| `$6E92–$6F14`, BLOAD/BSAVE | [basic-binary-load-save.mjs](../../src/rom/basic-binary-load-save.mjs), 576 этапов и 24 связанных варианта BLOAD до границ | Реальные носители, ошибки, хуки и запуск загруженного кода |
+| `$6F15–$6F75`, имя устройства | [basic-device-name-start.mjs](../../src/rom/basic-device-name-start.mjs), [basic-device-name-match.mjs](../../src/rom/basic-device-name-match.mjs), этапные и связанные случаи | Хуки заменены RET; реальные расширения и длины |
+| `$6F76–$6F8E`, имена и указатели | [Данные ROM](../rom-data.md): CAS/LPT/CRT/GRP и указатели | Связать с полным вызовом устройств; не процедуры |
+| `$6F8F–$6FB6`, диспетчер устройства | [basic-device-dispatch.mjs](../../src/rom/basic-device-dispatch.mjs), 240 случаев до устройств | Реальные I/O и хуки |
+| `$6FB7–$7013`, запись кассеты | [basic-tape-save.mjs](../../src/rom/basic-tape-save.mjs), 552 этапа | Кассетный BIOS, носитель, ошибки и IRQ |
+
+`$6D00`, `$6D89`, `$6E00` — части инструкций; `$6D5F/$6E97/$6EA2/$6EB0/$6ED6/$6EE2/$6FBF` — параметры SYNCHR, не самостоятельные процедуры.
