@@ -23,6 +23,12 @@
 | `331E–3321, 3334–3346` | [basic-number-finish-integer.mjs](../src/rom/basic-number-finish-integer.mjs) | 42 случая WebMSX: завершение целого, границы отрицательного и других типов. |
 | `2EF2–2EFD, 2F08–2F0C, 2F13–2F20` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | Копирование числового значения в DAC проверено в составе 240 случаев WebMSX. |
 | `3172–3185, 2FAF–2FB1` | [basic-integer-add.mjs](../src/rom/basic-integer-add.mjs) | 128 случаев WebMSX: сложение целых и граница преобразования при переполнении. |
+| `2C53–2C58, 2C5C–2C60` | [basic-eight-byte-to-dac.mjs](../src/rom/basic-eight-byte-to-dac.mjs) | Копирование восьми байтов проверено в составе 68 случаев подготовки числа WebMSX. |
+| `2E71–2E7C, 2EA1–2EB0` | [basic-number-sign.mjs](../src/rom/basic-number-sign.mjs) | 144 случая WebMSX: знак, ноль и несовместимый тип. |
+| `2E86–2E96` | [basic-number-negate.mjs](../src/rom/basic-number-negate.mjs) | 80 случаев WebMSX: знак вещественного числа и границы целого/строки. |
+| `2FC8–302F, 3221–322A` | [basic-integer-to-single.mjs](../src/rom/basic-integer-to-single.mjs) | 136 случаев WebMSX: целое в формат single, включая отрицательные значения и границы. |
+| `303A–3057, 3425–3432, 375F–377A` | [basic-number-format-start.mjs](../src/rom/basic-number-format-start.mjs) | 192 случая WebMSX: подготовка вывода и преобразование типа до вызовов. |
+| `3433–345C` | [basic-number-format-tail.mjs](../src/rom/basic-number-format-tail.mjs) | 192 случая WebMSX: знак, ноль и выбор ветви формирования цифр. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
 | `406F–409A, 409E–40A3` | [basic-error-entry.mjs](../src/rom/basic-error-entry.mjs) | 96 случаев WebMSX: регистры, IFF1 и вся RAM до $62F0. Проверен штатный H_ERRO; IFF2, нестандартный хук и перекрытия памяти требуют проверки. |

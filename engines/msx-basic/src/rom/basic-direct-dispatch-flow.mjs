@@ -1,3 +1,4 @@
+import { prepareBasicNumberFormat } from './basic-number-format-flow.mjs';
 import { dispatchBasicPrintValue } from './basic-print-value-dispatch.mjs';
 import { continueBasicExpression } from './basic-expression-flow.mjs';
 import { resolveBasicNumericFactor } from './basic-numeric-factor.mjs';
@@ -68,4 +69,10 @@ export function dispatchBasicDirectThroughExpression(memory, registers, options 
 export function dispatchBasicDirectToPrintValue(memory, registers, options = {}) {
   const s=dispatchBasicDirectThroughExpression(memory,registers,options);
   return s.pc===0x4a4e?dispatchBasicPrintValue(memory,s):s;
+}
+
+// Prepare a numeric PRINT result for final digit rendering.
+export function dispatchBasicDirectToNumberFormat(memory, registers, options = {}) {
+  const s=dispatchBasicDirectToPrintValue(memory,registers,options);
+  return s.pc===0x3425?prepareBasicNumberFormat(memory,s,options):s;
 }
