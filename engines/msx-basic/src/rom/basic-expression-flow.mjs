@@ -1,3 +1,7 @@
+import { stepBasicRamProbe } from './basic-ram-probe.mjs';
+import { ramSearchNextPage } from './ram-search-next-page.mjs';
+import { stepBasicInitStartup } from './basic-init-startup.mjs';
+import { stepBasicBootDisplay } from './basic-boot-display.mjs';
 import { stepBasicInitSystemVariables } from './basic-init-system-variables.mjs';
 import { stepBasicInitVariables } from './basic-init-variables.mjs';
 import { stepBasicBootResume } from './basic-boot-resume.mjs';
@@ -503,6 +507,12 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if((s.pc>=0x7c16&&s.pc<=0x7c70&&(s.pc-0x7c16)%5===0)||(s.pc>=0x7c19&&s.pc<0x7c70&&(s.pc-0x7c19)%5===0)||s.pc===0x7c73)s=stepBasicExtensionHooks(memory,s);
     else if(s.pc===0x7c8f)s=stepBasicInitSystemVariables(memory,s);
     else if(s.pc===0x7ca0)s=stepBasicInitVariables(memory,s);
+    else if(s.pc===0x7d5d)s=stepBasicRamProbe(memory,s);
+    else if(s.pc===0x7d60){s=stepBasicRamProbe(memory,s);if(s.pc===0x7d60)return s;}
+    else if(s.pc===0x7d71){Object.assign(s,ramSearchNextPage(s.hl>>>8,s.f));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
+    else if(s.pc===0x7d0d){s=stepBasicInitStartup(memory,s);if(s.pc===0x7d0d)return s;}
+    else if([0x7ccf,0x7cd2,0x7cde,0x7ce1,0x7ce4,0x7ce7,0x7cf3,0x7cff,0x7d0b].includes(s.pc))s=stepBasicInitStartup(memory,s);
+    else if([0x7d29,0x7d31,0x7d37,0x7d3d,0x7d43,0x7d57].includes(s.pc))s=stepBasicBootDisplay(memory,s);
     else if([0x7d14,0x7d17,0x7d23,0x7d26].includes(s.pc))s=stepBasicBootResume(memory,s);
     else if(s.pc===0x7c76)s=stepBasicInitStart(memory,s);
     else if([0x7af9,0x7afb,0x7b02,0x7b0e,0x7b14,0x7b1a,0x7b1d,0x7b1f,0x7b22,0x7b25,0x7b2f,0x7b35].includes(s.pc))s=stepBasicPutSpriteTail(memory,s);
