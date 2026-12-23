@@ -10,3 +10,11 @@ test('reports unknown and unhandled BIOS boundaries with state', () => {
       error instanceof BasicRuntimeBoundaryError && error.pc === pc && error.state.sp === 0xf000);
   }
 });
+
+test('rejects invalid source and buffer without changing memory', async () => {
+  const { loadBasicSourceLine } = await import('../../src/rom/basic-program-runtime.mjs');
+  const memory = new Memory();
+  assert.throws(() => loadBasicSourceLine(memory, 'é', { sp: 0xf000 }, { bufferAddress: 0xe100 }), RangeError);
+  assert.throws(() => loadBasicSourceLine(memory, '10 PRINT 1', { sp: 0xf000 }, { bufferAddress: 0xfffe }), RangeError);
+  assert.equal(memory.read(0xe100), 0);
+});

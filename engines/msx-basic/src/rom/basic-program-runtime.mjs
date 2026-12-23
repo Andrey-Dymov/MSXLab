@@ -3,6 +3,8 @@
 import { continueBasicExpression } from './basic-expression-flow.mjs';
 import { stepBasicRunGosubStart } from './basic-run-gosub-start.mjs';
 import { stepBasicReturn } from './basic-return.mjs';
+import { processBasicInputLine, processBasicInputLineToDirectBios } from './basic-input-line-flow.mjs';
+import { dispatchBasicDirectInput } from './basic-direct-dispatch-flow.mjs';
 
 export class BasicRuntimeBoundaryError extends Error {
   constructor(pc, state) {
@@ -32,4 +34,39 @@ export function runBasicProgram(memory, initialState, { onBios, maxSteps = 10000
     throw new BasicRuntimeBoundaryError(state.pc, state);
   }
   throw new Error(`BASIC runtime exceeded ${maxSteps} steps`);
+}
+
+// The caller prepares BASIC RAM, hooks, stack return address and registers.
+// This helper supplies only the input bytes and the ROM input entry point.
+export function loadBasicSourceLine(memory, text, registers, { bufferAddress, capacity = 255 } = {}) {
+  const state = prepareInput(memory, text, registers, bufferAddress, capacity);
+  const result = processBasicInputLine(memory, state);
+  if (result.pc !== 0x4134) throw new BasicRuntimeBoundaryError(result.pc, result);
+  return result;
+}
+
+// Enter a literal RUN through the same ROM input path. ISFLIO and later BIOS
+// calls are explicit callbacks, while the caller remains responsible for
+// preparing BASIC RAM, stack and initial registers before invocation.
+export function runBasicSource(memory, registers, { bufferAddress, capacity = 255, onBios, maxSteps } = {}) {
+  let state = prepareInput(memory, 'RUN', registers, bufferAddress, capacity);
+  state = processBasicInputLineToDirectBios(memory, state);
+  if (state.pc !== 0x014a || typeof onBios !== 'function') throw new BasicRuntimeBoundaryError(state.pc, state);
+  const next = onBios(state.pc, { ...state }, memory);
+  if (!next || next.pc === state.pc) throw new BasicRuntimeBoundaryError(state.pc, state);
+  state = dispatchBasicDirectInput(memory, next);
+  state = continueBasicExpression(memory, state, { stopAt: [0x479e] });
+  if (state.pc !== 0x479e) throw new BasicRuntimeBoundaryError(state.pc, state);
+  return runBasicProgram(memory, state, { onBios, maxSteps });
+}
+
+function prepareInput(memory, text, registers, bufferAddress, capacity) {
+  if (!Number.isInteger(bufferAddress) || bufferAddress < 1 || bufferAddress + capacity > 0x10000 || !Number.isInteger(capacity) || capacity < 1)
+    throw new RangeError('Invalid BASIC input buffer');
+  if (typeof text !== 'string' || text.length >= capacity || [...text].some(c => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) > 0x7e))
+    throw new RangeError('BASIC input must fit the buffer and contain printable ASCII');
+  memory.write(bufferAddress - 1, 0);
+  for (let i = 0; i < text.length; i++) memory.write(bufferAddress + i, text.charCodeAt(i));
+  memory.write(bufferAddress + text.length, 0);
+  return { ...registers, pc: 0x4173, hl: bufferAddress - 1 };
 }
