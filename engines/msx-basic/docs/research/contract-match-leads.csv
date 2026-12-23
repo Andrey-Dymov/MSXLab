@@ -54,7 +54,6 @@ registry_range,registry_js,address_only,candidate_contract_docs,meaning
 `5E9A–5EA8`,basic-dim-entry.mjs,different_start_address_overlap,,"No same-file and overlapping-address row in inventory; document mentions are leads, not proof of contract"
 `6246–624F`,basic-print-using-sign.mjs,no_address_overlap,,"No same-file and overlapping-address row in inventory; document mentions are leads, not proof of contract"
 `65F5–6610`,basic-string-number-entry.mjs,no_address_overlap,,"No same-file and overlapping-address row in inventory; document mentions are leads, not proof of contract"
-`6825–6828`,basic-expression-flow.mjs,no_address_overlap,contracts-6500-next.md,"No same-file and overlapping-address row in inventory; document mentions are leads, not proof of contract"
 `6861–6899`,basic-string-slice.mjs,no_address_overlap,,"No same-file and overlapping-address row in inventory; document mentions are leads, not proof of contract"
 `689A–68BA`,basic-string-mid.mjs,no_address_overlap,,"No same-file and overlapping-address row in inventory; document mentions are leads, not proof of contract"
 `68BB–68E2`,basic-string-val.mjs,no_address_overlap,,"No same-file and overlapping-address row in inventory; document mentions are leads, not proof of contract"
