@@ -126,6 +126,7 @@
 | `7328–7330` | [basic-newline-output.mjs](../src/rom/basic-newline-output.mjs) | 12 случаев WebMSX: хук и передача CR/LF; ещё 12 сквозных случаев PRINT до возврата, с заглушками BIOS. |
 | `4C93–4CE3` | [basic-expression-precedence.mjs](../src/rom/basic-expression-precedence.mjs), [basic-expression-operand-save.mjs](../src/rom/basic-expression-operand-save.mjs) | 192 + 144 случая WebMSX: приоритет, сохранение аргумента и подготовка следующего. |
 | `3042–3052, 324E–3256, 325C–3264, 3280–3292` | [basic-single-binary-setup.mjs](../src/rom/basic-single-binary-setup.mjs) | 100 случаев WebMSX: подготовка DAC и ARG для сложения и умножения single, регистры и 16 КБ RAM. Арифметическое ядро пока не перенесено. |
+| `269A–26D2` | [basic-decimal-add-start.mjs](../src/rom/basic-decimal-add-start.mjs) | 162 случая WebMSX: нулевые значения, сравнение порядков, обмен операндов, регистры и 16 КБ RAM. Остановка перед сдвигом мантиссы $27A3. |
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
