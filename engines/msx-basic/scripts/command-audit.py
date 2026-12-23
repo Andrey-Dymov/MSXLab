@@ -32,7 +32,17 @@ special = {
     **{k: ('функция вывода', 'basic-print-tab-spc.mjs', 'rom-addresses.md:299', '3477', 'Этапы TAB/SPC проверены; вещественное преобразование остаётся границей') for k in ('TAB(', 'SPC(')},
     'USING': ('синтаксис PRINT', 'basic-print-using-start.mjs', 'rom-addresses.md:377', '3477', 'Начало PRINT USING проверено; дальнейший разбор формата и вывод отдельно'),
     **{k: ('служебное слово', '', '', '3443', 'Роль в синтаксисе установлена; связь с процедурами и проверками уточняется') for k in ('OFF', 'STEP', 'THEN', 'TO')},
-    **{k: ('функция расширения', '', '', '3443', 'Токен есть в ROM; реализация, точка входа и проверки не установлены') for k in ('ATTR$', 'DSKI$')},
+    **{k: ('функция расширения', 'basic-extension-hooks.mjs', 'remaining-work-index.md:276', '3505', 'Переход к хуку проверен; реализация расширения и результат функции не подтверждены') for k in ('ATTR$', 'DSKI$')},
+}
+
+# Token comparisons in basic-system-function-dispatch.mjs were checked against
+# WebMSX for every token at both dispatch entries. These are dispatch targets;
+# they do not prove execution through the rest of the target function.
+special_dispatch_targets = {
+    'POINT': 0x5803, 'DSKI$': 0x7c3e, 'ATTR$': 0x7c43,
+    'VARPTR': 0x4e41, 'USR': 0x4fd5, 'INSTR': 0x68eb,
+    'INKEY$': 0x7347, 'STRING$': 0x6829, 'CSRLIN': 0x790a,
+    'FN': 0x5040,
 }
 
 
@@ -71,7 +81,13 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     if cells[2] == 'другая запись':
         keyword = cells[0].strip('`')
         group, files, evidence, task, status = special[keyword]
-        writer.writerow([keyword, group, 'Не установлен', files, 'Точный вход не установлен', evidence, task, status])
+        target = special_dispatch_targets.get(keyword)
+        entry = f'${target:04X}' if target is not None else 'Не установлен'
+        entry_evidence = ('Переход диспетчера проверен с WebMSX; выполнение обработчика отдельно'
+                          if target is not None else 'Точный вход не установлен')
+        if target is not None:
+            evidence += '; tests/oracle/basic-system-function-dispatch-check.mjs (512 токенов)'
+        writer.writerow([keyword, group, entry, files, entry_evidence, evidence, task, status])
         continue
     if cells[2] not in ('оператор', 'функция'):
         continue
