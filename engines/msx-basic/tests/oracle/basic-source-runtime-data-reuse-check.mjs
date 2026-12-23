@@ -9,6 +9,7 @@ import { dispatchBasicDirectInput } from '../../src/rom/basic-direct-dispatch-fl
 import { continueBasicExpression } from '../../src/rom/basic-expression-flow.mjs';
 import { stepBasicRunGosubStart } from '../../src/rom/basic-run-gosub-start.mjs';
 import { loadBasicSourceLine, runBasicSource } from '../../src/rom/basic-program-runtime.mjs';
+import { getValueType } from '../../src/rom/value-type.mjs';
 for(const name of ['MSX_BASIC_ROM_PATH','MSX_BASIC_WEBMSX_PATH','MSX_BASIC_PLAYWRIGHT_PATH','MSX_BASIC_CHROME_PATH'])if(!process.env[name])throw new Error(`Missing ${name}`);
 const rom=await readFile(process.env.MSX_BASIC_ROM_PATH);assert.equal(createHash('sha1').update(rom).digest('hex'),'e998f0c441f4f1800ef44e42cd1659150206cf79');
 const engine=await readFile(process.env.MSX_BASIC_WEBMSX_PATH);
@@ -51,7 +52,7 @@ try {
   memory.write(0xf662,1);memory.write(0xf6a5,0);memory.write(0xf7b7,0);memory.write(0xfbd8,0);memory.write(0xf7c4,0);memory.write(0xf000,1);memory.write(0xf001,0x46);memory.write(0xe0ff,0);for(const [i,c] of [...'RUN'].entries())memory.write(0xe100+i,c.charCodeAt(0));memory.write(0xe103,0);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.beforeRun),`${row.lines.join(" | ")}: RUN input RAM`);
   let stubs=0,comparisons=0,printed=[],eventIndex=0;
   let state=runBasicSource(memory,{a:0x55,f:0,bc:0x1234,de:0xe400,sp:0xf000},{bufferAddress:0xe100,onBios(pc,s,memory){
-   if(pc===0x0028){const ev=row.events[eventIndex++];const copy={...s};delete copy.iff1;delete copy.iff2;assert.deepEqual(copy,ev.entry,'GETYPR entry');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.entryRAM),'GETYPR entry RAM');memory.buffer(0xc000,0x4000).set(ev.exitRAM);return {...s,...ev.exit};}
+   if(pc===0x0028){const ev=row.events[eventIndex++];const copy={...s};delete copy.iff1;delete copy.iff2;assert.deepEqual(copy,ev.entry,'GETYPR entry');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.entryRAM),'GETYPR entry RAM');Object.assign(s,getValueType(memory));s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;const result={...s};delete result.iff1;delete result.iff2;assert.deepEqual(result,ev.exit,'GETYPR exit');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.exitRAM),'GETYPR exit RAM');return s;}
    if(pc===0x014a){s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;s.a=0;s.f=0x44;return s;} if(pc===0x0018){printed.push(s.a);s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;}
    if(pc===0x0020){const sub=(a,b)=>{const d=a-b,v=d&255;return[v,(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0)];};[s.a,s.f]=sub(s.hl>>>8,s.de>>>8);if(s.a===0)[s.a,s.f]=sub(s.hl&255,s.de&255);comparisons++;}
    else if(pc===0x00ba)stubs++;
@@ -60,5 +61,5 @@ try {
   }});
   assert.equal(state.pc,0x7304);assert.equal(eventIndex,row.events.length);assert.ok(eventIndex>0);assert.equal(stubs,row.stubs);assert.deepEqual(printed,row.printed);assert.equal(String.fromCharCode(...printed),row.expectedValue+'\r\n');delete state.iff1;delete state.iff2;assert.deepEqual(state,row.runRegs,`${row.lines.join(" | ")}: RUN regs`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.afterRun),`${row.lines.join(" | ")}: RUN RAM`);
  }
- console.log(`ROM BASIC source runtime API: source DATA/READ string reuse → text RUN → BIOS output: ${rows.length} cases matched, registers and 16 KiB RAM; OUTDO/ISFLIO/ISCNTC stubbed; native GETYPR effects replayed; stops before output cleanup, real screen not tested`);
+ console.log(`ROM BASIC source runtime API: source DATA/READ string reuse → text RUN → BIOS output: ${rows.length} cases matched, registers and 16 KiB RAM; OUTDO/ISFLIO/ISCNTC stubbed; GETYPR modeled in JS; stops before output cleanup, real screen not tested`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
