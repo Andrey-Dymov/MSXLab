@@ -37,6 +37,11 @@ for folder in ('src', 'tests/oracle'):
         files[str(p.relative_to(root))] = p.read_text()
 # Individually inspected tests; all other entries remain unclassified.
 confirmed = {
+    'FETCHC': ('tests/oracle/basic-graphics-point-flow-check.mjs: 40 случаев POINT; последовательность BIOS сравнивается, возвращаемые значения подменены, VRAM отдельно', 'http://localhost:8080/work_packages/3475; http://localhost:8080/work_packages/3478'),
+    'READC': ('tests/oracle/basic-graphics-point-flow-check.mjs: 40 случаев POINT; последовательность BIOS сравнивается, возвращаемые значения подменены, VRAM отдельно', 'http://localhost:8080/work_packages/3475; http://localhost:8080/work_packages/3478'),
+    'SETC': ('tests/oracle/basic-graphics-pset-flow-check.mjs: 80 общих случаев PSET/PRESET, последовательность BIOS сравнивается с заглушками; реальный вывод отдельно', 'http://localhost:8080/work_packages/3475; http://localhost:8080/work_packages/3478'),
+    'GTPAD': ('tests/oracle/basic-pad-pdl-check.mjs: 480 общих этапных случаев PAD/PDL до границ BIOS; реальные устройства и возврат отдельно', 'http://localhost:8080/work_packages/3495'),
+    'GTPDL': ('tests/oracle/basic-pad-pdl-check.mjs: 480 общих этапных случаев PAD/PDL до границ BIOS; реальные устройства и возврат отдельно', 'http://localhost:8080/work_packages/3495'),
     'CHSNS': ('tests/oracle/basic-inkey-runtime-bios-check.mjs: 18 общих случаев перехода INKEY$ до CHSNS/CHGET; BIOS клавиатуры не исполняется', 'http://localhost:8080/work_packages/3491'),
     'CHGET': ('tests/oracle/basic-inkey-runtime-bios-check.mjs: 18 общих случаев перехода INKEY$ до CHSNS/CHGET; BIOS клавиатуры не исполняется', 'http://localhost:8080/work_packages/3491'),
     'GTSTCK': ('tests/oracle/basic-stick-trig-runtime-bios-check.mjs: 24 общих случая до GTSTCK/GTTRIG; BIOS и джойстик не исполняются', 'http://localhost:8080/work_packages/3495'),
