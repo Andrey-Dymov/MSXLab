@@ -30,8 +30,13 @@ for group, (members, task_ids) in groups.items():
         assignment[member] = (group, task_ids.split())
 if set(assignment) != {row['символ'] for row in rows}:
     raise SystemExit('Group assignment does not match BIOS selection')
+verified = {
+    'SYNCHR': 'src/rom/basic-syntax-character.mjs; tests/oracle/basic-syntax-character-check.mjs: 72 общих случая $0008/$558C, регистры и RAM; все значения и хуки не исчерпаны',
+    'CHRGTR': 'src/rom/get-basic-character.mjs; tests/oracle/get-basic-character-check.mjs: 2048 общих случаев $4666/$466A, регистры и RAM; прямой RST в этом тесте не запускается, H_CHRG и перекрытия отдельно',
+    'GETYPR': 'src/rom/value-type.mjs; tests/oracle/value-type-store-check.mjs: 2048 общих случаев $5597/$5583, регистры и RAM; прямой RST в этом тесте не запускается, аппаратные флаги отдельно',
+}
 writer = csv.writer(sys.stdout,lineterminator='\n')
-writer.writerow(['символ','вход_rom','цель_перехода_rom','классификация','кандидаты_js','кандидаты_тестов','свидетельство_вектора_webmsx','ограничения','существующие_задачи'])
+writer.writerow(['символ','вход_rom','цель_перехода_rom','классификация','кандидаты_js','кандидаты_тестов','уточненное_свидетельство','свидетельство_вектора_webmsx','ограничения','существующие_задачи'])
 for row in rows:
     name,addr,target=row['символ'],row['вход_rom'],row['цель_перехода_rom']
     p=re.compile(r'(?<![A-Za-z0-9])'+re.escape(name)+r'(?![A-Za-z0-9])|(?i:0x0*'+addr[1:]+r')(?![0-9A-Fa-f])',re.I)
@@ -39,6 +44,6 @@ for row in rows:
     tests=sorted(path for path,text in sources.items() if path.startswith('tests/oracle/') and path not in exclude and p.search(text))
     cls, tasks = assignment[name]
     web='В WebMSX MSX1E отличается от PAL ROM; проверка вектора поведение не охватывает' if name in cassette else 'Байты вектора совпали в WebMSX MSX1E и PAL ROM; проверка вектора поведение не охватывает'
-    writer.writerow([name,addr,target,cls,'; '.join(js) or 'Не найдено по имени и литералу входа', '; '.join(tests) or 'Не найдено по имени и литералу входа',web,
+    writer.writerow([name,addr,target,cls,'; '.join(js) or 'Не найдено по имени и литералу входа', '; '.join(tests) or 'Не найдено по имени и литералу входа',verified.get(name, 'Не установлено; нужен разбор кода и проверок'),web,
         'Текстовое совпадение может быть данными или границей; другие имена и косвенные вызовы не охвачены',
         '; '.join('http://localhost:8080/work_packages/'+task for task in ['3445', *tasks])])
