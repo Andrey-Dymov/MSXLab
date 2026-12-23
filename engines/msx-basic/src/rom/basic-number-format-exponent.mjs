@@ -1,18 +1,31 @@
-// BASIC $34D6–$34F6: append the signed two-digit exponent and return
-// FBUFFR+1. Sign is selected from the incoming flags, as in JP P.
+// BASIC $34D6–$34F6: format the E suffix of a decimal number.
+// This semantic interface covers the normal two-digit exponent range.
+export function formatBasicDecimalExponent(exponent) {
+  if (!Number.isInteger(exponent) || exponent < -99 || exponent > 99)
+    throw new RangeError('BASIC exponent must be an integer from -99 to 99');
+  const result = formatExponentByte(exponent & 255, exponent < 0);
+  return String.fromCharCode(0x45,result.sign,result.tens,result.units);
+}
+
+// The ROM also admits raw byte/sign combinations outside the semantic range.
+// Keep those byte-exact in the register adapter instead of normalizing them.
+function formatExponentByte(exponentByte, negative) {
+  let value=negative?(-exponentByte)&255:exponentByte;
+  let tens=0x2f, diff;
+  do { tens=(tens+1)&255;diff=value-10;value=diff&255; } while(diff>=0);
+  const sum=value+0x3a,units=sum&255;
+  const flags=(units&0xa8)|(units===0?0x40:0)|((value^0x3a^sum)&0x10)|((~(value^0x3a)&(value^units)&0x80)?4:0)|(sum>255?1:0);
+  return {sign:negative?0x2d:0x2b,tens,units,flags};
+}
+
+// Register adapter: flags select the sign even if A is not a normal exponent.
 export function finishBasicFormatExponent(memory, registers) {
-  const s = { ...registers };
-  if (s.pc !== 0x34d6) throw new RangeError('Expected exponent-format entry');
-  const write = (p,v) => memory.write(p&0xffff,v&255);
-  write(s.hl,0x45); s.hl=(s.hl+1)&0xffff;
-  write(s.hl, (s.f&0x80) ? 0x2d : 0x2b);
-  if (s.f&0x80) s.a=(-s.a)&255;
-  let b=0x2f, diff;
-  do { b=(b+1)&255; diff=s.a-10; s.a=diff&255; } while (diff>=0);
-  const before=s.a, sum=before+0x3a, value=sum&255;
-  s.a=value;
-  s.f=(value&0xa8)|(value===0?0x40:0)|((before^0x3a^sum)&0x10)|((~(before^0x3a)&(before^value)&0x80)?4:0)|(sum>255?1:0);
-  s.bc=(b<<8)|(s.bc&255);s.hl=(s.hl+1)&65535;write(s.hl,b);s.hl=(s.hl+1)&65535;write(s.hl,s.a);s.hl=(s.hl+1)&65535;write(s.hl,0);
-  [s.de,s.hl]=[s.hl,s.de];s.hl=0xf7c6;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;
+  const s={...registers};
+  if(s.pc!==0x34d6)throw new RangeError('Expected exponent-format entry');
+  const {sign,tens,units,flags}=formatExponentByte(s.a,Boolean(s.f&0x80));
+  for(const byte of [0x45,sign,tens,units,0]) {memory.write(s.hl,byte);s.hl=(s.hl+1)&65535;}
+  // Original leaves DE at the terminator, not after it.
+  s.de=(s.hl-1)&65535;s.hl=0xf7c6;s.a=units;s.f=flags;s.bc=(tens<<8)|(s.bc&255);
+  s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;
   return s;
 }
