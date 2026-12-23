@@ -1,3 +1,4 @@
+import { stepBasicFilename } from './basic-filename.mjs';
 import { stepBasicFreeMemory } from './basic-free-memory.mjs';
 import { stepBasicMidAssignCopy } from './basic-mid-assign-copy.mjs';
 import { stepBasicMidAssignStart } from './basic-mid-assign-start.mjs';
@@ -428,6 +429,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x67ff,0x6803,0x6806,0x680b,0x680f,0x6812,0x681b,0x681e,0x6821].includes(s.pc))s=stepBasicStringCharacter(memory,s);
     else if([0x6829,0x682a,0x682c,0x682f,0x6832,0x6835,0x6837,0x683a,0x683f,0x6841].includes(s.pc))s=stepBasicStringRepeatArguments(memory,s);
     else if([0x68e3,0x68e6].includes(s.pc))s=stepBasicStringSliceArguments(memory,s);
+    else if([0x6a0e,0x6a11,0x6a15,0x6a22,0x6a29,0x6a3b,0x6a47,0x6a4a,0x6a4d,0x6a61].includes(s.pc))s=stepBasicFilename(memory,s);
     else if([0x69f2,0x6a01,0x6a04].includes(s.pc))s=stepBasicFreeMemory(memory,s);
     else if([0x69e4,0x69ec,0x69ef,0x69f1].includes(s.pc))s=stepBasicStringOptionalLength(memory,s);
     else if(s.pc===0x3299){const next=tokenizeBasicLiteralFlow(memory,s,options);if(next.pc===s.pc)return next;s=next;}
