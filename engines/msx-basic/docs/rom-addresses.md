@@ -77,7 +77,7 @@
 | `4C73–4C92` | [basic-expression-operator-classify.mjs](../src/rom/basic-expression-operator-classify.mjs) | 512 случаев WebMSX: классификация всех байтов операторов для числового и строкового типа. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
-| `53E2–5404` | [basic-delete-start.mjs](../src/rom/basic-delete-start.mjs) | 72 случая этапов и 30 сквозных случаев WebMSX до сообщения или ошибки; полное удаление ещё не проверено. |
+| `53E2–5404` | [basic-delete-start.mjs](../src/rom/basic-delete-start.mjs) | 72 случая этапов и 30 сквозных случаев до сообщения или ошибки; после сообщения 40 случаев сжатия и 12 случаев до инициализации с восстановлением связей. Полный DELETE ещё не проверен. |
 | `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 140 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |
 | `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; оба направления преобразования соединены; ветвь сообщения об отсутствующей строке требует сквозной проверки. |
 | `54F1–5516` | [basic-line-pointer-scan.mjs](../src/rom/basic-line-pointer-scan.mjs) | 112 случаев WebMSX: режим преобразования и начало обхода строк до обработки токена или системного хука. |
