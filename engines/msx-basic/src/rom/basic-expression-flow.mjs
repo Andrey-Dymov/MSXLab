@@ -1,3 +1,6 @@
+import { enterBasicError } from './basic-error-entry.mjs';
+import { selectBasicErrorHandler } from './basic-error-handler-select.mjs';
+import { stepBasicErrorAuto } from './basic-error-auto.mjs';
 import { checkBasicPrintLineFit } from './basic-print-line-fit.mjs';
 import { beginBasicPrintTextOutput } from './basic-print-text-output.mjs';
 import { continueBasicPrintAfterOutput } from './basic-print-after-output.mjs';
@@ -543,6 +546,9 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x668e,0x6690,0x6691].includes(s.pc))s=allocateBasicStringSpace(memory,s);
     else if(s.pc===0x662a)s={...s,...makeTemporaryStringDescriptor(memory,s)};
     else if([0x6787,0x6790,0x6794,0x67a4,0x67a8,0x67ac,0x67b4,0x67b7,0x67bf].includes(s.pc))s=stepBasicStringConcat(memory,s);
+    else if([0x49aa,0x49ad,0x49b5,0x49be,0x49c5,0x49ce,0x49d1,0x49d2].includes(s.pc))s=stepBasicErrorAuto(memory,s);
+    else if(s.pc===0x406f){if(!options.onErrorHook&&memory.read(0xffb1)!==0xc9)return s;s=enterBasicError(memory,s,options);}
+    else if(s.pc===0x40a4)s=selectBasicErrorHandler(memory,s);
     else if([0x48e4,0x48e9,0x48eb,0x48ee,0x48f5,0x48fb].includes(s.pc))s=stepBasicOnError(memory,s);
     else if([0x490d,0x4910,0x4913,0x4914,0x4916,0x4917,0x4921,0x4928,0x492e,0x4936,0x4938,0x493f,0x4943,0x4946,0x494e,0x494f,0x4950,0x4958].includes(s.pc))s=stepBasicOnGoto(memory,s);
     else if([0x49e5,0x49e8,0x49ee,0x49f4,0x49f5,0x49f9,0x49fc,0x49fd,0x4a0c,0x4a0e,0x4a11,0x4a14,0x4a1d].includes(s.pc))s=stepBasicIf(memory,s);
