@@ -181,6 +181,8 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
         status = 'BIOS: прямой вход ограниченного runtime останавливается; onBios не вызывается'
     elif keyword in {'ABS','ATN','COS','EXP','FIX','INT','LOG','RND','SGN','SQR','SIN','TAN'} and not names:
         status = 'Прямой вход ограниченного runtime: BoundaryError; полная программа и WebMSX не проверены'
+        if keyword == 'SIN':
+            status = 'PRINT SIN(1) с подготовленной RAM доходит до границы $29AC; продолжение и сравнение с WebMSX не проверены'
     elif 'basic-extension-hooks.mjs' in names and 0x7c16 <= address <= 0x7c70 and (address - 0x7c16) % 5 == 0:
         status = 'Общий диспетчер расширений; реальный хук и результат команды не подтверждены'
     elif keyword == 'TROFF' and 'trace-off.mjs' in names:
@@ -196,5 +198,11 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
         work.append('remaining-work-index.md:378: графическое рисование отдельно; #3482, #3475')
     elif keyword == 'READ':
         work.append('remaining-work-index.md:256: устройства, другие форматы и дескрипторы; #3467, #3477')
+    elif keyword in {'ABS','ATN','COS','EXP','FIX','INT','LOG','RND','SGN','SQR','SIN','TAN'} and not names:
+        work.append('remaining-work-index.md:793,795,807: подключить ограниченный runtime и проверить результат и ошибки с WebMSX; ' + ', '.join('#' + t for t in sorted(tasks)))
+    elif keyword in {'BEEP', 'CLS'} and not names:
+        work.append('remaining-work-index.md:809: передать BIOS-вход из runtime и проверить звук/экран; ' + ', '.join('#' + t for t in sorted(tasks)))
+    elif 'basic-extension-hooks.mjs' in names and 0x7c16 <= address <= 0x7c70:
+        work.append('remaining-work-index.md:630,801: проверить настоящие расширения, слоты и ошибки; ' + ', '.join('#' + t for t in sorted(tasks)))
     related_work = ' / '.join(work) if work else 'Не сопоставлено; уточнить по существующей задаче'
     writer.writerow([keyword, group, f'${address:04X}', ', '.join(sorted(names)), literal_evidence, evidence, ', '.join(sorted(tasks, key=int)), status, related_work])
