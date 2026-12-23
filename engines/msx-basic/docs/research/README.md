@@ -1,6 +1,6 @@
 # Исследование MSX BASIC 1.0
 
-Рабочая ветка `task/msx-basic-research`, основное ТЗ — [SPEC.md](../SPEC.md). Реестр процедур ведётся отдельно в `docs/rom-inventory.md`.
+Исследовательские материалы первоначально собраны в ветке `task/msx-basic-research` и перенесены в основную ветку; основное ТЗ — [SPEC.md](../SPEC.md). Реестр процедур ведётся отдельно в `docs/rom-inventory.md`.
 
 Каталог внешних справочников и локальных копий: [источники по ROM и BIOS](../reference-catalog.md).
 
