@@ -1,8 +1,11 @@
+import { PsgToneClock } from './psg-tone-clock.mjs';
+
 // MSX PSG register-facing state matching the tested WebMSX behavior. This is
 // not an AY audio generator, timer, envelope or complete joystick model.
 export class PsgRegisters {
   #registers = new Uint8Array(16);
   #selected = 0;
+  #tones = [new PsgToneClock(), new PsgToneClock(), new PsgToneClock()];
   #readController;
   #onControllerPin8;
 
@@ -14,6 +17,8 @@ export class PsgRegisters {
     this.#registers[15] = 0x0f; // WebMSX PSG power-on state.
   }
   get selected() { return this.#selected; }
+  get toneStates() { return this.#tones.map(tone => tone.state); }
+  nextToneSample() { return this.#tones.map(tone => tone.nextSample()); }
   get registers() { return this.#registers.slice(); }
   get effective() {
     const r = this.#registers;
@@ -30,6 +35,10 @@ export class PsgRegisters {
     if (port === 0xa0) { this.#selected = value > 15 ? 0 : value; return; }
     if (port !== 0xa1) throw new RangeError('Unsupported PSG write port');
     this.#registers[this.#selected] = value;
+    if (this.#selected <= 5) {
+      const channel = this.#selected >>> 1, index = channel * 2;
+      this.#tones[channel].setPeriod(this.#registers[index] | ((this.#registers[index + 1] & 15) << 8));
+    }
     if (this.#selected === 15 && this.#onControllerPin8) {
       this.#onControllerPin8(0, (value >>> 4) & 1);
       this.#onControllerPin8(1, (value >>> 5) & 1);
