@@ -4,7 +4,7 @@
 
 Оценка уникальных адресов перенесённых диапазонов `$4000–$7FFF` вычисляется командой `node scripts/rom-progress.mjs`. Она учитывает пересечения один раз и исключает исследовательские карты; диапазоны могут включать параметры инструкций. Это не процент готовности интерпретатора.
 
-[Граничные случаи токенизации DATA, REM и кавычек](../tests/oracle/basic-tokenizer-reference-boundaries-check.mjs) сверены с WebMSX: 156 случаев, стандартные хуки, регистры и 16 КБ RAM. Идеи тестов взяты из родственного BASIC 6502; поведение подтверждено именно MSX ROM. Разбор вещественного числа с экспонентой остаётся отдельной границей.
+[Граничные случаи токенизации DATA, REM и кавычек](../tests/oracle/basic-tokenizer-reference-boundaries-check.mjs) сверены с WebMSX: 156 случаев, стандартные хуки, регистры и 16 КБ RAM. Идеи тестов взяты из родственного BASIC 6502; поведение подтверждено именно MSX ROM. Завершение разбора вещественного числа остаётся отдельной границей.
 
 [Ограниченный runtime](../src/rom/basic-program-runtime.mjs) принимает исходные строки и продолжает выполнение от подготовленного состояния; [четыре случая RUN/GOSUB/RETURN](../tests/oracle/basic-source-runtime-check.mjs) сверены с WebMSX до очистки вывода. Используются заглушки BIOS и модель сравнения. Самостоятельная инициализация, реальный BIOS и браузер пока не подключены. [Исходные строки PRINT](../tests/oracle/basic-source-runtime-print-check.mjs) также сверены в четырёх случаях: байты вывода, регистры и RAM совпали при заглушенных BIOS-вызовах; реальный экран не проверен.
 
@@ -129,8 +129,9 @@
 | `33A9–33CD` | [basic-number-digit-integer.mjs](../src/rom/basic-number-digit-integer.mjs) | 144 случая WebMSX: определение типа и накопление цифры целого числа; ветви преобразования типов остаются открыты. |
 | `3386–33A8` | [basic-number-digit-start.mjs](../src/rom/basic-number-digit-start.mjs) | 216 случаев WebMSX: ведущие нули, подготовка цифры и переход к определению типа или преобразованию. |
 | `32B7–32D7, 32DD–32F8` | [basic-number-suffix-dispatch.mjs](../src/rom/basic-number-suffix-dispatch.mjs) | 512 случаев WebMSX: точки, суффиксы и показатель степени; дальнейшие ветви остаются открыты. |
+| `32D8–32DC, 32F9–331D` | [basic-number-exponent.mjs](../src/rom/basic-number-exponent.mjs) | 130 точечных и 40 [сквозных сравнений](../tests/oracle/basic-tokenizer-real-exponent-check.mjs) с WebMSX: показатель E/e/D и его знак; остановка перед завершением числа `$3322`. |
 | `334F–3361, 3377–3385` | [basic-number-fraction.mjs](../src/rom/basic-number-fraction.mjs) | 204 сравнения WebMSX: дробная точка, нули и обёртка преобразования; выполнение завершается у следующих внешних границ. |
-| `33D1–3409` | [basic-number-real-digit.mjs](../src/rom/basic-number-real-digit.mjs) | 30 сравнений упаковки цифр и 16 [сквозных проверок](../tests/oracle/basic-tokenizer-real-prefix-check.mjs); завершение FIN и экспонента остаются открыты. |
+| `33D1–3409` | [basic-number-real-digit.mjs](../src/rom/basic-number-real-digit.mjs) | 30 сравнений упаковки цифр и 16 [сквозных проверок](../tests/oracle/basic-tokenizer-real-prefix-check.mjs); завершение FIN остаётся открытым. |
 | `331E–3321, 3334–3346` | [basic-number-finish-integer.mjs](../src/rom/basic-number-finish-integer.mjs) | 42 случая WebMSX: завершение целого, границы отрицательного и других типов. |
 | `2EEF–2F20` | [basic-copy-numeric-value.mjs](../src/rom/basic-copy-numeric-value.mjs) | 80 случаев WebMSX для выбора адресов и копирования, 15 связанных случаев получения значения переменной; крайние перекрытия памяти не исчерпаны. |
 | `3167–3171` | [basic-integer-subtract.mjs](../src/rom/basic-integer-subtract.mjs) | 128 сравнений этапа и 128 [связанных случаев](../tests/oracle/basic-isub-overflow-flow-check.mjs) до возврата, включая переполнение и преобразование в single. |
