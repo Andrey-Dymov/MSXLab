@@ -47,6 +47,9 @@
 | `7D75–7DBD` | [basic-init-extension-scan.mjs](../src/rom/basic-init-extension-scan.mjs) | 264 сравнения поиска расширений с WebMSX: регистры, IX/IY, IFF1 и RAM до вызываемых процедур; IFF2 и работа слотов отдельно не проверены. |
 | `7E4B–7E6A` | [basic-max-files.mjs](../src/rom/basic-max-files.mjs) | 98 сравнений MAX FILES с WebMSX до вызываемых процедур; фактическое закрытие и выделение каналов не проверено. |
 | `3FE2–4000` | [basic-find-for-frame.mjs](../src/rom/basic-find-for-frame.mjs) | 120 сравнений поиска FOR в стеке с WebMSX: DCOMPR остаётся внешней границей; $4000 — операнд перехода. |
+| `4718–475E` | [basic-default-type.mjs](../src/rom/basic-default-type.mjs) | 270 сравнений объявлений типов DEF с WebMSX; проверка символов и выражения остаются границами. |
+| `48E4–490C` | [basic-on-error.mjs](../src/rom/basic-on-error.mjs) | 360 сравнений подготовки ON ERROR GOTO с WebMSX; поиск строки и обработка ошибок остаются границами. |
+| `4B0E–4B39` | [basic-line-input.mjs](../src/rom/basic-line-input.mjs) | 210 сравнений подготовки LINE INPUT с WebMSX; BIOS INLIN и создание строки остаются границами. |
 | `479E–47CE` | [basic-run-gosub-start.mjs](../src/rom/basic-run-gosub-start.mjs) | 336 сравнений начала RUN и GOSUB с WebMSX; инициализация, поиск строки и переход остаются границами. |
 | `47CF–4820` | [basic-gosub-goto.mjs](../src/rom/basic-gosub-goto.mjs) | 270 сравнений переходов GOSUB и GOTO с WebMSX; разбор и поиск строки остаются границами. |
 | `4821–485A` | [basic-return.mjs](../src/rom/basic-return.mjs) | 210 сравнений RETURN с WebMSX; поиск кадра, хуки и сквозной вызов остаются непроверенными. |
