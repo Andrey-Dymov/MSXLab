@@ -1,3 +1,5 @@
+import { beginBasicExpressionFactor } from './basic-expression-factor-start.mjs';
+import { beginBasicExpression } from './basic-expression-start.mjs';
 import { getBasicCharacter } from './get-basic-character.mjs';
 import { beginBasicPrint } from './basic-print-start.mjs';
 import { enterBasicDirectStatement } from './basic-direct-statement-entry.mjs';
@@ -22,4 +24,24 @@ export function dispatchBasicDirectToPrint(memory, registers, options = {}) {
   if(s.pc===0x4666)s=getBasicCharacter(memory,s,{...options,advance:true});
   if(s.pc===0x4a24)s=beginBasicPrint(memory,s,options);
   return s;
+}
+
+// Continue a PRINT operand through the expression prologue and H_FRME.
+export function dispatchBasicDirectToExpression(memory, registers, options = {}) {
+  let s=dispatchBasicDirectToPrint(memory,registers,options);
+  if(s.pc!==0x4c64)return s;
+  s=beginBasicExpression(memory,s);
+  if(s.pc===0xff66){
+    if(options.onExpressionHook)options.onExpressionHook(memory,s);else if(memory.read(0xff66)!==0xc9)return s;
+    s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;
+    if(s.pc!==0x4c70)throw new Error('H_FRME changed return address');
+    s=beginBasicExpression(memory,s);
+  }
+  return s;
+}
+
+// Dispatch PRINT and classify its first expression factor.
+export function dispatchBasicDirectToFactor(memory, registers, options = {}) {
+  const s=dispatchBasicDirectToExpression(memory,registers,options);
+  return s.pc===0x4dc7?beginBasicExpressionFactor(memory,s,options):s;
 }
