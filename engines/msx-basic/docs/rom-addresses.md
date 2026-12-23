@@ -47,6 +47,8 @@
 | Диапазон ROM | Тип или реализация | Назначение и проверка |
 |---|---|---|
 | `7F27–7F32` | [bios-primary-access.mjs](../src/core/bios-primary-access.mjs) | Копируемые в RAM шаблоны RDPRIM/WRPRIM; 64 сравнения с WebMSX на нерасширенных RAM-слотах. Расширенные слоты, IRQ и самомодификация остаются ограничениями. |
+| `7F33–7F40` | [bios-primary-call.mjs](../src/core/bios-primary-call.mjs) | Шаблоны CLPRIM/CLPRM1; 32 сравнения с WebMSX. Вызываемая процедура, расширенные слоты и IRQ остаются внешними. |
+| `0B26–0B33, 0B9C–0BA4` | [bios-function-key-entry.mjs](../src/core/bios-function-key-entry.mjs) | Вход отображения функциональных клавиш; 216 сравнений, вывод и H.DSPF остаются внешними. |
 | `049D–04BC` | [bios-initio-prefix.mjs](../src/core/bios-initio-prefix.mjs) | Начало INITIO; [проверка WebMSX](../tests/oracle/bios-initio-prefix-check.mjs), вход R14 внешний. |
 | `04BD–04D2` | [bios-initio-music-clear.mjs](../src/core/bios-initio-music-clear.mjs) | Очистка музыкального состояния; [проверка WebMSX](../tests/oracle/bios-initio-music-clear-check.mjs). |
 | `04D3–04E1` | [bios-initio-queue-start.mjs](../src/core/bios-initio-queue-start.mjs) | Подготовка одной музыкальной очереди; [проверка WebMSX](../tests/oracle/bios-initio-queue-start-check.mjs). |
@@ -564,7 +566,6 @@
 | `7FDE–7FFF` | Данные — [реестр](rom-data.md) | Нулевое заполнение после последней инструкции обработчика слота в выбранном PAL ROM. |
 | `7ED8–7F26` | Данные — [реестр](rom-data.md) | Строки приветствия, версии, авторских прав и свободной памяти; завершаются нулём. |
 | `7BA3–7BCA` | Данные — [реестр](rom-data.md) | 20 little-endian масок допустимых адресов таблиц для оператора BASE. |
-| `7F33–7F40` | Машинная граница — [реестр](rom-machine-code.md) | Шаблоны CLPRIM и CLPRM1 копируются в RAM и работают со слотами через порт $A8. См. [образ рабочей области](research/rom-workarea-image.md). RDPRIM/WRPRIM `$7F27–$7F32` перенесены с ограничениями, указанными в основном реестре. |
 | `7F93–7F98` | Машинная граница — [реестр](rom-machine-code.md) | Копируемые в RAM изменяемые JP-шаблоны MAXUPD/MINUPD. Их адреса и выполнение зависят от графических процедур. См. [образ рабочей области](research/rom-workarea-image.md). |
 | `7FBE–7FDD` | Машинная граница — [реестр](rom-machine-code.md) | Исправление BIOS для расширенных слотов: вызывает код через $0179/$018A, временно переключает вторичный регистр $FFFF и восстанавливает его. BASIC использует BIOS RDSLT, например, при чтении ROM расширений $7E1A/$7E1E. Плоская модель RAM не реализует эту семантику. |
 
