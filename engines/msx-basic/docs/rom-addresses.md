@@ -130,6 +130,7 @@
 | `27A3–27DA, 27DE–27E5` | [basic-decimal-shift-right.mjs](../src/rom/basic-decimal-shift-right.mjs) | 128 случаев WebMSX: сдвиги на 0–15 цифр, регистры и 16 КБ RAM. Другие значения сдвига не проверены. |
 | `26D3–26E5, 26F7–26F9` | [basic-decimal-add-sign.mjs](../src/rom/basic-decimal-add-sign.mjs) | 196 случаев WebMSX: выбор сложения или вычитания по знакам, регистры и 16 КБ RAM. Сложение мантисс перенесено отдельно; вычитание ещё не перенесено. |
 | `2759–276A` | [basic-decimal-mantissa-add.mjs](../src/rom/basic-decimal-mantissa-add.mjs) | 128 случаев WebMSX: побайтовое сложение BCD с переносом, регистры и 16 КБ RAM. |
+| `273C–2758` | [basic-decimal-round.mjs](../src/rom/basic-decimal-round.mjs) | 280 случаев WebMSX: BCD-округление, перенос и переполнение, регистры и 16 КБ RAM. |
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
