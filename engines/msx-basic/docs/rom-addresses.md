@@ -95,7 +95,7 @@
 | `1492–14AC, 14EB–150F` | [bios-play-queue.mjs](../src/core/bios-play-queue.mjs) | Свободное место и запись в очередь; [проверка WebMSX](../tests/oracle/bios-play-queue-check.mjs). |
 | `77A5–77D3` | [basic-trap-statements.mjs](../src/rom/basic-trap-statements.mjs) | 144 сравнения переключения событий STOP, SPRITE, INTERVAL и STRIG с WebMSX: регистры и RAM до вызываемых процедур. |
 | `77D4–780F` | [basic-key-traps.mjs](../src/rom/basic-key-traps.mjs) | 231 сравнение KEY и выбора ловушек ON/OFF/STOP с WebMSX: регистры и RAM до вызываемых процедур. |
-| `7940–7959, 7966–7968` | [basic-stick-trig.mjs](../src/rom/basic-stick-trig.mjs) | 168 сравнений STICK/TRIG и перехода к DAC с WebMSX: регистры и RAM до BIOS; реальные устройства отдельно не проверены. |
+| `7940–7959, 7966–7968` | [basic-stick-trig.mjs](../src/rom/basic-stick-trig.mjs) | 168 сравнений STICK/TRIG и перехода к DAC; [24 случая перехода из рантайма в BIOS](../tests/oracle/basic-stick-trig-runtime-bios-check.mjs) сверены с WebMSX. Реальное устройство и возврат из BIOS отдельно. |
 | `791B–793F` | [basic-play-function.mjs](../src/rom/basic-play-function.mjs) | 384 сравнения состояния PLAY с WebMSX: регистры и RAM до вызываемых процедур; реальный звук отдельно не проверен. |
 | `78D7–78FF` | [basic-key-assignment.mjs](../src/rom/basic-key-assignment.mjs) | 240 сравнений записи строк функциональных клавиш с WebMSX: регистры и RAM до BIOS и обработки ошибок. |
 | `7980–79CB` | [basic-color-statement.mjs](../src/rom/basic-color-statement.mjs) | 180 сравнений этапов COLOR и два [связанных случая с реальным BIOS](../tests/oracle/basic-screen-color-real-bios-check.mjs); VRAM отдельно не сравнена. |

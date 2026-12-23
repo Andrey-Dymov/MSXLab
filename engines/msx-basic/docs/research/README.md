@@ -28,6 +28,8 @@
 
 Проверены [связанные сравнения строк](string-compare-connected.md) и [граничные координаты LINE BF](contracts-graphics-boundary-flow.md).
 
+Проверен [переход рантайма STICK/TRIG к BIOS](stick-trig-runtime-bios.md).
+
 Новые частичные контракты: [сравнение строк](contracts-strings-audit.md), [заполнение LINE BF](contracts-graphics-audit.md), [сравнение слов BIOS DCOMPR](contracts-bios-audit.md).
 
 Дополнительные исследования: [границы запуска BASIC и BIOS](basic-init-boundaries.md), [родственный Microsoft BASIC 6502 и C-порт](microsoft-6502-cport.md).
