@@ -1,3 +1,4 @@
+import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -54,7 +55,7 @@ try {
   let state;try { state=runBasicSource(memory,{a:0x55,f:0,bc:0x1234,de:0xe400,sp:0xf000},{bufferAddress:0xe100,onBios(pc,s,memory){
    if(pc===0x0028){const ev=row.events[eventIndex++];const copy={...s};delete copy.iff1;delete copy.iff2;assert.deepEqual(copy,ev.entry,'GETYPR entry');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.entryRAM),'GETYPR entry RAM');Object.assign(s,getValueType(memory));s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;const result={...s};delete result.iff1;delete result.iff2;assert.deepEqual(result,ev.exit,'GETYPR exit');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(ev.exitRAM),'GETYPR exit RAM');return s;}
    if(pc===0x014a){s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;s.a=0;s.f=0x44;return s;} if(pc===0x0018){printed.push(s.a);s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;}
-   if(pc===0x0020){const sub=(a,b)=>{const d=a-b,v=d&255;return[v,(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0)];};[s.a,s.f]=sub(s.hl>>>8,s.de>>>8);if(s.a===0)[s.a,s.f]=sub(s.hl&255,s.de&255);comparisons++;}
+   if(pc===0x0020){comparisons++;return executeDcompr(memory,s);}
    else if(pc===0x00ba)stubs++;
    else throw Error('Unexpected BIOS '+pc.toString(16)+' sp '+s.sp.toString(16)+' ret '+(memory.read(s.sp)|(memory.read(s.sp+1)<<8)).toString(16));
    s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;

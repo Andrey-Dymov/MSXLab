@@ -73,7 +73,7 @@ const entry=regs(),entryRAM=snapshot();let n=0;do{cpu.busClockPulsesZ80(1);}whil
   let stubs=0,comparisons=0,printed=[];
   let state;try{state=runBasicSource(memory,{a:0x55,f:0,bc:0x1234,de:0xe400,sp:0xf000},{bufferAddress:0xe100,onBios(pc,s,memory){
    if(pc===0x014a){s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;s.a=0;s.f=0x44;return s;} if(pc===0x0018){printed.push(s.a);s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;}
-   if(pc===0x0020){const sub=(a,b)=>{const d=a-b,v=d&255;return[v,(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0)];};[s.a,s.f]=sub(s.hl>>>8,s.de>>>8);if(s.a===0)[s.a,s.f]=sub(s.hl&255,s.de&255);comparisons++;}
+   if(pc===0x0020){comparisons++;return executeDcompr(memory,s);}
    else if(pc===0x00ba)stubs++;
    else throw Error('Unexpected BIOS');
    s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;

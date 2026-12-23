@@ -1,3 +1,4 @@
+import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -53,7 +54,7 @@ try {
   let stubs=0,comparisons=0,printed=[];
   let state=runBasicSource(memory,{a:0x55,f:0,bc:0x1234,de:0xe400,sp:0xf000,iff1:false},{bufferAddress:0xe100,onBios(pc,s,memory){
    if(pc===0x014a||pc===0x0018){const event=row.events.shift();assert.ok(event,'unexpected BIOS call');const actual={...s};delete actual.iff2;assert.deepEqual(actual,event.entry,'BIOS entry');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(event.entryRAM),'BIOS input RAM');if(pc===0x0018)printed.push(s.a);memory.buffer(0xc000,0x4000).set(event.exitRAM);return {...event.exit};}
-   if(pc===0x0020){const sub=(a,b)=>{const d=a-b,v=d&255;return[v,(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0)];};[s.a,s.f]=sub(s.hl>>>8,s.de>>>8);if(s.a===0)[s.a,s.f]=sub(s.hl&255,s.de&255);comparisons++;}
+   if(pc===0x0020){comparisons++;return executeDcompr(memory,s);}
    else if(pc===0x00ba)stubs++;
    else throw Error('Unexpected BIOS');
    s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;
