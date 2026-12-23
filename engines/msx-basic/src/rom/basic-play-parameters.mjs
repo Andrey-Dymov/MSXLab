@@ -1,4 +1,4 @@
-// BASIC PLAY parameter handlers, ROM $7586–$76E9.
+// BASIC PLAY parameter handlers, ROM $7586–$7725.
 export function stepBasicPlayParameters(memory, registers) {
   const s={...registers},read=p=>memory.read(p&65535),write=(p,v)=>memory.write(p&65535,v&255);
   const push=v=>{s.sp=(s.sp-1)&65535;write(s.sp,v>>>8);s.sp=(s.sp-1)&65535;write(s.sp,v);};
@@ -12,6 +12,7 @@ export function stepBasicPlayParameters(memory, registers) {
   const add=b=>{const a=s.a,d=a+b,v=d&255;s.f=(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|((~(a^b)&(a^v)&0x80)?4:0)|(d>255?1:0);s.a=v;};
   const adc=b=>{const a=s.a,d=a+b+(s.f&1),v=d&255;s.f=(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|((~(a^b)&(a^v)&0x80)?4:0)|(d>255?1:0);s.a=v;};
   const sub=b=>{const a=s.a,d=a-b,v=d&255;s.f=(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0);s.a=v;};
+  const exchangeStack=()=>{const v=read(s.sp)|(read(s.sp+1)<<8);write(s.sp,s.hl);write(s.sp+1,s.hl>>>8);s.hl=v;};
   const setE=v=>{s.de=(s.de&0xff00)|(v&255);};
   switch(s.pc){
     case 0x7586:if(!(s.f&1))setE(8);s.pc=0x758a;break;
@@ -65,6 +66,11 @@ export function stepBasicPlayParameters(memory, registers) {
     case 0x76e0:call(0x570b,0x76e3);break;
     case 0x76e3:s.de=5;call(0x0020,0x76e7);break;
     case 0x76e7:if(!(s.f&1))[s.de,s.hl]=[s.hl,s.de];s.pc=0x76ea;break;
+    case 0x76ea:s.bc=0xfff7;s.hl=pop();push(s.hl);add16(s.bc);write(s.hl,s.de>>>8);s.hl=(s.hl+1)&65535;write(s.hl,s.de);s.hl=(s.hl+1)&65535;s.bc=(s.bc&0xff00)|2;exchangeStack();s.hl=(s.hl+1)&65535;setE(read(s.hl));s.a=(s.de&255)&0xbf;s.f=logic(s.a)|0x10;write(s.hl,s.a);exchangeStack();s.a=0x80|(s.de&255);s.f=logic(s.a);write(s.hl,s.a);s.hl=(s.hl+1)&65535;s.bc=(s.bc&0xff00)|inc(s.bc&255);exchangeStack();s.a=(s.de&255)&0x40;s.f=logic(s.a)|0x10;s.pc=s.a?0x770a:0x7716;break;
+    case 0x770a:s.hl=(s.hl+1)&65535;setE(read(s.hl));s.hl=(s.hl+1)&65535;s.de=(read(s.hl)<<8)|(s.de&255);s.hl=pop();write(s.hl,s.de>>>8);s.hl=(s.hl+1)&65535;write(s.hl,s.de);s.hl=(s.hl+1)&65535;s.bc=(s.bc&0xff00)|inc(s.bc&255);s.bc=(s.bc&0xff00)|inc(s.bc&255);cp(0xe1);s.pc=0x7717;break;
+    case 0x7716:s.hl=pop();s.pc=0x7717;break;
+    case 0x7717:s.de=pop();s.a=(s.de>>>8)|(s.de&255);s.f=logic(s.a);if(s.a){write(s.hl,s.de>>>8);s.hl=(s.hl+1)&65535;write(s.hl,s.de);s.bc=(s.bc&0xff00)|inc(s.bc&255);s.bc=(s.bc&0xff00)|inc(s.bc&255);}s.pc=0x7721;break;
+    case 0x7721:s.hl=(s.hl&0xff00)|7;call(0x0153,0x7726);break;
     default:throw new RangeError('Unsupported BASIC PLAY parameter entry');
   }
   return s;
