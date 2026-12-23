@@ -61,8 +61,8 @@
 | `6A9E–6AA9, 6BDA–6BE6, 6CEA–6CF2` | [basic-channel-extra.mjs](../src/rom/basic-channel-extra.mjs) | 210 сравнений вспомогательных этапов каналов с WebMSX; разбор, поиск буфера и очистка остаются границами. |
 | `6D55–6D78` | [basic-channel-redirection.mjs](../src/rom/basic-channel-redirection.mjs) | 216 сравнений выбора режима канала с WebMSX; разбор и фактическое переключение остаются границами. |
 | `49AA–49E4` | [basic-error-auto.mjs](../src/rom/basic-error-auto.mjs) | 480 сравнений ERROR/AUTO с WebMSX; разбор чисел и обработка ошибок остаются границами. |
-| `6787–67C6` | [basic-string-concat.mjs](../src/rom/basic-string-concat.mjs) | 432 сравнения этапов, 48 [случаев копирования](../tests/oracle/basic-string-concat-copy-flow-check.mjs) и 32 [связанных случая](../tests/oracle/basic-string-concat-result-flow-check.mjs) от готовых операндов до записи дескриптора результата. Вычисление операндов и вложенные временные строки отдельно не проверены. |
-| `490D–495C` | [basic-on-goto.mjs](../src/rom/basic-on-goto.mjs) | 360 сравнений ON GOTO/GOSUB и подготовки событий с WebMSX; поиск строки и установка событий остаются границами. |
+| `6787–67C6` | [basic-string-concat.mjs](../src/rom/basic-string-concat.mjs) | 432 сравнения этапов, 48 [случаев копирования](../tests/oracle/basic-string-concat-copy-flow-check.mjs) и 32 [связанных случая](../tests/oracle/basic-string-concat-result-flow-check.mjs) от готовых операндов до записи дескриптора результата. Ещё 12 [пар вложенных сложений](../tests/oracle/basic-string-concat-nested-flow-check.mjs) используют подготовленные временные дескрипторы и добавленный тестом второй операнд. Вычисление выражений и сборка мусора остаются границами. |
+| `490D–495C` | [basic-on-goto.mjs](../src/rom/basic-on-goto.mjs) | 360 сравнений этапов и 48 [связанных случаев](../tests/oracle/basic-on-goto-list-flow-check.mjs) выбора в списке; индекс заранее вычислен, исполнение цели и события остаются границами. |
 | `495D–49A9` | [basic-resume.mjs](../src/rom/basic-resume.mjs) | 540 сравнений RESUME с WebMSX; разбор, GOTO и пропуск оператора остаются границами. |
 | `4B4D–4B6B` | [basic-input-retry.mjs](../src/rom/basic-input-retry.mjs) | 180 сравнений повтора INPUT с WebMSX; хук, вывод и перенаправление ввода остаются границами. |
 | `4718–475E` | [basic-default-type.mjs](../src/rom/basic-default-type.mjs) | 270 сравнений объявлений типов DEF с WebMSX; проверка символов и выражения остаются границами. |
@@ -175,7 +175,7 @@
 | `4253–4278` | [basic-program-line-relink.mjs](../src/rom/basic-program-line-relink.mjs) | 48 случаев WebMSX: восстановление связей пустых и нескольких строк, включая числовые токены. |
 | `4279–4294` | [basic-line-range.mjs](../src/rom/basic-line-range.mjs) | 72 случая WebMSX для отдельных этапов и 30 сквозных случаев разбора диапазона и поиска строк. |
 | `4295–42B1` | [basic-program-line-search.mjs](../src/rom/basic-program-line-search.mjs) | 96 случаев WebMSX: поиск существующих и отсутствующих строк, границы номеров. Связанная подготовка и поиск — 240 случаев. |
-| `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
+| `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX и 512 [проверок общего диспетчера](../tests/oracle/basic-trim-dispatch-check.mjs): все байты с двумя значениями флагов. Переполнение адреса не проверено. |
 | `42B2–42D8` | [basic-tokenizer-boundaries.mjs](../src/rom/basic-tokenizer-boundaries.mjs) | 96 случаев WebMSX: четыре входа, инициализация, пустой ввод и завершение; регистры и вся RAM. Нестандартный H_CRUN и перекрытия ещё не проверены. |
 | `42D9–42E8` | [basic-tokenizer-classify.mjs](../src/rom/basic-tokenizer-classify.mjs) | 512 случаев WebMSX: все 256 байтов в обычном режиме и DATA; регистры и вся RAM. |
 | `42E9–4325` | [basic-tokenizer-literal.mjs](../src/rom/basic-tokenizer-literal.mjs) | 192 случая WebMSX: пробелы, кавычки, DATA/REM, графический префикс и переполнение. Связанная токенизация литералов дополнительно проверена в 40 случаях. |
@@ -374,7 +374,7 @@
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
-| `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
+| `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F; ещё 72 [проверки диспетчера](../tests/oracle/basic-uppercase-dispatch-check.mjs) обоих входов с разными A и (HL). |
 | `4F91–4F96` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `4F9B–4FA0` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `4FA5–4FAA` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
