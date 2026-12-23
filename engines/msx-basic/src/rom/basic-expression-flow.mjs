@@ -1,3 +1,4 @@
+import { moveBasicMemoryBackward } from './basic-memory-move-backward.mjs';
 import { finishBasicVariableSearch } from './basic-variable-search-result.mjs';
 import { searchBasicVariables } from './basic-variable-search.mjs';
 import { selectBasicVariableType } from './basic-variable-type-select.mjs';
@@ -33,6 +34,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x2f99,0x2f9c,0x2f9e].includes(s.pc))s=storeBasicIntegerDac(memory,s);
     else if([0x4e41,0x4e42,0x4e44,0x4e4b,0x4e4f,0x4e53,0x4e56,0x4e58,0x4e62].includes(s.pc))s=stepBasicVarptr(memory,s,options);
     else if([0x2eef,0x2ef2,0x2ef3,0x2ef7,0x2efe,0x2f05,0x2f08,0x2f0d,0x2f10,0x2f13].includes(s.pc))s=stepBasicCopyNumericValue(memory,s);
+    else if(s.pc===0x6250||s.pc===0x6253)s=moveBasicMemoryBackward(memory,s,options);
     else if([0x5f5d,0x5f60,0x5f61,0x5f66,0x5f76,0x5f8d,0x5f96,0x5fa4,0x5fa7,0x5fb8].includes(s.pc))s=finishBasicVariableSearch(memory,s);
     else if([0x5f08,0x5f23,0x5f36,0x5f3a,0x5f52].includes(s.pc))s=searchBasicVariables(memory,s,options);
     else if(s.pc===0x5ec5)s=selectBasicVariableType(memory,s,options);
