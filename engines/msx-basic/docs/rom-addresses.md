@@ -167,6 +167,7 @@
 | `6C2A–6C86` | [basic-file-io.mjs](../src/rom/basic-file-io.mjs) | 456 сравнений этапов FILES и файлового ввода-вывода с WebMSX; обращения к устройствам пока границы. |
 | `6C87–6CE9` | [basic-input-string.mjs](../src/rom/basic-input-string.mjs) | 432 сравнения этапов INPUT$ с WebMSX: выбор источника и заполнение строки; аппаратный ввод и полная цепочка ещё требуют проверки. |
 | `6D03–6D47` | [basic-file-functions.mjs](../src/rom/basic-file-functions.mjs) | 408 сравнений этапов LOC, LOF, EOF и FPOS с WebMSX; операции устройств остаются границами. |
+| `6D83–6DC5` | [basic-file-input-start.mjs](../src/rom/basic-file-input-start.mjs) | 240 сравнений подготовки файлового ввода с WebMSX: тип и начальные разделители; чтение данных и полная цепочка ещё требуют переноса. |
 | `68E3–68EA` | [basic-string-slice-arguments.mjs](../src/rom/basic-string-slice-arguments.mjs) | 56 сравнений этапов с WebMSX; проверено также в 240 связанных сценариях LEFT$/RIGHT$. |
 | `68EB–6927` | [basic-string-instr-start.mjs](../src/rom/basic-string-instr-start.mjs) | 264 сравнения этапов разбора аргументов INSTR с WebMSX; 8 связанных проверок полного выражения с WebMSX: указанная и пропущенная позиция, пустая строка и ошибка нулевой позиции. |
 | `6928–696D` | [basic-string-instr-search.mjs](../src/rom/basic-string-instr-search.mjs), [basic-string-instr-loop.mjs](../src/rom/basic-string-instr-loop.mjs) | 56 этапных и 60 связанных проверок поиска INSTR с WebMSX: совпадения, отсутствие результата и пустая подстрока. Также проведены 8 проверок полного выражения. |
