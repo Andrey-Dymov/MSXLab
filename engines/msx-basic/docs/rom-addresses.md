@@ -15,6 +15,7 @@
 | `2EE1–2EE7` | [read-string-descriptor.mjs](../src/rom/read-string-descriptor.mjs) | 16 случаев WebMSX в цепочке $667B → $67D3 → $2EE1; не все адреса и перекрытия памяти проверены. |
 | `2EE6–2EE7` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
 | `2F99–2FA1, 3299–32B6` | [basic-number-parser-start.mjs](../src/rom/basic-number-parser-start.mjs) | 512 случаев WebMSX: инициализация FIN и выбор ветви; дальнейший разбор $3386/$32B7/$4EB8 ещё не перенесён. |
+| `3386–33A8` | [basic-number-digit-start.mjs](../src/rom/basic-number-digit-start.mjs) | 216 случаев WebMSX: ведущие нули, подготовка цифры и переход к определению типа или преобразованию. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
 | `406F–409A, 409E–40A3` | [basic-error-entry.mjs](../src/rom/basic-error-entry.mjs) | 96 случаев WebMSX: регистры, IFF1 и вся RAM до $62F0. Проверен штатный H_ERRO; IFF2, нестандартный хук и перекрытия памяти требуют проверки. |

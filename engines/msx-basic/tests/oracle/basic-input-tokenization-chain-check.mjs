@@ -35,7 +35,7 @@ try {
       bus.write(0xe0ff,0);for(let i=0;i<text.length;i++)bus.write(0xe100+i,text.charCodeAt(i));bus.write(0xe100+text.length,0);bus.write(0xf6aa,0);bus.write(0xf6af,0xa5);bus.write(0xf6b0,0xa5);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=0x4173; SP=${stack}; HL=0xe0ff; B=0x12; C=0x34; DE=0x5678; IX=0x9abc; IY=0xdef0; A=0x55; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
-      const stops=[0xff11,0x4134,0x4055,0x43e0,0x44d2,0x3386,0x32b7,0x4eb8,0x44eb,0x406f];
+      const stops=[0xff11,0x4134,0x4055,0x43e0,0x44d2,0x28,0x3377,0x32b7,0x4eb8,0x44eb,0x406f];
       let cycles=0;while(!(stops.includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<1000000)cpu.busClockPulsesZ80(1);
       if(cycles>=1000000)throw new Error('Routine timeout');
       const changes=[];for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
