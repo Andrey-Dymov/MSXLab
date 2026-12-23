@@ -1,4 +1,5 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { shiftBasicDecimalRight } from './basic-decimal-shift-right.mjs';
 import { beginBasicDecimalAddition } from './basic-decimal-add-start.mjs';
 import { prepareBasicSingleBinary } from './basic-single-binary-setup.mjs';
 import { dispatchBasicSingleOperation } from './basic-single-operation-dispatch.mjs';
@@ -40,6 +41,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x6654||s.pc===0x6658)s=pushStringDescriptor(memory,s);
     else if(s.pc===0x0008||s.pc===0x558c)s=checkBasicSyntaxCharacter(memory,s,options);
     else if([0x4c62,0x4e87,0x4e8a,0x4e8c,0x4e8d,0x4e92,0x4e99].includes(s.pc))s=stepBasicParenthesizedExpression(memory,s);
+    else if(s.pc===0x27a3)s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
     else if([0x4d79,0x4d9a,0x4d9d,0x4d9f].includes(s.pc))s=dispatchBasicSingleOperation(memory,s);
