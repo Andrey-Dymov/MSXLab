@@ -1,3 +1,4 @@
+import { stepBasicOnTrapParse } from './basic-on-trap-parse.mjs';
 import { stepBasicLocate } from './basic-locate.mjs';
 import { stepBasicPutGetEntry } from './basic-put-get-entry.mjs';
 import { stepBasicPlayParameters } from './basic-play-parameters.mjs';
@@ -257,7 +258,7 @@ import { selectBasicExpressionPrecedence } from './basic-expression-precedence.m
 import { saveBasicExpressionOperand } from './basic-expression-operand-save.mjs';
 // Connect transferred expression stages; arithmetic execution remains a boundary.
 export function continueBasicExpression(memory, registers, options = {}) {
-  let s={...registers};const hooks=new Map([[0xffc5,[options.onPlayHook,0x73e8]],[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
+  let s={...registers};const hooks=new Map([[0xfdea,[options.onOnGoHook,0x7813]],[0xffc5,[options.onPlayHook,0x73e8]],[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
   for(let i=0;i<65536;i++){
     if(options.stopAt?.includes(s.pc))return s;
     if(hooks.has(s.pc)){const [callback,ret]=hooks.get(s.pc);if(callback)callback(memory,s);else if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;if(s.pc!==ret)throw new Error('Expression hook changed return address');continue;}
@@ -471,6 +472,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x7810,0x7813,0x7828,0x7838,0x7839,0x783f,0x7841,0x7843,0x7845,0x7847,0x784a].includes(s.pc))s=stepBasicOnTrapParse(memory,s);
     else if([0x7766,0x7772,0x7778,0x777a,0x777c,0x7783,0x7789,0x778b,0x778d,0x7790,0x7796,0x779a,0x779c,0x779f,0x77a3].includes(s.pc))s=stepBasicLocate(memory,s);
     else if([0x7758,0x775b].includes(s.pc))s=stepBasicPutGetEntry(memory,s);
     else if([0x7586,0x758a,0x758f,0x7598,0x759e,0x75a4,0x75ac,0x75b2,0x75be,0x75c8,0x75cc,0x75d3,0x75d6,0x75df,0x75e2,0x75e6,0x75ef,0x75f3,0x75fc,0x7600,0x760b,0x7614,0x7621,0x7632,0x763e,0x7647,0x7658,0x765a,0x7664,0x7665,0x7666,0x766b,0x7673,0x767b,0x7684,0x7687,0x7692,0x7697,0x769c,0x76a9,0x76b3,0x76b7,0x76ba,0x76c0,0x76c3,0x76c6,0x76c8,0x76cb,0x76e0,0x76e3,0x76e7,0x76ea,0x770a,0x7716,0x7717,0x7721,0x7726,0x7741,0x7744,0x7749,0x774e].includes(s.pc))s=stepBasicPlayParameters(memory,s);
