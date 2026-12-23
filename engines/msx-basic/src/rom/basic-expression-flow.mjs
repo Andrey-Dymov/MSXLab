@@ -54,6 +54,7 @@ import { scanBasicCallName } from './basic-call-name.mjs';
 import { scanBasicDeviceName } from './basic-device-name.mjs';
 import { stepBasicDeviceHandler } from './basic-device-handler.mjs';
 import { dispatchBasicDeviceOperation } from './basic-device-operation.mjs';
+import { stepBasicMusicCharacter } from './basic-music-character.mjs';
 import { stepBasicCallHandler } from './basic-call-handler.mjs';
 import { mapBasicExpansionSlot } from './basic-expansion-slot-address.mjs';
 import { readBasicExpansionSlot } from './basic-expansion-slot-read.mjs';
@@ -178,6 +179,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x4237,0x423a,0x4247,0x424a].includes(s.pc))s=finalizeBasicProgramLine(memory,s,options);
     else if([0x7e1a,0x7e1d,0x7e1e,0x7e24].includes(s.pc))s=readBasicExpansionSlot(memory,s);
     else if([0x7e2a,0x7e2d].includes(s.pc))s=mapBasicExpansionSlot(memory,s);
+    else if([0x56e8,0x56eb,0x56ee,0x56ef,0x5709,0x570b].includes(s.pc))s=stepBasicMusicCharacter(memory,s);
     else if([0x564a,0x5653,0x565a].includes(s.pc))s=dispatchBasicDeviceOperation(memory,s);
     else if([0x561d,0x5622,0x5629,0x5633].includes(s.pc))s=stepBasicDeviceHandler(memory,s);
     else if([0x55f8,0x5600,0x5603,0x5612,0x5617].includes(s.pc))s=scanBasicDeviceName(memory,s);
