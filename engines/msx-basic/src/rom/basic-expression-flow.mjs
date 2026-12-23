@@ -19,6 +19,7 @@ import { dispatchBasicDef } from './basic-def-dispatch.mjs';
 import { stepBasicDefUsr } from './basic-def-usr.mjs';
 import { selectBasicUsrNumber } from './basic-usr-number.mjs';
 import { stepBasicAddressConversion } from './basic-address-conversion.mjs';
+import { stepBasicListLine } from './basic-list-line.mjs';
 import { stepBasicListOutput } from './basic-list-output.mjs';
 import { beginBasicList } from './basic-list-start.mjs';
 import { stepBasicPeekPoke } from './basic-peek-poke.mjs';
@@ -122,6 +123,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x500e,0x5011,0x5014,0x5017].includes(s.pc))s=stepBasicDefUsr(memory,s);
     else if(s.pc===0x4ff4||s.pc===0x5007)s=selectBasicUsrNumber(memory,s,options);
     else if([0x5439,0x5442,0x5445,0x5449,0x5452,0x545c].includes(s.pc))s=stepBasicAddressConversion(memory,s);
+    else if(s.pc===0x524d||s.pc===0x5264)s=stepBasicListLine(memory,s);
     else if([0x526d,0x5270,0x5276,0x5279,0x527b,0x5281].includes(s.pc))s=stepBasicListOutput(memory,s);
     else if([0x5229,0x522e,0x5231,0x5235,0x5236,0x524a].includes(s.pc))s=beginBasicList(memory,s);
     else if([0x541c,0x541f,0x5423,0x5426,0x5429,0x542c,0x542f,0x5432,0x5436].includes(s.pc))s=stepBasicPeekPoke(memory,s);
