@@ -552,3 +552,49 @@
 | `$6FB7–$7013`, запись кассеты | [basic-tape-save.mjs](../../src/rom/basic-tape-save.mjs), 552 этапа | Кассетный BIOS, носитель, ошибки и IRQ |
 
 `$6D00`, `$6D89`, `$6E00` — части инструкций; `$6D5F/$6E97/$6EA2/$6EB0/$6ED6/$6EE2/$6FBF` — параметры SYNCHR, не самостоятельные процедуры.
+
+## Сверка кассеты и экранных устройств `$7000–$72FF`
+
+Сопоставлены реестры и аудиты [7000](accept-7000.md), [7100](accept-7100.md), [7200](accept-7200.md). Проверки ранее выполнены выборочно; сейчас не перезапускались. Привязка остатка к профильным карточкам уточняется в [#3438](http://localhost:8080/work_packages/3438).
+
+| Диапазон / роль | Перенос и свидетельство | Остаток |
+|---|---|---|
+| `$6FB7–$7013`, запись кассеты | [basic-tape-save.mjs](../../src/rom/basic-tape-save.mjs), 552 этапа | Реальные BIOS и носитель |
+| `$7014–$703E`, чтение кассеты | [basic-tape-load.mjs](../../src/rom/basic-tape-load.mjs), 264 этапа | Реальное чтение и ошибки |
+| `$703F–$708B`, CLOAD | [basic-cload.mjs](../../src/rom/basic-cload.mjs), 288 этапов | Полная загрузка и завершение |
+| `$708C–$70B7`, имя кассетного файла | [basic-tape-filename.mjs](../../src/rom/basic-tape-filename.mjs), 216 этапов и 10 связанных копирований | Выражения и ошибки |
+| `$70B8–$70FE`, поиск на кассете | [basic-tape-search.mjs](../../src/rom/basic-tape-search.mjs), 288 этапов и 21 связанный случай | Настоящее чтение заголовка и вывод |
+| `$70FF–$710C`, сообщения | [Данные ROM](../rom-data.md), Found/Skip | Реальный вывод отдельно; не процедуры |
+| `$710D–$715C`, заголовок кассеты | [basic-tape-header.mjs](../../src/rom/basic-tape-header.mjs), 432 этапа | BIOS, кассета и ошибки |
+| `$715D–$7181`, чтение программы | [basic-tape-program-read.mjs](../../src/rom/basic-tape-program-read.mjs), 144 этапа | Реальный носитель и сквозное чтение |
+| `$7182–$7195`, `$71A2–$71B5`, `$71C7–$71DA`, таблицы GRP/CRT/CAS | [Данные ROM](../rom-data.md), указатели устройств | Выполнение обработчиков отдельно |
+| `$7196–$71A1`, `$71B6–$71C6`, экранное устройство | [basic-screen-device.mjs](../../src/rom/basic-screen-device.mjs), 144 этапа и 1024 сравнения ветвления | GRPPRT, CHPUT, ошибки и имя за границей |
+| `$71DB–$7229`, открытие/закрытие кассеты | [basic-tape-channel-open-close.mjs](../../src/rom/basic-tape-channel-open-close.mjs), 264 этапа | Реальный поиск, BIOS, запись, носитель, хуки |
+| `$722A–$7280`, обмен каналом | [basic-tape-channel-io.mjs](../../src/rom/basic-tape-channel-io.mjs), 408 этапов и 40 связанных сравнений | Реальная запись блока |
+| `$7281–$72A5`, буфер кассеты | [basic-tape-buffer.mjs](../../src/rom/basic-tape-buffer.mjs), 96 этапов | Перекрытия со стеком, карты памяти, полный обмен |
+| `$72A6–$72B9`, таблица LPT | [Данные ROM](../rom-data.md), 10 указателей | Реальные обработчики принтера отдельно |
+| `$72BA–$7303`, обёртки BIOS | [basic-tape-bios.mjs](../../src/rom/basic-tape-bios.mjs), 336 этапов принтера и TAPIN/TAPOUT/TAPION/TAPOON | Реальные BIOS, обмен, ошибки и IRQ |
+
+## Сверка ввода-вывода и PLAY `$7300–$74FF`, `$7600–$76FF`
+
+Сопоставлены реестры и аудиты [7300](accept-7300.md), [7400](accept-7400.md), [7600](accept-7600.md). Проверки ранее выполнены выборочно; сейчас не перезапускались. Соседний `$7500–$75FF` разобран выше; привязка остатка уточняется в [#3438](http://localhost:8080/work_packages/3438).
+
+| Диапазон / роль | Перенос и свидетельство | Остаток |
+|---|---|---|
+| `$72F8–$7303`, регистры вывода | [restore-output-registers.mjs](../../src/rom/restore-output-registers.mjs), 1024 сочетания и 76 граничных | TAPOON и IRQ |
+| `$7304–$7322`, завершение принтера | [end-printer-output.mjs](../../src/rom/end-printer-output.mjs), [end-printer-output-resume.mjs](../../src/rom/end-printer-output-resume.mjs), 60 и 36 сравнений | Настоящий принтер и ошибки |
+| `$7323–$7330`, ошибка и новая строка | [basic-error-output.mjs](../../src/rom/basic-error-output.mjs), [basic-newline-output.mjs](../../src/rom/basic-newline-output.mjs), проверки позиции и CRLF | Настоящий H_CRDO и экран во всех путях |
+| `$7331–$7346`, позиция вывода | [reset-basic-output-position.mjs](../../src/rom/reset-basic-output-position.mjs), 40 этапов | Файловое устройство и BIOS |
+| `$7347–$7366`, INKEY$ | [basic-inkey.mjs](../../src/rom/basic-inkey.mjs), 144 этапа и 18 BIOS-входов | Реальная клавиатура и полный BIOS |
+| `$7367–$7373`, вывод символа | [basic-character-output.mjs](../../src/rom/basic-character-output.mjs), 96 этапов и 32 связанных | OUTDO/ISFLIO подменены |
+| `$7374–$73B6`, ввод строки из файла | [basic-file-line-input.mjs](../../src/rom/basic-file-line-input.mjs), 264 этапа | Реальный источник, закрытие и ошибки |
+| `$73B7–$73E3`, MOTOR/SOUND | [basic-motor-sound.mjs](../../src/rom/basic-motor-sound.mjs), 432 этапа и 14 связанных SOUND до модели PSG | Реальное устройство, звук, ошибки, хуки |
+| `$73E4`, пробел PLAY | [Данные ROM](../rom-data.md), один байт | Учитывать при разборе; не процедура |
+| `$73E5–$7506`, старт и разбор PLAY | [basic-play-start.mjs](../../src/rom/basic-play-start.mjs), поэтапные и 6 связанных PLAY | Очереди подготовлены искусственно; GETVCP/GETVC2/STRTMS/GICINI, IRQ и звук |
+| `$75FC–$763D`, пауза и нота | [basic-play-parameters.mjs](../../src/rom/basic-play-parameters.mjs), часть 200 этапов | Ошибки и крайние параметры |
+| `$763E–$7683`, буквенная нота | [basic-play-parameters.mjs](../../src/rom/basic-play-parameters.mjs), 200 сравнений | Регистр и настоящее звучание |
+| `$7684–$76C7`, длительность | [basic-play-parameters.mjs](../../src/rom/basic-play-parameters.mjs), 240 этапов | Числовые процедуры, округление и ошибки |
+| `$76C8–$76E9`, точки длительности | [basic-play-parameters.mjs](../../src/rom/basic-play-parameters.mjs), 150 этапов | Длинные последовательности |
+| `$76EA–$7725`, очередь | [basic-play-parameters.mjs](../../src/rom/basic-play-parameters.mjs), 120 этапов до BIOS; есть связанный трёхголосный случай с заглушками | Реальная очередь, звук, время и IRQ |
+
+`$73C1/$73D4/$7436` — параметры SYNCHR, не самостоятельные процедуры. Данные таблиц нот `$755F–$7585` выделены в разделе `$7500–$75FF`.
