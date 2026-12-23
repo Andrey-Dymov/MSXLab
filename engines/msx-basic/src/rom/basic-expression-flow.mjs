@@ -1,3 +1,4 @@
+import { dispatchBasicSystemFunction } from './basic-system-function-dispatch.mjs';
 import { stepBasicErrorNumberLine } from './basic-error-number-line.mjs';
 import { prepareBasicByteToDac } from './basic-byte-to-dac.mjs';
 import { storeBasicIntegerDac } from './basic-store-integer-dac.mjs';
@@ -23,6 +24,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x4dfd,0x4e05,0x4e07,0x4e13].includes(s.pc))s=stepBasicErrorNumberLine(memory,s,options);
     else if(s.pc===0x4fcf||s.pc===0x4fd1)s=prepareBasicByteToDac(memory,s);
     else if([0x2f99,0x2f9c,0x2f9e].includes(s.pc))s=storeBasicIntegerDac(memory,s);
+    else if(s.pc===0x4e15||s.pc===0x4e64)s=dispatchBasicSystemFunction(memory,s);
     else if(s.pc===0x4ddc)s=dispatchBasicExpressionSpecial(memory,s);
     else if(s.pc===0x4dc7)s=beginBasicExpressionFactor(memory,s,options);
     else if(s.pc===0x46b8)s=resolveBasicNumericFactor(memory,s,options);
