@@ -1,3 +1,4 @@
+import { stepBasicPrintUsingFinish } from './basic-print-using-finish.mjs';
 import { stepBasicPrintUsingNumber } from './basic-print-using-number.mjs';
 import { stepBasicPrintUsingExponent } from './basic-print-using-exponent.mjs';
 import { stepBasicPrintUsingNumericScan } from './basic-print-using-numeric-scan.mjs';
@@ -364,6 +365,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x612d,0x6136,0x613d,0x613e,0x6141,0x6144,0x615e,0x6169].includes(s.pc))s=stepBasicPrintUsingNumericScan(memory,s);
     else if([0x6173,0x6190].includes(s.pc))s=stepBasicPrintUsingExponent(memory,s);
     else if([0x6192,0x61a9,0x61ae,0x61b7,0x61c9].includes(s.pc))s=stepBasicPrintUsingNumber(memory,s);
+    else if([0x61cc,0x61cf,0x61db,0x61dc,0x61dd,0x61f5,0x61f8,0x61f9,0x61fe,0x6201,0x6205].includes(s.pc))s=stepBasicPrintUsingFinish(memory,s);
     else if(s.pc===0x314a)s=multiplyBasicUnsigned(memory,s);
     else if([0x5ea4,0x5ea9,0x5eac].includes(s.pc))s=scanBasicVariableName(memory,s,options);
     else if([0x4e9b,0x4e9e,0x4ea7].includes(s.pc))s=stepBasicVariableValue(memory,s);
