@@ -30,25 +30,25 @@ try {
       const sp=0xf000;
       for(let i=0;i<16;i++)bus.write(0xeff8+i,(0x30+i)&255);
       bus.write(0xe200,0x5e);
-      const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
+      const before=Uint8Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=${entry}; SP=${sp}; HL=${hl}; B=${b}; C=0x55; DE=${de}; IX=0x9abc; IY=0xdef0; A=${a}; F=0x01; IFF1=0; ackINT=false; T=-1;`);
       const stops=[0x6c71,0x6e0d,0x6e27,0x6e42];let cycles=0;
       while(!(stops.includes(cpu.eval('PC'))&&cpu.eval('T')<=0)&&cycles++<100000)cpu.busClockPulsesZ80(1);
       if(cycles>=100000)throw new Error(`timeout ${entry.toString(16)} PC=${cpu.eval('PC').toString(16)}`);
-      const after=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
-      rows.push({entry,a,de,b,hl,sp,before,after,actual:{pc:cpu.eval('PC'),a:cpu.eval('A'),f:cpu.eval('F'),bc:(cpu.eval('B')<<8)|cpu.eval('C'),de:cpu.eval('DE'),hl:cpu.eval('HL'),sp:cpu.eval('SP')},ix:cpu.eval('IX'),iy:cpu.eval('IY')});
+      const after=Uint8Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
+      rows.push({entry,a,de,b,hl,sp,before:btoa(String.fromCharCode(...before)),after:btoa(String.fromCharCode(...after)),actual:{pc:cpu.eval('PC'),a:cpu.eval('A'),f:cpu.eval('F'),bc:(cpu.eval('B')<<8)|cpu.eval('C'),de:cpu.eval('DE'),hl:cpu.eval('HL'),sp:cpu.eval('SP')},ix:cpu.eval('IX'),iy:cpu.eval('IY')});
     }
     return rows;
   },{expected:Array.from(rom)});
   for(const row of rows){
-    const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
+    const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(Buffer.from(row.before,'base64'));
     let state={pc:row.entry,a:row.a,f:1,bc:(row.b<<8)|0x55,de:row.de,hl:row.hl,sp:row.sp};
     const stops=[0x6c71,0x6e0d,0x6e27,0x6e42];let steps=0;
     while(!stops.includes(state.pc)&&steps++<20)state=state.pc===0x6e61?stepBasicFileInputFinish(memory,state):stepBasicFileInputScan(memory,state);
     assert.ok(steps<20,`JS loop entry=${row.entry.toString(16)}`);
     const label=`entry=${row.entry.toString(16)} a=${row.a} de=${row.de.toString(16)} b=${row.b} hl=${row.hl.toString(16)}`;
     assert.deepEqual(state,row.actual,label);assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0],label);
-    assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.after),label);
+    assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(Buffer.from(row.after,'base64')),label);
   }
   console.log(`ROM BASIC file-input scan and buffer write: ${rows.length} connected cases matched; real device read and finishing are boundaries`);
 } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
