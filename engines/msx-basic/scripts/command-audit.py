@@ -19,7 +19,7 @@ task_re = re.compile(r'work_packages/(\d+)')
 special = {
     **{k: ('логический оператор', 'basic-logical-operation-dispatch.mjs, logic-word.mjs', 'rom-addresses.md:429–430', '3448', 'Ранее проверены отдельные этапы и PRINT ERL с логическими операциями; полные выражения и ошибки отдельно') for k in ('AND', 'OR', 'XOR', 'EQV', 'IMP')},
     'NOT': ('логический оператор', 'basic-logical-not.mjs', 'rom-addresses.md:431', '3448', '80 этапов и выборочный PRINT NOT ERL; полные выражения отдельно'),
-    'MOD': ('арифметический оператор', '', 'remaining-work-index.md:287', '3449', 'Обработка MOD и целого деления остаётся открытой'),
+    'MOD': ('арифметический оператор', 'basic-logical-operation-dispatch.mjs', 'rom-inventory.md:46; remaining-work-index.md:287', '3448, 3449', 'Диспетчер MOD проверен поэтапно; сама операция, ошибки и полные выражения остаются открыты'),
     'FN': ('вызов функции', 'basic-fn-call-start.mjs', 'remaining-work-index.md:304–309', '3471', 'Этапы и выборочные вызовы; типы, ошибки, хуки и рекурсия отдельно'),
     'INSTR': ('функция', 'basic-string-instr-start.mjs, basic-string-instr-search.mjs, basic-string-instr-loop.mjs', 'rom-addresses.md:355–356', '3451', 'Проверены этапы и 8 полных выражений с WebMSX; остальные случаи отдельно'),
     'STRING$': ('функция', 'basic-string-repeat-arguments.mjs, basic-string-fill.mjs', 'rom-addresses.md:318–319', '3451', 'Проверены этапы и 8 связанных случаев с WebMSX; остальные случаи отдельно'),
@@ -31,7 +31,10 @@ special = {
     **{k: ('функция', 'basic-error-number-line.mjs', 'rom-addresses.md:390', '3469', 'Этапы и выборочные PRINT ERR/ERL с BIOS WebMSX; ошибки и остальные случаи отдельно') for k in ('ERR', 'ERL')},
     **{k: ('функция вывода', 'basic-print-tab-spc.mjs', 'rom-addresses.md:299', '3477', 'Этапы TAB/SPC проверены; вещественное преобразование остаётся границей') for k in ('TAB(', 'SPC(')},
     'USING': ('синтаксис PRINT', 'basic-print-using-start.mjs', 'rom-addresses.md:377', '3477', 'Начало PRINT USING проверено; дальнейший разбор формата и вывод отдельно'),
-    **{k: ('служебное слово', '', '', '3443', 'Роль в синтаксисе установлена; связь с процедурами и проверками уточняется') for k in ('OFF', 'STEP', 'THEN', 'TO')},
+    'OFF': ('служебное слово', 'basic-key-traps.mjs, basic-trap-statements.mjs', 'rom-inventory.md:40–41', '3491, 3500', 'Выбор ON/OFF/STOP проверен поэтапно; ввод, устройства и обработка ошибок отдельно'),
+    'STEP': ('служебное слово', 'basic-for-double.mjs, basic-graphics-coordinates.mjs', 'rom-addresses.md:43,45,498; remaining-work-index.md:193', '3468, 3478', 'Циклы с положительным и отрицательным STEP и координаты проверены выборочно; полная точность и края отдельно'),
+    'THEN': ('служебное слово', 'basic-if.mjs', 'rom-addresses.md:122', '3465', 'Проверены этапы IF и 16 присваиваний в THEN/ELSE; вложенность, другие условия и полный запуск отдельно'),
+    'TO': ('служебное слово', 'basic-for-frame.mjs', 'rom-data.md; rom-addresses.md:572', '3468', 'Токен TO указан в данных процедуры FOR; проверить полный разбор диапазона, шагов и ошибок'),
     **{k: ('функция расширения', 'basic-extension-hooks.mjs', 'remaining-work-index.md:276', '3505', 'Переход к хуку проверен; реализация расширения и результат функции не подтверждены') for k in ('ATTR$', 'DSKI$')},
 }
 
@@ -88,7 +91,7 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
                           if target is not None else 'Точный вход не установлен')
         if target is not None:
             evidence += '; tests/oracle/basic-system-function-dispatch-check.mjs (512 токенов)'
-        writer.writerow([keyword, group, entry, files, entry_evidence, evidence, task, status, 'См. ограничение в статусе; связь с задачей требует уточнения'])
+        writer.writerow([keyword, group, entry, files, entry_evidence, evidence, task, status, 'Связанные ограничения: ' + status + '; кандидаты задач: ' + task])
         continue
     if cells[2] not in ('оператор', 'функция'):
         continue
