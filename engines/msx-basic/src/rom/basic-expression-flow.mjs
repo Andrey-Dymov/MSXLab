@@ -1,3 +1,4 @@
+import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
 import { negateBasicNumber } from './basic-number-negate.mjs';
 import { negateBasicInteger } from './basic-integer-negate.mjs';
 import { analyzeBasicString } from './analyze-basic-string.mjs';
@@ -35,6 +36,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x6654||s.pc===0x6658)s=pushStringDescriptor(memory,s);
     else if(s.pc===0x0008||s.pc===0x558c)s=checkBasicSyntaxCharacter(memory,s,options);
     else if([0x4c62,0x4e87,0x4e8a,0x4e8c,0x4e8d,0x4e92,0x4e99].includes(s.pc))s=stepBasicParenthesizedExpression(memory,s);
+    else if(s.pc===0x2fcc)s=convertBasicIntegerToSingle(memory,s,options);
     else if(s.pc===0x2e86)s=negateBasicNumber(memory,s);
     else if([0x3221,0x322b,0x3231,0x3236].includes(s.pc))s=negateBasicInteger(memory,s);
     else if([0x4dfd,0x4e05,0x4e07,0x4e13].includes(s.pc))s=stepBasicErrorNumberLine(memory,s,options);

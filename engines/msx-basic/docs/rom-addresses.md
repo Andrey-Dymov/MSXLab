@@ -29,7 +29,7 @@
 | `2C53–2C58, 2C5C–2C60` | [basic-eight-byte-to-dac.mjs](../src/rom/basic-eight-byte-to-dac.mjs) | Копирование восьми байтов проверено в составе 68 случаев подготовки числа WebMSX. |
 | `2E71–2E7C, 2EA1–2EB0` | [basic-number-sign.mjs](../src/rom/basic-number-sign.mjs) | 144 случая WebMSX: знак, ноль и несовместимый тип. |
 | `2E86–2E96` | [basic-number-negate.mjs](../src/rom/basic-number-negate.mjs) | 80 случаев WebMSX: знак вещественного числа и границы целого/строки. |
-| `2FC8–302F` | [basic-integer-to-single.mjs](../src/rom/basic-integer-to-single.mjs) | 136 случаев WebMSX: целое в формат single, включая отрицательные значения и границы. |
+| `2FC8–302F` | [basic-integer-to-single.mjs](../src/rom/basic-integer-to-single.mjs) | 204 случая WebMSX: знаковое и беззнаковое целое в формат single, включая ноль и границы; проверены регистры и 16 КБ RAM. |
 | `303A–3057, 3425–3432, 375F–377A` | [basic-number-format-start.mjs](../src/rom/basic-number-format-start.mjs) | 192 случая WebMSX: подготовка вывода и преобразование типа до вызовов. |
 | `3433–345C` | [basic-number-format-tail.mjs](../src/rom/basic-number-format-tail.mjs) | 192 случая WebMSX: знак, ноль и выбор ветви формирования цифр. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
@@ -72,7 +72,7 @@
 | `44E0–44EA` | [basic-token-buffer-write.mjs](../src/rom/basic-token-buffer-write.mjs) | 80 случаев WebMSX, включая переполнение буфера; регистры и вся RAM. Крайние адресные перекрытия не проверены. |
 | `4640–4665` | [basic-statement-dispatch.mjs](../src/rom/basic-statement-dispatch.mjs) | 450 случаев WebMSX: токены операторов и выбор обработчика из ROM; исполнение операторов — отдельная граница. |
 | `6D48–6D54` | [basic-direct-statement-entry.mjs](../src/rom/basic-direct-statement-entry.mjs) | 32 случая WebMSX: граница BIOS ISFLIO и выбор прямого ввода/ошибки файла. |
-| `46B8–46BF` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | 240 случаев WebMSX: числовые токены, копирование DAC и возврат BASIC-указателя. Конверсия номера строки $3236 остаётся границей. |
+| `46B8–46BF` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | 240 случаев WebMSX: числовые токены, копирование DAC и возврат BASIC-указателя. Продолжение после возврата конверсии номера строки проверено не полностью. |
 | `4C73–4C92` | [basic-expression-operator-classify.mjs](../src/rom/basic-expression-operator-classify.mjs) | 512 случаев WebMSX: классификация всех байтов операторов для числового и строкового типа. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
