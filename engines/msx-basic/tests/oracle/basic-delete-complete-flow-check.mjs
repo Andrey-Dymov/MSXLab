@@ -47,8 +47,8 @@ try {
   assert.ok(rows.some(row=>row.pc===0x475a), "no invalid range");
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
-    let actual=continueBasicExpression(memory,{pc:0x53e2,a:row.input[0]??0,f:row.input.length?row.flags:(row.flags|0x40),bc:0x1234,hl:0xe100,de:0x5678,sp:0xf000});
-    const emitted=[];for(let i=0;i<1000&&[0x0018,0x014a].includes(actual.pc);i++){if(actual.pc===0x0018)emitted.push(actual.a);else{actual.a=0;actual.f=0x44;}actual.pc=memory.read(actual.sp)|(memory.read(actual.sp+1)<<8);actual.sp=(actual.sp+2)&65535;actual=continueBasicExpression(memory,actual);}assert.deepEqual(emitted,row.emitted);
+    let actual=continueBasicExpression(memory,{pc:0x53e2,a:row.input[0]??0,f:row.input.length?row.flags:(row.flags|0x40),bc:0x1234,hl:0xe100,de:0x5678,sp:0xf000},{stopAt:[0x629a,0x475a,0x4055]});
+    const emitted=[];for(let i=0;i<1000&&[0x0018,0x014a].includes(actual.pc);i++){if(actual.pc===0x0018)emitted.push(actual.a);else{actual.a=0;actual.f=0x44;}actual.pc=memory.read(actual.sp)|(memory.read(actual.sp+1)<<8);actual.sp=(actual.sp+2)&65535;actual=continueBasicExpression(memory,actual,{stopAt:[0x629a,0x475a,0x4055]});}assert.deepEqual(emitted,row.emitted);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`lines ${row.lines}, input ${row.input}, flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
