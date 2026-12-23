@@ -473,9 +473,9 @@
 | `$629A–$62B9`, начало инициализации | [basic-initialize-start.mjs](../../src/rom/basic-initialize-start.mjs), [basic-default-variable-types.mjs](../../src/rom/basic-default-variable-types.mjs), 48 и 24 этапа | Хуки, IRQ и полный NEW: [#3459](http://localhost:8080/work_packages/3459); холодный запуск: [#3709](http://localhost:8080/work_packages/3709) |
 | `$62BA–$62EF`, память и стек | [basic-initialize-memory.mjs](../../src/rom/basic-initialize-memory.mjs), [basic-initialize-stack-entry.mjs](../../src/rom/basic-initialize-stack-entry.mjs), 72 и 192 этапа | Открытые устройства и ошибки закрытия при NEW: [#3459](http://localhost:8080/work_packages/3459); холодный запуск: [#3709](http://localhost:8080/work_packages/3709) |
 | `$62F0–$631A`, сброс стека | [reset-basic-stack.mjs](../../src/rom/reset-basic-stack.mjs), 108 случаев | Настоящие устройства, хуки и IRQ при NEW: [#3459](http://localhost:8080/work_packages/3459); холодный запуск: [#3709](http://localhost:8080/work_packages/3709) |
-| `$631B–$636D`, управление ловушками | [basic-trap-control.mjs](../../src/rom/basic-trap-control.mjs), 320 случаев регистров, IFF1 и 16 КиБ RAM | IFF2, реальные события и синхронизация |
-| `$636E–$6388`, сброс ловушек | [basic-trap-clear.mjs](../../src/rom/basic-trap-clear.mjs), [clear-trap-variables.mjs](../../src/rom/clear-trap-variables.mjs), 60 случаев | IRQ и другие карты памяти |
-| `$6389–$63C8`, обработка ловушек | [basic-trap-dispatch.mjs](../../src/rom/basic-trap-dispatch.mjs), 280 этапов; [pop-hl-return.mjs](../../src/rom/pop-hl-return.mjs), 4096 комбинаций и 176 граничных | Реальные IRQ, обработчики и переполнение |
+| `$631B–$636D`, управление ловушками | [basic-trap-control.mjs](../../src/rom/basic-trap-control.mjs), 320 случаев регистров, IFF1 и 16 КиБ RAM | IFF2, реальные события и синхронизация; [#3498](http://localhost:8080/work_packages/3498) |
+| `$636E–$6388`, сброс ловушек | [basic-trap-clear.mjs](../../src/rom/basic-trap-clear.mjs), [clear-trap-variables.mjs](../../src/rom/clear-trap-variables.mjs), 60 случаев | IRQ и другие карты памяти; [#3498](http://localhost:8080/work_packages/3498) |
+| `$6389–$63C8`, обработка ловушек | [basic-trap-dispatch.mjs](../../src/rom/basic-trap-dispatch.mjs), 280 этапов; [pop-hl-return.mjs](../../src/rom/pop-hl-return.mjs), 4096 комбинаций и 176 граничных | Реальные IRQ, обработчики и переполнение; [#3498](http://localhost:8080/work_packages/3498) |
 | `$63C9–$63E2`, RESTORE | [basic-restore.mjs](../../src/rom/basic-restore.mjs), 140 этапов и повторные чтения | BIOS подготовлен, экран не проверен; [#3467](http://localhost:8080/work_packages/3467) |
 | `$63E3–$6423`, STOP/END | [basic-stop-end.mjs](../../src/rom/basic-stop-end.mjs), 336 этапов и связанная проверка | Каналы, устройства, вывод и полный CONT; [#3470](http://localhost:8080/work_packages/3470) |
 | `$6424–$643D`, CONT/TRON/TROFF | [basic-cont-tron.mjs](../../src/rom/basic-cont-tron.mjs), [trace-on.mjs](../../src/rom/trace-on.mjs), [trace-off.mjs](../../src/rom/trace-off.mjs), выборочные и граничные случаи | Полный STOP→CONT, трассировка и IRQ; [#3470](http://localhost:8080/work_packages/3470) |
@@ -550,17 +550,17 @@
 |---|---|---|
 | `$6CFB–$6D02`, позиция канала | [channel-position.mjs](../../src/rom/channel-position.mjs), 36 сравнений | Полные файловые цепочки; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6D03–$6D47`, LOC/LOF/EOF/FPOS | [basic-file-functions.mjs](../../src/rom/basic-file-functions.mjs), 408 этапов | Хуки, файлы и ошибки за границами; [#3503](http://localhost:8080/work_packages/3503) |
-| `$6D48–$6D54`, непосредственная команда | [basic-direct-statement-entry.mjs](../../src/rom/basic-direct-statement-entry.mjs), 32 этапа и связанный dispatch | BIOS, закрытие, ошибка |
+| `$6D48–$6D54`, непосредственная команда | [basic-direct-statement-entry.mjs](../../src/rom/basic-direct-statement-entry.mjs), 32 этапа и связанный dispatch | BIOS, закрытие, ошибка; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6D55–$6D7A`, перенаправление | [basic-channel-redirection.mjs](../../src/rom/basic-channel-redirection.mjs), 216 этапов; [channel-byte.mjs](../../src/rom/channel-byte.mjs), 1024 сочетания | Полный разбор, устройства, ошибки; [#3503](http://localhost:8080/work_packages/3503) |
-| `$6D7B–$6D82`, закрытие канала | [close-basic-channel.mjs](../../src/rom/close-basic-channel.mjs), часть 96 сравнений | Дисковые хуки и диспетчер |
+| `$6D7B–$6D82`, закрытие канала | [close-basic-channel.mjs](../../src/rom/close-basic-channel.mjs), часть 96 сравнений | Дисковые хуки и диспетчер; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6D83–$6DC5`, начало ввода | [basic-file-input-start.mjs](../../src/rom/basic-file-input-start.mjs), 240 этапов | GETYPR, поиск переменной и чтение; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6DC6–$6E0C`, разбор ввода | [basic-file-input-scan.mjs](../../src/rom/basic-file-input-scan.mjs), 192 этапа и 864 связанных сравнения | Реальное устройство и завершение поля; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6E0D–$6E6A`, завершение ввода | [basic-file-input-finish.mjs](../../src/rom/basic-file-input-finish.mjs), 408 этапов | H_BAKU, диск, полное преобразование и присваивание; [#3503](http://localhost:8080/work_packages/3503) |
-| `$6E6B–$6E91`, ошибка файла | [file-error-dispatch.mjs](../../src/rom/file-error-dispatch.mjs), 200 случаев до `$406F` | Общий обработчик, сообщение и закрытие файлов |
+| `$6E6B–$6E91`, ошибка файла | [file-error-dispatch.mjs](../../src/rom/file-error-dispatch.mjs), 200 случаев до `$406F` | Общий обработчик, сообщение и закрытие файлов; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6E92–$6F14`, BLOAD/BSAVE | [basic-binary-load-save.mjs](../../src/rom/basic-binary-load-save.mjs), 576 этапов и 24 связанных варианта BLOAD до границ | Реальные носители, ошибки, хуки и запуск загруженного кода; [#3501](http://localhost:8080/work_packages/3501) |
-| `$6F15–$6F75`, имя устройства | [basic-device-name-start.mjs](../../src/rom/basic-device-name-start.mjs), [basic-device-name-match.mjs](../../src/rom/basic-device-name-match.mjs), этапные и связанные случаи | Хуки заменены RET; реальные расширения и длины |
+| `$6F15–$6F75`, имя устройства | [basic-device-name-start.mjs](../../src/rom/basic-device-name-start.mjs), [basic-device-name-match.mjs](../../src/rom/basic-device-name-match.mjs), этапные и связанные случаи | Хуки заменены RET; реальные расширения и длины; [#3503](http://localhost:8080/work_packages/3503), [#3505](http://localhost:8080/work_packages/3505) |
 | `$6F76–$6F8E`, имена и указатели | [Данные ROM](../rom-data.md): CAS/LPT/CRT/GRP и указатели | Связать с полным вызовом устройств; не процедуры |
-| `$6F8F–$6FB6`, диспетчер устройства | [basic-device-dispatch.mjs](../../src/rom/basic-device-dispatch.mjs), 240 случаев до устройств | Реальные I/O и хуки |
+| `$6F8F–$6FB6`, диспетчер устройства | [basic-device-dispatch.mjs](../../src/rom/basic-device-dispatch.mjs), 240 случаев до устройств | Реальные I/O и хуки; [#3503](http://localhost:8080/work_packages/3503), [#3505](http://localhost:8080/work_packages/3505) |
 | `$6FB7–$7013`, запись кассеты | [basic-tape-save.mjs](../../src/rom/basic-tape-save.mjs), 552 этапа | Кассетный BIOS, носитель, ошибки и IRQ; [#3501](http://localhost:8080/work_packages/3501) |
 
 `$6D00`, `$6D89`, `$6E00` — части инструкций; `$6D5F/$6E97/$6EA2/$6EB0/$6ED6/$6EE2/$6FBF` — параметры SYNCHR, не самостоятельные процедуры.
@@ -580,7 +580,7 @@
 | `$710D–$715C`, заголовок кассеты | [basic-tape-header.mjs](../../src/rom/basic-tape-header.mjs), 432 этапа | BIOS, кассета и ошибки; [#3501](http://localhost:8080/work_packages/3501) |
 | `$715D–$7181`, чтение программы | [basic-tape-program-read.mjs](../../src/rom/basic-tape-program-read.mjs), 144 этапа | Реальный носитель и сквозное чтение; [#3501](http://localhost:8080/work_packages/3501) |
 | `$7182–$7195`, `$71A2–$71B5`, `$71C7–$71DA`, таблицы GRP/CRT/CAS | [Данные ROM](../rom-data.md), указатели устройств | Выполнение обработчиков отдельно |
-| `$7196–$71A1`, `$71B6–$71C6`, экранное устройство | [basic-screen-device.mjs](../../src/rom/basic-screen-device.mjs), 144 этапа и 1024 сравнения ветвления | GRPPRT, CHPUT, ошибки и имя за границей |
+| `$7196–$71A1`, `$71B6–$71C6`, экранное устройство | [basic-screen-device.mjs](../../src/rom/basic-screen-device.mjs), 144 этапа и 1024 сравнения ветвления | GRPPRT, CHPUT, ошибки и имя за границей; [#3473](http://localhost:8080/work_packages/3473), [#3503](http://localhost:8080/work_packages/3503) |
 | `$71DB–$7229`, открытие/закрытие кассеты | [basic-tape-channel-open-close.mjs](../../src/rom/basic-tape-channel-open-close.mjs), 264 этапа | Реальный поиск, BIOS, запись, носитель, хуки; [#3501](http://localhost:8080/work_packages/3501) |
 | `$722A–$7280`, обмен каналом | [basic-tape-channel-io.mjs](../../src/rom/basic-tape-channel-io.mjs), 408 этапов и 40 связанных сравнений | Реальная запись блока; [#3501](http://localhost:8080/work_packages/3501) |
 | `$7281–$72A5`, буфер кассеты | [basic-tape-buffer.mjs](../../src/rom/basic-tape-buffer.mjs), 96 этапов | Перекрытия со стеком, карты памяти, полный обмен; [#3501](http://localhost:8080/work_packages/3501) |
@@ -593,11 +593,11 @@
 
 | Диапазон / роль | Перенос и свидетельство | Остаток |
 |---|---|---|
-| `$72F8–$7303`, регистры вывода | [restore-output-registers.mjs](../../src/rom/restore-output-registers.mjs), 1024 сочетания и 76 граничных | TAPOON и IRQ |
-| `$7304–$7322`, завершение принтера | [end-printer-output.mjs](../../src/rom/end-printer-output.mjs), [end-printer-output-resume.mjs](../../src/rom/end-printer-output-resume.mjs), 60 и 36 сравнений | Настоящий принтер и ошибки |
-| `$7323–$7330`, ошибка и новая строка | [basic-error-output.mjs](../../src/rom/basic-error-output.mjs), [basic-newline-output.mjs](../../src/rom/basic-newline-output.mjs), проверки позиции и CRLF | Настоящий H_CRDO и экран во всех путях |
-| `$7331–$7346`, позиция вывода | [reset-basic-output-position.mjs](../../src/rom/reset-basic-output-position.mjs), 40 этапов | Файловое устройство и BIOS |
-| `$7347–$7366`, INKEY$ | [basic-inkey.mjs](../../src/rom/basic-inkey.mjs), 144 этапа и 18 BIOS-входов | Реальная клавиатура и полный BIOS |
+| `$72F8–$7303`, регистры вывода | [restore-output-registers.mjs](../../src/rom/restore-output-registers.mjs), 1024 сочетания и 76 граничных | TAPOON и IRQ; [#3501](http://localhost:8080/work_packages/3501) |
+| `$7304–$7322`, завершение принтера | [end-printer-output.mjs](../../src/rom/end-printer-output.mjs), [end-printer-output-resume.mjs](../../src/rom/end-printer-output-resume.mjs), 60 и 36 сравнений | Настоящий принтер и ошибки; [#3503](http://localhost:8080/work_packages/3503) |
+| `$7323–$7330`, ошибка и новая строка | [basic-error-output.mjs](../../src/rom/basic-error-output.mjs), [basic-newline-output.mjs](../../src/rom/basic-newline-output.mjs), проверки позиции и CRLF | Настоящий H_CRDO и экран во всех путях; [#3477](http://localhost:8080/work_packages/3477) |
+| `$7331–$7346`, позиция вывода | [reset-basic-output-position.mjs](../../src/rom/reset-basic-output-position.mjs), 40 этапов | Файловое устройство и BIOS; [#3477](http://localhost:8080/work_packages/3477), [#3503](http://localhost:8080/work_packages/3503) |
+| `$7347–$7366`, INKEY$ | [basic-inkey.mjs](../../src/rom/basic-inkey.mjs), 144 этапа и 18 BIOS-входов | Реальная клавиатура и полный BIOS; [#3491](http://localhost:8080/work_packages/3491) |
 | `$7367–$7373`, вывод символа | [basic-character-output.mjs](../../src/rom/basic-character-output.mjs), 96 этапов и 32 связанных | OUTDO/ISFLIO подменены; [#3477](http://localhost:8080/work_packages/3477) |
 | `$7374–$73B6`, ввод строки из файла | [basic-file-line-input.mjs](../../src/rom/basic-file-line-input.mjs), 264 этапа | Реальный источник, закрытие и ошибки; [#3503](http://localhost:8080/work_packages/3503) |
 | `$73B7–$73E3`, MOTOR/SOUND | [basic-motor-sound.mjs](../../src/rom/basic-motor-sound.mjs), 432 этапа и 14 связанных SOUND до модели PSG | Реальное устройство, звук, ошибки, хуки; [#3486](http://localhost:8080/work_packages/3486) |
@@ -621,7 +621,7 @@
 | `$7754–$7757`, константа PAL | [Данные ROM](../rom-data.md), 12000 single | Данные, не процедура |
 | `$7758–$7765`, PUT/GET | [basic-put-get-entry.mjs](../../src/rom/basic-put-get-entry.mjs), 96 этапов | Файловые и графические вызовы; ветвь SPRITE: [#3485](http://localhost:8080/work_packages/3485), файловая ветвь: [#3503](http://localhost:8080/work_packages/3503) |
 | `$7766–$77A4`, LOCATE | [basic-locate.mjs](../../src/rom/basic-locate.mjs), 270 этапов и 3 случая с BIOS POSIT | Третий аргумент, VRAM и положение курсора; [#3473](http://localhost:8080/work_packages/3473) |
-| `$77A5–$77D3`, команды ловушек | [basic-trap-statements.mjs](../../src/rom/basic-trap-statements.mjs), 144 этапа и 128 связанных | Реальные IRQ и устройства |
+| `$77A5–$77D3`, команды ловушек | [basic-trap-statements.mjs](../../src/rom/basic-trap-statements.mjs), 144 этапа и 128 связанных | Реальные IRQ и устройства; [#3498](http://localhost:8080/work_packages/3498), [#3500](http://localhost:8080/work_packages/3500) |
 | `$77D4–$780F`, клавиатурные ловушки | [basic-key-traps.mjs](../../src/rom/basic-key-traps.mjs), 231 этап | Реальная клавиатура и обработчики IRQ; [#3491](http://localhost:8080/work_packages/3491) |
 | `$7810–$782F`, `$7838–$785B`, ON-события | [basic-on-trap-parse.mjs](../../src/rom/basic-on-trap-parse.mjs), 176 этапов | H_ONGO, выражение, реальные события; [#3500](http://localhost:8080/work_packages/3500) |
 | `$7830–$7837`, возвраты | [parse-option-returns.mjs](../../src/rom/parse-option-returns.mjs), 2048 выборок стека/F | Физические флаги Z80 и все сочетания |
@@ -629,10 +629,10 @@
 | `$786C–$78A5`, KEY LIST | [basic-key-list.mjs](../../src/rom/basic-key-list.mjs), 468 этапов | Экранный вывод и BIOS; [#3491](http://localhost:8080/work_packages/3491) |
 | `$78A6–$78D6`, выбор клавиши | [basic-key-selection.mjs](../../src/rom/basic-key-selection.mjs), 189 этапов и 16 связанных | Выражение и клавиатура; [#3491](http://localhost:8080/work_packages/3491) |
 | `$78D7–$78FF`, назначение клавиши | [basic-key-assignment.mjs](../../src/rom/basic-key-assignment.mjs), 240 этапов | Настоящий FNKSB и ошибки; [#3491](http://localhost:8080/work_packages/3491) |
-| `$7BCB–$7C07`, доступ к VRAM | [basic-vram-access.mjs](../../src/rom/basic-vram-access.mjs), 320 этапов и выборочные VPOKE/VPEEK | Реальные режимы, CHGMOD, тайминги и выражения |
+| `$7BCB–$7C07`, доступ к VRAM | [basic-vram-access.mjs](../../src/rom/basic-vram-access.mjs), 320 этапов и выборочные VPOKE/VPEEK | Реальные режимы, CHGMOD, тайминги и выражения; [#3475](http://localhost:8080/work_packages/3475) |
 | `$7C08–$7C15`, байтовый аргумент | [basic-byte-argument-bound.mjs](../../src/rom/basic-byte-argument-bound.mjs), 288 сравнений и все пары байтов логической проверки | Выражение, ошибки и хуки |
-| `$7C16–$7C75`, хуки расширений | [basic-extension-hooks.mjs](../../src/rom/basic-extension-hooks.mjs), 152 этапа и 38 связанных сравнений с RET-хуками | Настоящие расширения, слоты и ошибки |
-| `$7C76–$7C8E`, начало инициализации | [basic-init-start.mjs](../../src/rom/basic-init-start.mjs), 24 этапа и 3 случая до INIT32 | Холодный запуск, отсутствие RAM и IRQ |
+| `$7C16–$7C75`, хуки расширений | [basic-extension-hooks.mjs](../../src/rom/basic-extension-hooks.mjs), 152 этапа и 38 связанных сравнений с RET-хуками | Настоящие расширения, слоты и ошибки; [#3505](http://localhost:8080/work_packages/3505) |
+| `$7C76–$7C8E`, начало инициализации | [basic-init-start.mjs](../../src/rom/basic-init-start.mjs), 24 этапа и 3 случая до INIT32 | Холодный запуск, отсутствие RAM и IRQ; [#3709](http://localhost:8080/work_packages/3709), [#3439](http://localhost:8080/work_packages/3439) |
 | `$7C8F–$7C9F`, системные переменные | [basic-init-system-variables.mjs](../../src/rom/basic-init-system-variables.mjs), 48 этапов | Полноценные слоты и аппаратура; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
 | `$7CA0–$7CCE`, переменные | [basic-init-variables.mjs](../../src/rom/basic-init-variables.mjs), 48 этапов | Выделение каналов и границы памяти; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
 | `$7CCF–$7D13`, старт | [basic-init-startup.mjs](../../src/rom/basic-init-startup.mjs), 240 этапов | VDP/PSG, заставка, прерывания и холодный старт; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
@@ -649,7 +649,7 @@
 | `$7D14–$7D28`, продолжение загрузки | [basic-boot-resume.mjs](../../src/rom/basic-boot-resume.mjs), 96 этапов | Расширения и холодная загрузка; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
 | `$7D29–$7D5C`, начальный экран | [basic-boot-display.mjs](../../src/rom/basic-boot-display.mjs), 288 этапов до границ | VDP, вывод и ошибки; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
 | `$7D5D–$7D70`, поиск RAM | [basic-ram-probe.mjs](../../src/rom/basic-ram-probe.mjs), 96 сравнений и 96 связанных | Полный проход, все слоты и IRQ; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
-| `$7D71–$7D74`, следующая страница | [ram-search-next-page.mjs](../../src/rom/ram-search-next-page.mjs), выборочные H/флаги | Холодный старт и граница слотов |
+| `$7D71–$7D74`, следующая страница | [ram-search-next-page.mjs](../../src/rom/ram-search-next-page.mjs), выборочные H/флаги | Холодный старт и граница слотов; [#3709](http://localhost:8080/work_packages/3709), [#3439](http://localhost:8080/work_packages/3439) |
 | `$7D75–$7DBD`, поиск расширений | [basic-init-extension-scan.mjs](../../src/rom/basic-init-extension-scan.mjs), 264 этапа | Реальные ROM расширений, вторичные слоты, косвенные вызовы, IRQ; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
 | `$7DBE–$7E19`, завершение расширений | [basic-extension-boot-finish.mjs](../../src/rom/basic-extension-boot-finish.mjs), 240 этапов | Расширения, слоты, IRQ и холодный старт; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
 | `$7E1A–$7E29`, чтение слота | [basic-expansion-slot-read.mjs](../../src/rom/basic-expansion-slot-read.mjs), 48 случаев до двух RDSLT | Реальные BIOS-чтения и переключения слотов; [#3439](http://localhost:8080/work_packages/3439) |
@@ -657,13 +657,13 @@
 | `$7E4B–$7E6A`, MAX FILES | [basic-max-files.mjs](../../src/rom/basic-max-files.mjs), 98 сравнений | Закрытие каналов и ошибки; [#3503](http://localhost:8080/work_packages/3503) |
 | `$7E6B–$7ED7`, выделение каналов | [basic-channel-allocation-start.mjs](../../src/rom/basic-channel-allocation-start.mjs), [basic-channel-allocation-finish.mjs](../../src/rom/basic-channel-allocation-finish.mjs), этапные и 7 связанных путей с JS DCOMPR | Файловые устройства, нехватка памяти и полные MAX FILES; [#3503](http://localhost:8080/work_packages/3503) |
 | `$7ED8–$7F26`, приветствие | [Данные ROM](../rom-data.md), строки версии | Реальный вывод при холодном старте |
-| `$7F27–$7F32`, первичный слот | [bios-primary-access.mjs](../../src/core/bios-primary-access.mjs), 64 сравнения в нерасширенных RAM-слотах | IRQ, устройства, самомодификация |
-| `$7F33–$7F40`, вызов слота | [bios-primary-call.mjs](../../src/core/bios-primary-call.mjs), 32 сравнения | Произвольные вызываемые процедуры, расширенные слоты, IRQ |
+| `$7F27–$7F32`, первичный слот | [bios-primary-access.mjs](../../src/core/bios-primary-access.mjs), 64 сравнения в нерасширенных RAM-слотах | IRQ, устройства, самомодификация; [#3439](http://localhost:8080/work_packages/3439) |
+| `$7F33–$7F40`, вызов слота | [bios-primary-call.mjs](../../src/core/bios-primary-call.mjs), 32 сравнения | Произвольные вызываемые процедуры, расширенные слоты, IRQ; [#3439](http://localhost:8080/work_packages/3439) |
 | `$7F41–$7F92`, `$7F99–$7FB6`, образ RAM | [Данные ROM](../rom-data.md), локально проверено копирование 144 байтов образа | Потребители не подтверждены этим тестом WebMSX |
-| `$7F93–$7F98`, шаблоны MAXUPD/MINUPD | [basic-graphics-vector.mjs](../../src/rom/basic-graphics-vector.mjs), 48 сравнений и 16 LINE | Изменение кода и реальный вывод |
-| `$7FB7–$7FBD`, пустое имя | [empty-device-name.mjs](../../src/rom/empty-device-name.mjs), 1024 A/F с фиксированным B и дополнительно 2048 сравнений всех B × 4 A × 2 F | IRQ, слоты и хуки |
-| `$7FBE–$7FCA`, расширенный доступ | [bios-expanded-access.mjs](../../src/core/bios-expanded-access.mjs), 160 случаев только `$0123`/RAM | Другие адреса, устройства и IRQ |
-| `$7FCB–$7FDD`, выбор расширения | [bios-expanded-select.mjs](../../src/core/bios-expanded-select.mjs), 80 случаев | Полные RDSLT/WRSLT и IRQ |
+| `$7F93–$7F98`, шаблоны MAXUPD/MINUPD | [basic-graphics-vector.mjs](../../src/rom/basic-graphics-vector.mjs), 48 сравнений и 16 LINE | Изменение кода и реальный вывод; [#3482](http://localhost:8080/work_packages/3482) |
+| `$7FB7–$7FBD`, пустое имя | [empty-device-name.mjs](../../src/rom/empty-device-name.mjs), 1024 A/F с фиксированным B и дополнительно 2048 сравнений всех B × 4 A × 2 F | IRQ, слоты и хуки; [#3503](http://localhost:8080/work_packages/3503) |
+| `$7FBE–$7FCA`, расширенный доступ | [bios-expanded-access.mjs](../../src/core/bios-expanded-access.mjs), 160 случаев только `$0123`/RAM | Другие адреса, устройства и IRQ; [#3439](http://localhost:8080/work_packages/3439) |
+| `$7FCB–$7FDD`, выбор расширения | [bios-expanded-select.mjs](../../src/core/bios-expanded-select.mjs), 80 случаев | Полные RDSLT/WRSLT и IRQ; [#3439](http://localhost:8080/work_packages/3439) |
 | `$7FDE–$7FFF`, заполнение | [Данные ROM](../rom-data.md), нули PAL | Не процедуры |
 
 `$7D00` — середина инструкции; `$7E4C/$7E4E` — параметры SYNCHR, не самостоятельные процедуры.
@@ -678,7 +678,7 @@
 | `$791B–$793F`, функция PLAY | [basic-play-function.mjs](../../src/rom/basic-play-function.mjs), 384 этапа до вызовов | Реальная очередь, звук, IRQ; [#3483](http://localhost:8080/work_packages/3483) |
 | `$7940–$7959`, `$7966–$7968`, STICK/STRIG | [basic-stick-trig.mjs](../../src/rom/basic-stick-trig.mjs), 168 сравнений и 24 перехода runtime→BIOS | Реальный ввод и возврат; [#3495](http://localhost:8080/work_packages/3495) |
 | `$795A–$7965`, `$7969–$797F`, PAD/PDL | [basic-pad-pdl.mjs](../../src/rom/basic-pad-pdl.mjs), 480 этапов до GTPAD/GTPDL | Реальные устройства и ошибки; [#3495](http://localhost:8080/work_packages/3495) |
-| `$7980–$79CB`, COLOR | [basic-color-statement.mjs](../../src/rom/basic-color-statement.mjs), 180 этапов, связанные случаи и 6 вариантов с BIOS CHGCLR | VDP/VRAM не сравнивались |
+| `$7980–$79CB`, COLOR | [basic-color-statement.mjs](../../src/rom/basic-color-statement.mjs), 180 этапов, связанные случаи и 6 вариантов с BIOS CHGCLR | VDP/VRAM не сравнивались; [#3473](http://localhost:8080/work_packages/3473) |
 
 `$7912/$799B/$79B0` — параметры SYNCHR, `$7967` — часть операнда JP; не самостоятельные процедуры.
 
