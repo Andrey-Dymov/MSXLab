@@ -1,3 +1,4 @@
+import { selectBasicVariableType } from './basic-variable-type-select.mjs';
 import { scanBasicVariableName } from './basic-variable-name-scan.mjs';
 import { stepBasicCopyNumericValue } from './basic-copy-numeric-value.mjs';
 import { stepBasicVariableValue } from './basic-variable-value.mjs';
@@ -30,6 +31,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x2f99,0x2f9c,0x2f9e].includes(s.pc))s=storeBasicIntegerDac(memory,s);
     else if([0x4e41,0x4e42,0x4e44,0x4e4b,0x4e4f,0x4e53,0x4e56,0x4e58,0x4e62].includes(s.pc))s=stepBasicVarptr(memory,s,options);
     else if([0x2eef,0x2ef2,0x2ef3,0x2ef7,0x2efe,0x2f05,0x2f08,0x2f0d,0x2f10,0x2f13].includes(s.pc))s=stepBasicCopyNumericValue(memory,s);
+    else if(s.pc===0x5ec5)s=selectBasicVariableType(memory,s,options);
     else if([0x5ea4,0x5ea9,0x5eac].includes(s.pc))s=scanBasicVariableName(memory,s,options);
     else if([0x4e9b,0x4e9e,0x4ea7].includes(s.pc))s=stepBasicVariableValue(memory,s);
     else if(s.pc===0x4e15||s.pc===0x4e64)s=dispatchBasicSystemFunction(memory,s);
