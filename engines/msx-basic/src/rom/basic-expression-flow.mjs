@@ -1,6 +1,8 @@
 import { stepBasicSmallEntries } from './basic-small-entries.mjs';
 import { dispatchBasicStatement } from './basic-statement-dispatch.mjs';
 import { stepBasicIntegerOverflow } from './basic-integer-overflow.mjs';
+import { stepBasicInputStart } from './basic-input-start.mjs';
+import { stepBasicInputAssignment } from './basic-input-assignment.mjs';
 import { stepBasicProgramEndErrorEntry } from './basic-program-end-error-entry.mjs';
 import { stepBasicIntegerSubtract } from './basic-integer-subtract.mjs';
 import { stepBasicOnGoto } from './basic-on-goto.mjs';
@@ -523,6 +525,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6787,0x6790,0x6794,0x67a4,0x67a8,0x67ac,0x67b4,0x67b7,0x67bf].includes(s.pc))s=stepBasicStringConcat(memory,s);
     else if([0x490d,0x4910,0x4913,0x4914,0x4916,0x4917,0x4921,0x4928,0x492e,0x4936,0x4938,0x493f,0x4943,0x4946,0x494e,0x494f,0x4950,0x4958].includes(s.pc))s=stepBasicOnGoto(memory,s);
     else if([0x49e5,0x49e8,0x49ee,0x49f4,0x49f5,0x49f9,0x49fc,0x49fd,0x4a0c,0x4a0e,0x4a11,0x4a14,0x4a1d].includes(s.pc))s=stepBasicIf(memory,s);
+    else if([0x4b6c,0x4b75,0x4b7b,0x4b83,0x4b85,0x4b89,0x4b8b,0x4b8f,0x4b9b,0x4b9f,0x4ba4,0x4ba5].includes(s.pc))s=stepBasicInputStart(memory,s);
+    else if([0x4baa,0x4bac,0x4baf,0x4bb9,0x4bc0,0x4bc3,0x4bd1,0x4bd4,0x4bd8,0x4bdc,0x4beb,0x4bee,0x4bf1,0x4bfd,0x4bfe,0x4c05,0x4c07,0x4c0e,0x4c11,0x4c21,0x4c25,0x4c2b].includes(s.pc))s=stepBasicInputAssignment(memory,s);
     else if([0x4c40,0x4c43,0x4c57,0x4c58].includes(s.pc))s=stepBasicReadScan(memory,s);
     else if([0x67c7,0x67c8].includes(s.pc))s=copyBasicStringBytes(memory,s);
     else if([0x67ff,0x6803,0x6806,0x680b,0x680f,0x6812,0x681b,0x681e,0x6821].includes(s.pc))s=stepBasicStringCharacter(memory,s);
