@@ -1,3 +1,4 @@
+import { stepBasicStringSliceArguments } from './basic-string-slice-arguments.mjs';
 import { stepBasicStringSlice } from './basic-string-slice.mjs';
 import { stepBasicStringRepeatArguments } from './basic-string-repeat-arguments.mjs';
 import { stepBasicStringFill } from './basic-string-fill.mjs';
@@ -305,7 +306,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x5795)s=negateBasicMusicNumber(memory,s);
     else if([0x5719,0x571c,0x572f,0x5732,0x5757].includes(s.pc))s=stepBasicMusicNumber(memory,s);
     else if(s.pc===0x67d0)s=beginBasicCheckedStringFree(memory,s);
-    else if(s.pc===0x67d3){if(!options.onFreeHook&&memory.read(0xff9d)!==0xc9)return s;s=freeBasicString(memory,s,options);}
+    else if([0x67d3,0x67d6,0x67d7,0x67ee].includes(s.pc)){if(!options.onFreeHook&&memory.read(0xff9d)!==0xc9)return s;s=freeBasicString(memory,s,options);}
     else if(s.pc===0x2edf)s=readBasicFourBytes(memory,s);
     else if([0x566c,0x5673,0x5679,0x567c,0x567f,0x568c].includes(s.pc))s=beginBasicMusicString(memory,s);
     else if([0x569f,0x56a2,0x56a5,0x56ac,0x56ae,0x56b1,0x56b9,0x56ca,0x56d3,0x56d9,0x56dc,0x56df,0x56e0,0x56e2].includes(s.pc))s=stepBasicMusicDispatch(memory,s);
@@ -416,6 +417,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x67c7,0x67c8].includes(s.pc))s=copyBasicStringBytes(memory,s);
     else if([0x67ff,0x6803,0x6806,0x680b,0x680f,0x6812,0x681b,0x681e,0x6821].includes(s.pc))s=stepBasicStringCharacter(memory,s);
     else if([0x6829,0x682a,0x682c,0x682f,0x6832,0x6835,0x6837,0x683a,0x683f,0x6841].includes(s.pc))s=stepBasicStringRepeatArguments(memory,s);
+    else if([0x68e3,0x68e6].includes(s.pc))s=stepBasicStringSliceArguments(memory,s);
     else if([0x6861,0x6864,0x6865,0x6868,0x6869,0x6870,0x6876,0x6886,0x688a,0x688e,0x6891,0x6894].includes(s.pc))s=stepBasicStringSlice(memory,s);
     else if([0x6844,0x6848,0x684b,0x684d,0x6852].includes(s.pc))s=stepBasicStringFill(memory,s);
     else if(s.pc===0x6825){s.bc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;s.pc=0x6654;}

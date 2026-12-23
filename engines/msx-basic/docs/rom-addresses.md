@@ -153,7 +153,8 @@
 | `6825–6828` | [basic-expression-flow.mjs](../src/rom/basic-expression-flow.mjs) | Завершение временного дескриптора: 84 связанных случая OCT$, HEX$, BIN$ сверены с WebMSX до возврата. |
 | `6829–6843` | [basic-string-repeat-arguments.mjs](../src/rom/basic-string-repeat-arguments.mjs) | 240 сравнений отдельных этапов и 8 сквозных проверок STRING$ с числовым и строковым аргументом, включая пустую строку; регистры и RAM сверены с WebMSX. |
 | `6844–6860` | [basic-string-fill.mjs](../src/rom/basic-string-fill.mjs) | 140 проверок этапов и 36 связанных проверок SPACE$ с WebMSX, включая ошибку диапазона. STRING$ дополнительно проверен сквозными сценариями разбора аргументов. |
-| `6861–6899` | [basic-string-slice.mjs](../src/rom/basic-string-slice.mjs) | 336 сравнений отдельных этапов LEFT$/RIGHT$ с WebMSX, включая перекрывающиеся инструкции; полная цепочка пока не проверена. |
+| `6861–6899` | [basic-string-slice.mjs](../src/rom/basic-string-slice.mjs) | 336 сравнений этапов и 96 связанных проверок LEFT$/RIGHT$ с WebMSX: текст, регистры и RAM, временные и постоянные дескрипторы. |
+| `68E3–68EA` | [basic-string-slice-arguments.mjs](../src/rom/basic-string-slice-arguments.mjs) | 56 сравнений этапов с WebMSX; проверено также в 96 связанных сценариях LEFT$/RIGHT$. |
 | `6557–65B5` | [basic-next-value.mjs](../src/rom/basic-next-value.mjs) | 420 сравнений с WebMSX: числовые ветви NEXT и проверка завершения; регистры и вся RAM. Арифметические процедуры проверяются отдельно. |
 | `6527–6556, 65B6–65C7` | [basic-next-start.mjs](../src/rom/basic-next-start.mjs) | 252 сравнения с WebMSX: поиск FOR, выбор типа и переход NEXT; регистры и вся RAM. Арифметика цикла остаётся границей. |
 | `64EC–6526` | [basic-clear-memory.mjs](../src/rom/basic-clear-memory.mjs) | 140 сравнений с WebMSX: границы памяти CLEAR, инициализация и ошибка нехватки места; регистры и вся RAM. Вызовы инициализации и поиска остаются границами. |
