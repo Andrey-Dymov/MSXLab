@@ -1,8 +1,9 @@
+import { getBasicCharacter } from './get-basic-character.mjs';
 import { getValueType } from './value-type.mjs';
 
 // FIN decimal point and type-conversion wrapper: $334F–$3361, $3377–$3385.
 // Calls into the separately translated numeric conversion routines are yielded.
-export function stepBasicNumberFraction(memory, registers) {
+export function stepBasicNumberFraction(memory, registers, { onCharacterHook } = {}) {
   const s = { ...registers };
   for (const [name,max] of [['pc',65535],['sp',65535],['hl',65535],['bc',65535],['de',65535],['a',255],['f',255]])
     if (!Number.isInteger(s[name]) || s[name]<0 || s[name]>max) throw new RangeError(`${name} out of range`);
@@ -21,6 +22,12 @@ export function stepBasicNumberFraction(memory, registers) {
     }
     case 0x3358:
       s.a=read(0xf7f6);s.f=logical(s.a);if(s.a===0)s.de&=0x00ff;s.pc=0x32b3;return s;
+    case 0x3370:s.f=logical(s.a);
+    case 0x3371:push(0x3374);s.pc=0x3377;return s;
+    case 0x3374:
+      push(0x3375);Object.assign(s,getBasicCharacter(memory,s,{advance:true,onCharacterHook}));
+      if(s.pc!==0x3375)throw new Error('CHRGTR changed return address');
+      s.pc=0x331e;return s;
     case 0x3377:
       push(s.hl);push(s.de);push(s.bc);push((s.a<<8)|s.f);
       if(s.f&0x40){push(0x337e);s.pc=0x2fb2;return s;}

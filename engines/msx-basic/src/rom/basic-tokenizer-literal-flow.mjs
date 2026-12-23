@@ -1,3 +1,5 @@
+import { stepBasicDoubleToSingle } from './basic-double-to-single.mjs';
+import { storeBasicIntegerDac } from './basic-store-integer-dac.mjs';
 import { convertBasicNumberOverflow } from './basic-number-overflow-convert.mjs';
 import { stepBasicNumberRealFinish } from './basic-number-real-finish.mjs';
 import { compareBasicSingle } from './basic-single-compare.mjs';
@@ -63,11 +65,13 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0x43e0)s=tokenizeBasicCallName(memory,s,options);
     else if(s.pc===0x4406)s=processBasicApostropheToken(memory,s);
     else if(s.pc===0x28){const ret=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);if(ret===0x33a9)s=accumulateBasicIntegerDigit(memory,s);else if(ret===0x32d8)s=stepBasicNumberExponent(memory,s,options);else return s;}
-    else if([0x334f,0x3358,0x3377,0x337e,0x3382].includes(s.pc))s=stepBasicNumberFraction(memory,s);
+    else if([0x334f,0x3358,0x3370,0x3371,0x3374,0x3377,0x337e,0x3382].includes(s.pc))s=stepBasicNumberFraction(memory,s,options);
     else if([0x32f9,0x3300,0x3302].includes(s.pc))s=stepBasicNumberExponent(memory,s,options);
     else if(s.pc===0x4f47)s=stepBasicTableJumpOrSign(memory,s);
     else if(s.pc===0x303a)s=bridgeBasicNumericConversion(memory,s);
     else if(s.pc===0x3042)s=prepareBasicSingleBinary(memory,s);
+    else if([0x3053,0x2fbd,0x3752,0x2fc0].includes(s.pc))s=stepBasicDoubleToSingle(memory,s);
+    else if([0x2f99,0x2f9c,0x2f9e].includes(s.pc))s=storeBasicIntegerDac(memory,s);
     else if(s.pc===0x2fb2)s=beginBasicToSingle(memory,s);
     else if([0x2fc8,0x2fcb,0x2fcc].includes(s.pc))s=convertBasicIntegerToSingle(memory,s,options);
     else if(s.pc===0x33ce)s=convertBasicNumberOverflow(memory,s);
@@ -78,7 +82,7 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0x2f21)s=compareBasicSingle(memory,s);
     else if(s.pc===0x2e86||s.pc===0x2e8d)s=negateBasicNumber(memory,s);
     else if(s.pc===0x273c||s.pc===0x2741)s=roundBasicDecimal(memory,s);
-    else if(s.pc===0x3386)s=beginBasicNumberDigit(memory,s);
+    else if(s.pc===0x3386||s.pc===0x339d)s=beginBasicNumberDigit(memory,s);
     else if(s.pc===0x3299||s.pc===0x32b3)s=beginBasicNumberParsing(memory,s,options);
     else if(s.pc===0x4457||s.pc===0x445d)s=processBasicNumericToken(memory,s);
     else if([0x441d,0x442c,0x443a,0x4449,0x444b,0x4450].includes(s.pc))s=processBasicTokenizerLineNumber(memory,s,options);
