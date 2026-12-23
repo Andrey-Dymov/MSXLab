@@ -57,6 +57,8 @@ import { dispatchBasicDeviceOperation } from './basic-device-operation.mjs';
 import { stepBasicMusicCharacter } from './basic-music-character.mjs';
 import { stepBasicMusicNumber } from './basic-music-number.mjs';
 import { negateBasicMusicNumber } from './basic-music-negate.mjs';
+import { stepBasicMusicVariable } from './basic-music-variable.mjs';
+import { isUppercaseAscii } from './is-uppercase.mjs';
 import { stepBasicCallHandler } from './basic-call-handler.mjs';
 import { mapBasicExpansionSlot } from './basic-expansion-slot-address.mjs';
 import { readBasicExpansionSlot } from './basic-expansion-slot-read.mjs';
@@ -181,6 +183,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x4237,0x423a,0x4247,0x424a].includes(s.pc))s=finalizeBasicProgramLine(memory,s,options);
     else if([0x7e1a,0x7e1d,0x7e1e,0x7e24].includes(s.pc))s=readBasicExpansionSlot(memory,s);
     else if([0x7e2a,0x7e2d].includes(s.pc))s=mapBasicExpansionSlot(memory,s);
+    else if([0x575a,0x575d,0x5766,0x5768,0x5771,0x5773,0x5776,0x577a,0x577d,0x5780,0x5782,0x5785,0x5792].includes(s.pc))s=stepBasicMusicVariable(memory,s);
+    else if(s.pc===0x64a8){Object.assign(s,isUppercaseAscii(s.a));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x5795)s=negateBasicMusicNumber(memory,s);
     else if([0x5719,0x571c,0x572f,0x5732,0x5757].includes(s.pc))s=stepBasicMusicNumber(memory,s);
     else if([0x56e8,0x56eb,0x56ee,0x56ef,0x5709,0x570b].includes(s.pc))s=stepBasicMusicCharacter(memory,s);

@@ -212,6 +212,7 @@
 | `564A–566B` | [basic-device-operation.mjs](../src/rom/basic-device-operation.mjs) | 252 случая WebMSX: маршрутизация операции и регистры, до BIOS CALSLT. |
 | `56E8–5718` | [basic-music-character.mjs](../src/rom/basic-music-character.mjs) | 96 случаев WebMSX: чтение и возврат символа музыкальной строки, пробелы и регистр; синтез звука ещё не подключён. |
 | `5719–5759, 5795–579B` | [basic-music-number.mjs](../src/rom/basic-music-number.mjs), [basic-music-negate.mjs](../src/rom/basic-music-negate.mjs) | 400 + 80 случаев этапов и 32 сквозных случая WebMSX: числовые параметры, знак, разделители и переполнение. |
+| `575A–5794` | [basic-music-variable.mjs](../src/rom/basic-music-variable.mjs) | 104 случая этапов и 20 сквозных случаев WebMSX: имя переменной и ошибка имени до поиска значения. |
 | `7E1A–7E29` | [basic-expansion-slot-read.mjs](../src/rom/basic-expansion-slot-read.mjs) | 48 случаев WebMSX: подготовка RDSLT и обработка байта; BIOS остаётся внешней границей. |
 | `7E2A–7E4A` | [basic-expansion-slot-address.mjs](../src/rom/basic-expansion-slot-address.mjs) | 112 случаев WebMSX: номер и страница слота, в том числе расширенные слоты. 48 сквозных CALL проверены до RDSLT. |
 | `587B–5882` | [negate-hl.mjs](../src/rom/negate-hl.mjs) | 6144 комбинации HL/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
