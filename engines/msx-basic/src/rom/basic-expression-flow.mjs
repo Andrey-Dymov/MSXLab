@@ -385,7 +385,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
     else if(s.pc===0x3058)s=checkBasicStringType(memory,s);
     else if([0x3053,0x2fbd,0x3752,0x2fc0].includes(s.pc))s=stepBasicDoubleToSingle(memory,s);
-    else if(s.pc===0x2e71||s.pc===0x2ea1||s.pc===0x2eab)s=getBasicNumberSign(memory,s);
+    else if(s.pc===0x2e71||s.pc===0x2e79||s.pc===0x2ea1||s.pc===0x2eab)s=getBasicNumberSign(memory,s);
     else if([0x4fd5,0x4fd8,0x4fdc,0x4fee].includes(s.pc))s=stepBasicUsrCall(memory,s);
     else if(s.pc===0x466a)s=getBasicCharacter(memory,s,options);
     else if(s.pc===0x4666){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=getBasicCharacter(memory,s,{...options,advance:true});}
