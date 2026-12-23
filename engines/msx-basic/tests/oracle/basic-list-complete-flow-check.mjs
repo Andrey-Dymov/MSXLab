@@ -48,8 +48,9 @@ try {
   assert.equal(String.fromCharCode(...full.emitted), "10 END\r\n20 END\r\n300 END\r\n");
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
-    let actual=continueBasicExpression(memory,{pc:0x522e,a:row.input[0]??0,f:row.input.length?row.flags:(row.flags|0x40),bc:0x1234,hl:0xe100,de:0x5678,sp:0xf000});
-    const emitted=[];for(let i=0;i<1000&&[0x0018,0x014a,0x00ba].includes(actual.pc);i++){if(actual.pc===0x0018)emitted.push(actual.a);else if(actual.pc===0x014a){actual.a=0;actual.f=0x44;}actual.pc=memory.read(actual.sp)|(memory.read(actual.sp+1)<<8);actual.sp=(actual.sp+2)&65535;actual=continueBasicExpression(memory,actual);}assert.deepEqual(emitted,row.emitted);
+    const options={stopAt:[0x411e,0x411f,0x4055]};
+    let actual=continueBasicExpression(memory,{pc:0x522e,a:row.input[0]??0,f:row.input.length?row.flags:(row.flags|0x40),bc:0x1234,hl:0xe100,de:0x5678,sp:0xf000},options);
+    const emitted=[];for(let i=0;i<1000&&[0x0018,0x014a,0x00ba].includes(actual.pc);i++){if(actual.pc===0x0018)emitted.push(actual.a);else if(actual.pc===0x014a){actual.a=0;actual.f=0x44;}actual.pc=memory.read(actual.sp)|(memory.read(actual.sp+1)<<8);actual.sp=(actual.sp+2)&65535;actual=continueBasicExpression(memory,actual,options);}assert.deepEqual(emitted,row.emitted);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`lines ${row.lines}, input ${row.input}, flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
