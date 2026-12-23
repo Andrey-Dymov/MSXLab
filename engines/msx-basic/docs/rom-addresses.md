@@ -205,6 +205,7 @@
 | `5583–558B` | [store-token.mjs](../src/rom/store-token.mjs) | Часть 2048 случаев совместного теста с $5597, регистры, стек и RAM. |
 | `5597–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | Часть 2048 случаев совместного теста с $5583, все флаги WebMSX, регистры и RAM. Физические варианты Z80 для F3/F5 не проверены. |
 | `55A3–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | 1024 случая, A/F, регистры и RAM. |
+| `55A7–55DA` | [basic-call-name.mjs](../src/rom/basic-call-name.mjs) | 96 случаев WebMSX: имя CALL, разделители, ограничение 15 символов и поиск обработчика расширения; внешний вызов остаётся границей. |
 | `587B–5882` | [negate-hl.mjs](../src/rom/negate-hl.mjs) | 6144 комбинации HL/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
 | `588E–5897` | [exchange-graphics-y.mjs](../src/rom/exchange-graphics-y.mjs) | 120 сочетаний DE/GYPOS/F, регистры и RAM. Перекрытие стека с GYPOS проверено локально. |
 | `589B–58A6` | [exchange-graphics-x.mjs](../src/rom/exchange-graphics-x.mjs) | 120 сочетаний BC/GXPOS/F, регистры и RAM. Перекрытие стека с GXPOS проверено локально. |
