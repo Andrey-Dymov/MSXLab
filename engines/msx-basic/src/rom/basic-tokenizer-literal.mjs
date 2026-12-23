@@ -4,7 +4,7 @@ import { writeBasicTokenByte } from './basic-token-buffer-write.mjs';
 export function stepBasicTokenizerLiteral(memory, registers, { maxSteps=65536 } = {}) {
   const s={...registers};
   for(const [name,max] of [['pc',65535],['sp',65535],['hl',65535],['bc',65535],['de',65535],['a',255],['f',255]])if(!Number.isInteger(s[name])||s[name]<0||s[name]>max)throw new RangeError(`${name} out of range`);
-  if(![0x42e9,0x4316].includes(s.pc))throw new RangeError('Unsupported literal tokenizer entry');
+  if(![0x42e9,0x4316,0x4318].includes(s.pc))throw new RangeError('Unsupported literal tokenizer entry');
   if(!Number.isInteger(maxSteps)||maxSteps<1)throw new RangeError('maxSteps must be positive');
   const read=p=>memory.read(p&65535),write=(p,v)=>memory.write(p&65535,v&255);
   const word=p=>read(p)|(read(p+1)<<8),setWord=(p,v)=>{write(p,v);write(p+1,v>>>8);};
@@ -26,7 +26,8 @@ export function stepBasicTokenizerLiteral(memory, registers, { maxSteps=65536 } 
       v=sub(s.a,0x55);s.a=v.a;s.f=v.f;
       if(s.a!==0){s.pc=0x42c2;return s;}push((s.a<<8)|s.f);s.pc=0x430c;
     }
-    if(s.pc===0x4316){push((s.a<<8)|s.f);s.a=read(s.hl);s.hl=(s.hl+1)&65535;s.f=cp(s.a,1);
+    if(s.pc===0x4316){push((s.a<<8)|s.f);s.a=read(s.hl);s.pc=0x4318;}
+    if(s.pc===0x4318){s.hl=(s.hl+1)&65535;s.f=cp(s.a,1);
       if(s.a===1){s.a=read(s.hl);s.f=logical(s.a);s.a=1;}
       if(!(s.f&0x40)&&!emit(0x4324))return s;s.pc=0x430c;
     }

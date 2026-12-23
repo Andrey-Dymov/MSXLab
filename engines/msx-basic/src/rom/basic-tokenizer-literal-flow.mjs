@@ -6,6 +6,10 @@ import { beginBasicNormalToken } from './basic-tokenizer-normal-start.mjs';
 import { selectBasicKeywordTable } from './basic-keyword-table-start.mjs';
 import { scanBasicKeyword } from './basic-keyword-scan.mjs';
 import { processBasicKeywordMatch } from './basic-keyword-match-result.mjs';
+import { classifyBasicStatementToken } from './basic-statement-token-classify.mjs';
+import { outputBasicStatementToken } from './basic-statement-token-output.mjs';
+import { processBasicApostropheToken } from './basic-apostrophe-token.mjs';
+import { classifyBasicRadixPrefix } from './basic-radix-prefix.mjs';
 // Compose translated tokenizer stages; stops at unported statement/number
 // handling, a machine hook, an error or the caller.
 export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
@@ -20,13 +24,18 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
   for(let i=0;i<maxSteps;i++){
     if([0x42bc,0x42c2,0x42c6].includes(s.pc))s=stepBasicTokenizerBoundary(memory,s);
     else if(s.pc===0x42d9)s=classifyBasicTokenCharacter(memory,s);
-    else if(s.pc===0x42e9||s.pc===0x4316)s=stepBasicTokenizerLiteral(memory,s,options);
+    else if(s.pc===0x42e9||s.pc===0x4316||s.pc===0x4318)s=stepBasicTokenizerLiteral(memory,s,options);
     else if(s.pc===0x4326)s=beginBasicNormalToken(memory,s);
     else if(s.pc===0xff25){if(!hook(0xff25,options.onKeywordStartHook,0x4356))return s;}
     else if(s.pc===0x4356)s=selectBasicKeywordTable(memory,s);
     else if(s.pc===0x4366)s=scanBasicKeyword(memory,s,options);
     else if(s.pc===0xff2a){if(!hook(0xff2a,options.onKeywordMatchHook,0x437f))return s;}
     else if(s.pc===0x437f)s=processBasicKeywordMatch(memory,s);
+    else if([0x43a2,0x43a3,0x43a7].includes(s.pc))s=classifyBasicStatementToken(memory,s,options);
+    else if(s.pc===0xff2f){if(!hook(0xff2f,options.onStatementTokenHook,0x43a7))return s;}
+    else if(s.pc===0x43cc||s.pc===0x43dd)s=outputBasicStatementToken(memory,s);
+    else if(s.pc===0x4406)s=processBasicApostropheToken(memory,s);
+    else if(s.pc===0x44b4)s=classifyBasicRadixPrefix(memory,s,options);
     else return s;
   }
   throw new Error('BASIC tokenizer exceeded maxSteps');

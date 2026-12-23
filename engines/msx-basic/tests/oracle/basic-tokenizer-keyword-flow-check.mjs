@@ -32,11 +32,11 @@ try {
     const results=[];
     const samples=[[],[32],[34,65,34],[34,65],[34,1,65,34],...["SIN","ABS","PRINT","X","sin","?","123"].map(t=>Array.from(t,c=>c.charCodeAt(0)))];
     for (const input of samples) for (const flags of [0,0x55,0xaa,0xff]) {
-      const stack=0xf000,sentinel=0xc123;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(0xff20,0xc9);bus.write(0xff25,0xc9);bus.write(0xff2a,0xc9);for(let i=0;i<input.length;i++)bus.write(0xe100+i,input[i]);bus.write(0xe100+input.length,0);
+      const stack=0xf000,sentinel=0xc123;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(0xff20,0xc9);bus.write(0xff25,0xc9);bus.write(0xff2a,0xc9);bus.write(0xff2f,0xc9);for(let i=0;i<input.length;i++)bus.write(0xe100+i,input[i]);bus.write(0xe100+input.length,0);
       bus.write(0xf665,0xa5);bus.write(0xf664,0x5a);for(let i=0;i<32;i++)bus.write(0xf41f+i,0xa5);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=0x42b2; SP=${stack}; HL=0xe100; B=0x12; C=0x34; DE=0xe200; IX=0x9abc; IY=0xdef0; A=0x55; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
-      let cycles=0;while(!([sentinel,0x43a2,0x43a3,0x441d,0x44eb,0x406f].includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
+      let cycles=0;while(!([sentinel,0x43e0,0x44d2,0x441d,0x44eb,0x406f].includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
       if(cycles>=100000)throw new Error('Routine timeout');
       const changes=[];for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
       results.push({input,flags,before,changes,a:cpu.eval('A'),f:cpu.eval('F'),hl:cpu.eval('HL'),de:cpu.eval('DE'),sp:cpu.eval('SP'),pc:cpu.eval('PC'),b:cpu.eval('B'),c:cpu.eval('C'),ix:cpu.eval('IX'),iy:cpu.eval('IY')});
@@ -51,5 +51,5 @@ try {
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
   }
-  console.log(`ROM tokenizer keyword flow: ${rows.length} cases matched, registers and 16 KiB RAM; default H_CRUN; stopped at statement, number, no-match, error or return`);
+  console.log(`ROM tokenizer keyword flow: ${rows.length} cases matched, registers and 16 KiB RAM; default H_CRUN; stopped at CALL/radix, number, no-match, error or return`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
