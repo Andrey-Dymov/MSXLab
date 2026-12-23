@@ -52,7 +52,7 @@
 | `4B0E–4B39` | [basic-line-input.mjs](../src/rom/basic-line-input.mjs) | 210 сравнений подготовки LINE INPUT с WebMSX; BIOS INLIN и создание строки остаются границами. |
 | `479E–47CE` | [basic-run-gosub-start.mjs](../src/rom/basic-run-gosub-start.mjs) | 336 сравнений начала RUN и GOSUB с WebMSX; инициализация, поиск строки и переход остаются границами. |
 | `47CF–4820` | [basic-gosub-goto.mjs](../src/rom/basic-gosub-goto.mjs) | 270 сравнений переходов GOSUB и GOTO с WebMSX; разбор и поиск строки остаются границами. |
-| `4821–485A` | [basic-return.mjs](../src/rom/basic-return.mjs) | 210 сравнений RETURN с WebMSX; поиск кадра, хуки и сквозной вызов остаются непроверенными. |
+| `4821–485A` | [basic-return.mjs](../src/rom/basic-return.mjs) | 210 сравнений RETURN с WebMSX и 30 [связанных сценариев](../tests/oracle/basic-return-flow-check.mjs) до проверки GOSUB-кадра при штатном H_RETU; восстановление стека и полный вызов остаются непроверенными. |
 | `4601–463F` | [basic-next-statement.mjs](../src/rom/basic-next-statement.mjs) | 144 сравнения перехода к следующему оператору с WebMSX: регистры, RAM и IFF1; реальные прерывания и BIOS не проверены. |
 | `4524–4554` | [basic-for-start.mjs](../src/rom/basic-for-start.mjs) | 240 сравнений подготовки и поиска FOR с WebMSX; шесть [связанных сценариев](../tests/oracle/basic-for-preparation-flow-check.mjs) от присваивания до поиска цикла; ещё шесть [сценариев](../tests/oracle/basic-for-to-getypr-flow-check.mjs) до вызова GETYPR в BIOS. Байт $4554 также является отдельным входом следующей процедуры. |
 | `4554–458A` | [basic-for-frame.mjs](../src/rom/basic-for-frame.mjs) | 360 сравнений подготовки стека FOR с WebMSX: регистры и RAM до вызываемых процедур; полный FOR/NEXT не проверен. |
