@@ -1,3 +1,7 @@
+import { scanBasicGcArrays } from './basic-string-gc-arrays.mjs';
+import { moveBasicGcString } from './basic-string-gc-move.mjs';
+import { readBasicFourBytes } from './basic-read-four-bytes.mjs';
+import { moveBasicMemoryBackward } from './basic-memory-move-backward.mjs';
 import { beginBasicStringGarbageCollection } from './basic-string-gc-start.mjs';
 import { scanBasicGcVariables } from './basic-string-gc-variables.mjs';
 import { inspectBasicGcDescriptor } from './basic-string-gc-descriptor.mjs';
@@ -46,6 +50,10 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x51c9: case 0x51cc: case 0x51cf: case 0x51ea: case 0x5200: s=stepBasicWidth(memory,s); break;
       case 0x520e: case 0x520f: case 0x5212: case 0x5216: case 0x521b: case 0x521c: case 0x521f: case 0x5222: s=stepBasicByteOperand(memory,s,options); break;
       case 0x6611: case 0x6617: case 0x661e: case 0x6623: case 0x6625: case 0x6627: s=stepBasicStringCopyAllocation(memory,s); break;
+      case 0x2edf: s=readBasicFourBytes(memory,s); break;
+      case 0x6250: case 0x6253: s=moveBasicMemoryBackward(memory,s,options); break;
+      case 0x66fa: case 0x6719: case 0x671a: case 0x6727: case 0x6737: s=scanBasicGcArrays(memory,s,options); break;
+      case 0x6763: case 0x677d: s=moveBasicGcString(memory,s); break;
       case 0x66b6: case 0x66b9: case 0x66c7: s=beginBasicStringGarbageCollection(memory,s); break;
       case 0x66e1: case 0x66f3: case 0x66f4: s=scanBasicGcVariables(memory,s,options); break;
       case 0x6742: case 0x6743: s=inspectBasicGcDescriptor(memory,s); break;
