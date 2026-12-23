@@ -345,3 +345,54 @@
 | `$55F8–$561C`, имя устройства | [basic-device-name.mjs](../../src/rom/basic-device-name.mjs), 56 этапов | Расширения, изменяемые данные и перекрытия: [#3439](http://localhost:8080/work_packages/3439) |
 
 `$5428` — параметр SYNCHR, не процедура. Отдельная карточка RENUM поиском не найдена; связь с планом редактирования строк ещё требует уточнения без создания дубля.
+
+## Сверка устройств, PLAY и графики `$5600–$58FF`
+
+Сопоставлены реестры и [аудиты устройств](accept-556a.md), [музыки](accept-566c.md), [координат](accept-579c.md) и [LINE](accept-58a7.md). Результаты WebMSX ниже относятся к ранее выполненным выборочным проверкам; повторно тесты не запускались.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$55F8–$561C`, имя устройства | [basic-device-name.mjs](../../src/rom/basic-device-name.mjs), 56 случаев | Расширения, изменяемые данные: [#3439](http://localhost:8080/work_packages/3439) |
+| `$561D–$5649`, обработчик устройства | [basic-device-handler.mjs](../../src/rom/basic-device-handler.mjs), 336 этапов и 80 связанных случаев | BIOS подменён, реальные слоты и ошибки: [#3445](http://localhost:8080/work_packages/3445) |
+| `$564A–$566B`, операция устройства | [basic-device-operation.mjs](../../src/rom/basic-device-operation.mjs), 252 случая до CALSLT | Реальная операция устройства: [#3445](http://localhost:8080/work_packages/3445) |
+| `$566C–$569E`, начало музыки | [basic-music-start.mjs](../../src/rom/basic-music-start.mjs), этапные и 32 связанных случая | Обработчики и воспроизведение: [#3445](http://localhost:8080/work_packages/3445) |
+| `$569F–$56E7`, выбор музыкальной команды | [basic-music-dispatch.mjs](../../src/rom/basic-music-dispatch.mjs), 280 этапов и 24 связанных случая | Проверены переходы до обработчиков; сами обработчики отдельно: [#3445](http://localhost:8080/work_packages/3445) |
+| `$56E8–$5718`, символ | [basic-music-character.mjs](../../src/rom/basic-music-character.mjs), 96 случаев | Границы памяти и прерывания: [#3445](http://localhost:8080/work_packages/3445) |
+| `$5719–$5759`, `$5795–$579B`, число и знак | [basic-music-number.mjs](../../src/rom/basic-music-number.mjs), [basic-music-negate.mjs](../../src/rom/basic-music-negate.mjs), 400 и 80 этапов, 32 связанных случая | Реальные вызываемые процедуры и ошибки: [#3445](http://localhost:8080/work_packages/3445) |
+| `$575A–$5794`, переменная | [basic-music-variable.mjs](../../src/rom/basic-music-variable.mjs), 104 этапа и 20 связанных случаев | Поиск значения, преобразование, стек и вложенный разбор: [#3445](http://localhost:8080/work_packages/3445) |
+| `$579C–$57E4`, координаты | [basic-graphics-coordinates.mjs](../../src/rom/basic-graphics-coordinates.mjs), 360 этапов и 16 связанных случаев | Ошибки, хуки и устройства: [#3475](http://localhost:8080/work_packages/3475) |
+| `$57E5–$5802`, PSET/PRESET | [basic-graphics-pset.mjs](../../src/rom/basic-graphics-pset.mjs), 96 этапов и 80 связанных случаев | BIOS подменён; VDP и режимы не проверены: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5803–$584C`, POINT | [basic-graphics-point.mjs](../../src/rom/basic-graphics-point.mjs), 120 этапов и 40 связанных случаев | Чтение реального пикселя: [#3475](http://localhost:8080/work_packages/3475) |
+| `$584D–$5870`, цвет | [basic-graphics-colour.mjs](../../src/rom/basic-graphics-colour.mjs), 192 этапа совместно с `$59BC–$59C4` | SETATR и VDP за границей проверки: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5871–$587A`, `$5883–$588D`, `$5898–$589A`, разность | [basic-graphics-difference.mjs](../../src/rom/basic-graphics-difference.mjs), 375 случаев | Контексты графики и хуки: [#3475](http://localhost:8080/work_packages/3475) |
+| `$587B–$5882`, смена знака | [negate-hl.mjs](../../src/rom/negate-hl.mjs), 6144 комбинации HL/F | Зависимые графические вызовы: [#3475](http://localhost:8080/work_packages/3475) |
+| `$588E–$5897`, `$589B–$58A6`, обмен координат | [exchange-graphics-y.mjs](../../src/rom/exchange-graphics-y.mjs), [exchange-graphics-x.mjs](../../src/rom/exchange-graphics-x.mjs), по 120 случаев и 60 перекрытий X | Реальная графическая цепочка: [#3475](http://localhost:8080/work_packages/3475) |
+| `$58A7–$58C0`, начало LINE | [basic-graphics-line-start.mjs](../../src/rom/basic-graphics-line-start.mjs), 96 этапов и 12 связанных случаев | Отрисовка отдельно: [#3475](http://localhost:8080/work_packages/3475) |
+| `$58C1–$58FB`, прямоугольник | [basic-graphics-box-fill.mjs](../../src/rom/basic-graphics-box-fill.mjs), подготовка и цикл, 96 связанных случаев | BIOS заглушен; реальный VDP и VRAM: [#3475](http://localhost:8080/work_packages/3475) |
+| `$58FC–$5911`, обёртка LINE | [basic-graphics-line-wrapper.mjs](../../src/rom/basic-graphics-line-wrapper.mjs), 72 этапа совместно с `$59B4` | Рисование за границей теста: [#3475](http://localhost:8080/work_packages/3475) |
+
+Тесты с заменой BIOS не подтверждают фактическую работу VDP, PSG, дисков или расширений. Вложенный музыкальный разбор, прерывания и ошибки требуют отдельных проверок.
+
+## Сверка LINE, PAINT и CIRCLE `$5900–$5BFF`
+
+Сопоставлены реестры и аудиты [LINE](accept-58a7.md), [PAINT](accept-59c5.md), [CIRCLE](accept-5b0b.md); приведены ранее выполненные выборочные проверки, без повторного запуска.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$58FC–$5911`, обёртка LINE | [basic-graphics-line-wrapper.mjs](../../src/rom/basic-graphics-line-wrapper.mjs), 72 этапа совместно с `$59B4` | Фактическое рисование за границей: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5912–$593B`, стороны прямоугольника | [basic-graphics-line-wrapper.mjs](../../src/rom/basic-graphics-line-wrapper.mjs), 120 случаев | Фактическое рисование за границей: [#3475](http://localhost:8080/work_packages/3475) |
+| `$593C–$59B3`, линия | [basic-graphics-line-draw.mjs](../../src/rom/basic-graphics-line-draw.mjs), подготовка, выбор оси, цикл и 16 связанных случаев | Видео-BIOS заглушен; VDP и режимы: [#3475](http://localhost:8080/work_packages/3475) |
+| `$59B4–$59BB`, сдвиг DE | [shift-de-right.mjs](../../src/rom/shift-de-right.mjs), все значения DE при F=E и 6144 комбинации с RAM | Прерывания и вызывающие контексты: [#3475](http://localhost:8080/work_packages/3475) |
+| `$59BC–$59C4`, цвет | [basic-graphics-colour.mjs](../../src/rom/basic-graphics-colour.mjs), 192 случая совместно с `$584D–$5870` | Режим и настоящий вывод ошибки: [#3475](http://localhost:8080/work_packages/3475) |
+| `$59C5–$59F3`, начало PAINT | [basic-graphics-paint-start.mjs](../../src/rom/basic-graphics-paint-start.mjs), 240 этапов | Парсер и видео-BIOS за границами: [#3475](http://localhost:8080/work_packages/3475) |
+| `$59F4–$5A37`, направление заливки | [basic-graphics-paint-direction.mjs](../../src/rom/basic-graphics-paint-direction.mjs), 320 этапов | Настоящие STOREC/TUPC/TDOWNC и IRQ: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5A38–$5A70`, поиск границы | [basic-graphics-paint-span.mjs](../../src/rom/basic-graphics-paint-span.mjs), 160 этапов | FETCHC и реальные пиксели: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5A71–$5AC1`, цикл PAINT | [basic-graphics-paint-loop.mjs](../../src/rom/basic-graphics-paint-loop.mjs), 288 этапов | SCANR/LEFTC, VDP и VRAM: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5AC2–$5ADB`, стек PAINT | [basic-graphics-paint-stack.mjs](../../src/rom/basic-graphics-paint-stack.mjs), 128 этапов и 96 перекрытий | Дальнейшее переполнение стека: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5ADC–$5B0A`, сканирование PAINT | [basic-graphics-paint-scan.mjs](../../src/rom/basic-graphics-paint-scan.mjs), 192 этапа | Реальный поиск и VRAM: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5B0B–$5B3D`, начало CIRCLE | [basic-graphics-circle-start.mjs](../../src/rom/basic-graphics-circle-start.mjs), 240 этапов; помощник `$5B0B–$5B10` общий с DRAW | Вызываемые функции и полный ввод: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5B3E–$5B84`, углы | [basic-graphics-circle-angles.mjs](../../src/rom/basic-graphics-circle-angles.mjs), 168 этапов | DCOMPR и GTASPC за границами: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5B85–$5BBC`, пропорции | [basic-graphics-circle-aspect.mjs](../../src/rom/basic-graphics-circle-aspect.mjs), 216 этапов | Выражения и арифметика: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5BBD–$5C05`, цикл CIRCLE | [basic-graphics-circle-loop.mjs](../../src/rom/basic-graphics-circle-loop.mjs), 192 этапа | Реальный вывод, дуги, ошибки, IRQ и VRAM: [#3475](http://localhost:8080/work_packages/3475) |
+
+Наличие перенесённых частей отрисовки не подтверждает полноту LINE, PAINT или CIRCLE: проверки видеоопераций использовали границы и заглушки.
