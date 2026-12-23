@@ -46,6 +46,14 @@
 
 | Диапазон ROM | Тип или реализация | Назначение и проверка |
 |---|---|---|
+| `057F–0587` | [bios-vdp-register-write.mjs](../src/core/bios-vdp-register-write.mjs) | Запись регистра VDP; 66 отдельных и 132 связанных проверки с WebMSX до EI. |
+| `07DF–07E9` | [bios-vram-set-write.mjs](../src/core/bios-vram-set-write.mjs) | Установка адреса записи VRAM; 36 сравнений до EI. |
+| `07F7–0801, 0824–083A` | [bios-screen-color-start.mjs](../src/core/bios-screen-color-start.mjs) | Выбор и подготовка цвета экрана; 48 и 96 сравнений до последующих вызовов. |
+| `0C3C–0C4C` | [bios-keyint-entry.mjs](../src/core/bios-keyint-entry.mjs) | Сохранение регистров при входе IRQ; 18 сравнений и реальный IRQ при загрузке. |
+| `0C4D–0C55` | [bios-keyint-status.mjs](../src/core/bios-keyint-status.mjs) | Выбор ветви IRQ по статусу VDP; 18 сравнений при внешнем чтении статуса. |
+| `0C73–0C8F` | [bios-play-dispatch.mjs](../src/core/bios-play-dispatch.mjs) | Выбор музыкальных каналов в IRQ; 384 отдельных и 32 связанных сравнения. |
+| `0D02–0D11` | [bios-keyint-return.mjs](../src/core/bios-keyint-return.mjs) | Восстановление регистров и возврат IRQ; 27 связанных сравнений с внешним статусом. |
+| `1166–11AF` | [bios-play-packet-body.mjs](../src/core/bios-play-packet-body.mjs) | Обработка музыкального пакета; 432 сравнения до вызовов очереди или PSG. |
 | `77A5–77D3` | [basic-trap-statements.mjs](../src/rom/basic-trap-statements.mjs) | 144 сравнения переключения событий STOP, SPRITE, INTERVAL и STRIG с WebMSX: регистры и RAM до вызываемых процедур. |
 | `77D4–780F` | [basic-key-traps.mjs](../src/rom/basic-key-traps.mjs) | 231 сравнение KEY и выбора ловушек ON/OFF/STOP с WebMSX: регистры и RAM до вызываемых процедур. |
 | `7940–7959, 7966–7968` | [basic-stick-trig.mjs](../src/rom/basic-stick-trig.mjs) | 168 сравнений STICK/TRIG и перехода к DAC с WebMSX: регистры и RAM до BIOS; реальные устройства отдельно не проверены. |
