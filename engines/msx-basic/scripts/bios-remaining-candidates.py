@@ -31,6 +31,14 @@ for group, (members, task_ids) in groups.items():
 if set(assignment) != {row['символ'] for row in rows}:
     raise SystemExit('Group assignment does not match BIOS selection')
 verified = {
+    'CNVCHR': 'tests/oracle/basic-key-list-check.mjs: 468 общих этапных случаев KEY LIST, CNVCHR в списке границ; число дошедших не подсчитано',
+    'DSPFNK': 'tests/oracle/basic-key-selection-check.mjs: 189 общих этапных случаев KEY, DSPFNK в списке границ; число дошедших не подсчитано',
+    'ERAFNK': 'tests/oracle/basic-key-selection-check.mjs: 189 общих этапных случаев KEY, ERAFNK в списке границ; число дошедших не подсчитано',
+    'FNKSB': 'src/core/bios-function-key-entry.mjs; tests/oracle/bios-function-key-entry-check.mjs: 216 общих случаев двух входов тела до H.DSPF; показ клавиш и IRQ отдельно',
+    'GSPSIZ': 'tests/oracle/basic-sprite-function-check.mjs: 480 общих этапных случаев SPRITE$, GSPSIZ в списке границ; число дошедших не подсчитано',
+    'SETTXT': 'tests/oracle/basic-base-statement-check.mjs: 252 общих этапных случая BASE, SETTXT в списке границ; число дошедших не подсчитано',
+    'SETGRP': 'tests/oracle/basic-base-statement-check.mjs: 252 общих этапных случая BASE, SETGRP в списке границ; число дошедших не подсчитано',
+    'SETMLT': 'tests/oracle/basic-base-statement-check.mjs: 252 общих этапных случая BASE, SETMLT в списке границ; число дошедших не подсчитано',
     'DOWNC': 'tests/oracle/basic-graphics-box-fill-flow-check.mjs: 96 общих случаев LINE BF, BIOS-точки подменены; число обращений к DOWNC отдельно не подсчитано',
     'NSETCX': 'tests/oracle/basic-graphics-box-fill-flow-check.mjs: 96 общих случаев LINE BF, BIOS-точки подменены; число обращений к NSETCX отдельно не подсчитано',
     'STOREC': 'tests/oracle/basic-graphics-box-fill-flow-check.mjs: 96 общих случаев LINE BF, BIOS-точки подменены; число обращений к STOREC отдельно не подсчитано',
