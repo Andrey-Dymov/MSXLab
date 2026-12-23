@@ -1,3 +1,4 @@
+import { enterBasicDirectStatement } from './basic-direct-statement-entry.mjs';
 import { stepBasicMainLoopLine } from './basic-main-loop-line.mjs';
 import { prepareAndFinishBasicProgramLine } from './basic-program-line-flow.mjs';
 // Connect line input/tokenization to numbered-line editing, stopping at direct
@@ -11,4 +12,10 @@ export function processBasicInputLine(memory, registers, options = {}) {
     s=stepBasicMainLoopLine(memory,s,options);
   }
   return s.pc===0x41b4?prepareAndFinishBasicProgramLine(memory,s,options):s;
+}
+
+// Begin direct execution up to the machine-owned BIOS ISFLIO call.
+export function processBasicInputLineToDirectBios(memory, registers, options = {}) {
+  const s=processBasicInputLine(memory,registers,options);
+  return s.pc===0x6d48?enterBasicDirectStatement(memory,s):s;
 }

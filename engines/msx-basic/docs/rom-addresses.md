@@ -59,6 +59,8 @@
 | `44EB–44F9` | [basic-unrecognized-token.mjs](../src/rom/basic-unrecognized-token.mjs) | 512 случаев WebMSX: неизвестное слово и преобразование символа при штатном H_NOTR. |
 | `44D2–44DD` | [basic-radix-token.mjs](../src/rom/basic-radix-token.mjs) | 144 случая WebMSX: запись токена и числа, ошибки и переполнение буфера. |
 | `44E0–44EA` | [basic-token-buffer-write.mjs](../src/rom/basic-token-buffer-write.mjs) | 80 случаев WebMSX, включая переполнение буфера; регистры и вся RAM. Крайние адресные перекрытия не проверены. |
+| `4640–4665` | [basic-statement-dispatch.mjs](../src/rom/basic-statement-dispatch.mjs) | 450 случаев WebMSX: токены операторов и выбор обработчика из ROM; исполнение операторов — отдельная граница. |
+| `6D48–6D54` | [basic-direct-statement-entry.mjs](../src/rom/basic-direct-statement-entry.mjs) | 32 случая WebMSX: граница BIOS ISFLIO и выбор прямого ввода/ошибки файла. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
 | `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 100 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |
