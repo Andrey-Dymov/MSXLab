@@ -67,6 +67,68 @@
 
 Параметры SYNCHR `$7B1E`, `$7B3E`, `$7B63`, `$7BEB` — данные внутри кода; `$7B56` и `$7BFC` — байты адресов, не SYNCHR.
 
+
+## Необходимые BIOS-сервисы: первые проверенные связи
+
+Это выборка из [карты BIOS](completion-bios.md), а не полный перечень: связь с BASIC, косвенные обращения и хуки продолжают проверяться. Внешние устройства и разрешённые границы определяются [ТЗ](../SPEC.md).
+
+| Вход / роль | Перенос и свидетельство | Остаток / зависимости |
+|---|---|---|
+| `$0020 → $146A–$146F`, DCOMPR | [bios-dcompr.mjs](../../src/core/bios-dcompr.mjs); [48 случаев](../../tests/oracle/bios-dcompr-check.mjs), регистры и 16 КБ RAM | Полный набор входов, стек и прерывания: [#3445](http://localhost:8080/work_packages/3445) |
+| `$0018 → $1B45`, маршрутизация OUTDO | [bios-outdo-route.mjs](../../src/core/bios-outdo-route.mjs); [проверка маршрута](../../tests/oracle/bios-outdo-route-check.mjs) с RET-хуками | Проверка останавливается перед CHPUT, файлом или принтером; реальный вывод и хуки: [#3473](http://localhost:8080/work_packages/3473), [#3503](http://localhost:8080/work_packages/3503) |
+| `$004A/$004D`, RDVRM/WRTVRM | [bios-vram.mjs](../../src/core/bios-vram.mjs); [проверка портов и VRAM](../../tests/oracle/bios-vram-check.mjs), отдельные связанные VPOKE/VPEEK | Тайминг, прерывания и отображаемый кадр: [#3475](http://localhost:8080/work_packages/3475), [#3479](http://localhost:8080/work_packages/3479) |
+| `$0093 → $1102`, WRTPSG | [bios-psg-write.mjs](../../src/core/bios-psg-write.mjs); [проверка регистров и записи портов](../../tests/oracle/bios-psg-write-check.mjs) | В этом тесте нет модели PSG и доставленных прерываний; звук и время проверяются отдельно: [#3487](http://localhost:8080/work_packages/3487), [#3489](http://localhost:8080/work_packages/3489) |
+
+Уже существующий WebMSX также используется как источник устройств VDP/PSG через [адаптер портов](../../src/core/webmsx-device-ports.mjs); это не запускает BASIC на процессоре WebMSX. Проверка с тем же устройством не является независимым доказательством аппаратной точности. [Протокол и ограничения](webmsx-devices.md).
+
+
+## Сверка главного цикла `$4100–$41FF`
+
+Сопоставлены [аудит](accept-4100.md), листинг, реестры и существующие проверки; результаты не перезапускались. Границы и перекрытия требуют уточнения.
+
+| Вход / роль | Перенос и свидетельство | Остаток / зависимость |
+|---|---|---|
+| `$4100–$410F`, подготовка ошибки | [basic-error-display-prepare.mjs](../../src/rom/basic-error-display-prepare.mjs); 64 прямых и 40 связанных случая до TOTEXT | Настоящий BIOS, хуки и полный вывод: [#3469](http://localhost:8080/work_packages/3469) |
+| `$4110–$411E`, вывод ошибки | [basic-error-print.mjs](../../src/rom/basic-error-print.mjs); 64 случая до внешних вызовов | Реальный вывод: [#3469](http://localhost:8080/work_packages/3469), [#3477](http://localhost:8080/work_packages/3477) |
+| `$411E–$4133`, приглашение | [basic-prompt.mjs](../../src/rom/basic-prompt.mjs); часть 72 составных проверок | Экран, принтер, закрытие файла и H_READ: [#3462](http://localhost:8080/work_packages/3462) |
+| `$4134–$4172`, вход главного цикла | [basic-main-loop-entry.mjs](../../src/rom/basic-main-loop-entry.mjs); 72 случая до BIOS/следующего этапа | Реальная клавиатура и файловый канал, отмена и H_MAIN: [#3462](http://localhost:8080/work_packages/3462) |
+| `$4173–$41B3`, подготовка строки | [basic-main-loop-line.mjs](../../src/rom/basic-main-loop-line.mjs), [basic-input-line-flow.mjs](../../src/rom/basic-input-line-flow.mjs); 336 этапов и 48 связанных случаев | Все ветви токенизации и реальные источники ввода: [#3457](http://localhost:8080/work_packages/3457), [#3462](http://localhost:8080/work_packages/3462) |
+| `$41B4–$41DD`, подготовка изменения программы | [basic-program-line-prepare.mjs](../../src/rom/basic-program-line-prepare.mjs); 240 случаев | Переполнение и состояние памяти: [#3459](http://localhost:8080/work_packages/3459) |
+| `$41DE–$41F9`, выбор изменения строки | [basic-program-line-decision.mjs](../../src/rom/basic-program-line-decision.mjs); 160 отдельных и 240 связанных случаев | Повреждённые списки и ошибки: [#3459](http://localhost:8080/work_packages/3459) |
+| `$41FA–$4217`, редактирование | [basic-program-line-edit.mjs](../../src/rom/basic-program-line-edit.mjs); 480 случаев до `$6250` | Полный цикл и память: [#3459](http://localhost:8080/work_packages/3459) |
+
+## Сверка READ и выражений `$4C00–$4CFF`
+
+Источники: [аудит](accept-4c00.md), листинг и реестры; существующие тесты не повторялись. Часть границ пересекает соседние страницы.
+
+| Вход / роль | Перенос и свидетельство | Остаток / зависимость |
+|---|---|---|
+| `$4BAA–$4C2E`, INPUT/READ | [basic-input-assignment.mjs](../../src/rom/basic-input-assignment.mjs); 352 этапа и READ с подготовленными DATA | Реальные файлы, клавиатура и ошибки: [#3467](http://localhost:8080/work_packages/3467), [#3477](http://localhost:8080/work_packages/3477) |
+| `$4C2F–$4C3F`, сообщение | [Данные ROM](../rom-data.md), байты сверены | Все пути вывода не доказаны; это данные, не процедура |
+| `$4C40–$4C5E`, поиск DATA | [basic-read-scan.mjs](../../src/rom/basic-read-scan.mjs); 120 этапов и 30 связанных случаев | Повреждённые цепочки и устройства: [#3467](http://localhost:8080/work_packages/3467) |
+| `$4C5F`, `$4C62`, входы выражения | [basic-parenthesized-expression.mjs](../../src/rom/basic-parenthesized-expression.mjs); 24 и 84 случая на границах | Контексты и хуки; `$4C60/$4C63` — данные SYNCHR с перекрывающимися входами: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4C64–$4C72`, начало выражения | [basic-expression-start.mjs](../../src/rom/basic-expression-start.mjs), [basic-stack-words-check.mjs](../../src/rom/basic-stack-words-check.mjs); 72 случая со штатным H_FRME | Нестандартные хуки и переполнение стека: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4C73–$4C92`, классификация оператора | [basic-expression-operator-classify.mjs](../../src/rom/basic-expression-operator-classify.mjs); 512 случаев классификации | Выполнение операций и ошибки проверяются отдельно: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4C93–$4CE3`, приоритет и операнд | [basic-expression-precedence.mjs](../../src/rom/basic-expression-precedence.mjs), [basic-expression-operand-save.mjs](../../src/rom/basic-expression-operand-save.mjs); 192 и 144 этапа | Смешанные типы, стек и вложенность: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4CE4–$4CFC`, `$4D08–$4D21`, сравнение | [basic-comparison-operator-scan.mjs](../../src/rom/basic-comparison-operator-scan.mjs), [basic-comparison-setup.mjs](../../src/rom/basic-comparison-setup.mjs); 140 и 60 этапов, 24 PRINT ERL | Смешанные типы и ошибки: [#3463](http://localhost:8080/work_packages/3463) |
+| `$4CFD–$4D07`, логический операнд | [basic-logical-operand-setup.mjs](../../src/rom/basic-logical-operand-setup.mjs); 60 этапов и 4 PRINT ERL AND 1 | Полное преобразование: [#3463](http://localhost:8080/work_packages/3463) |
+
+
+## Сверка файловых операций `$6B00–$6BFF`
+
+Сопоставлены [аудит](accept-6b00.md), листинг и существующие проверки; тесты не повторялись. Полная работа устройств остаётся неподтверждённой.
+
+| Вход / роль | Перенос и свидетельство | Остаток / зависимость |
+|---|---|---|
+| `$6AFA–$6B23`, OPEN | [basic-open-channel.mjs](../../src/rom/basic-open-channel.mjs); 144 этапа | Поиск канала, диспетчер и устройства в полной цепочке: [#3503](http://localhost:8080/work_packages/3503) |
+| `$6B24–$6B5A`, CLOSE | [close-basic-channel.mjs](../../src/rom/close-basic-channel.mjs), [basic-close-channel-continuation.mjs](../../src/rom/basic-close-channel-continuation.mjs); 96 прямых и 160 связанных случаев | Дисковый хук, ошибка, очистка и устройство: [#3503](http://localhost:8080/work_packages/3503) |
+| `$6B5B/$6B5D/$6B5E–$6BA2`, RUN/LOAD/MERGE | [basic-load-run.mjs](../../src/rom/basic-load-run.mjs); 264 этапа | Фактическое чтение, хуки и сквозной запуск: [#3501](http://localhost:8080/work_packages/3501), [#3502](http://localhost:8080/work_packages/3502) |
+| `$6BA3–$6BD9`, SAVE и бинарные хуки | [basic-save.mjs](../../src/rom/basic-save.mjs); 336 этапов | Запись носителя, H_BINS/H_BINL, ошибки: [#3501](http://localhost:8080/work_packages/3501), [#3506](http://localhost:8080/work_packages/3506) |
+| `$6BDA–$6BE6`, вспомогательный участок | [basic-channel-extra.mjs](../../src/rom/basic-channel-extra.mjs); часть 210 этапов | Аргументы, поиск и очистка буфера; вход `$6BDA` в листинге не используется, принадлежность уточнить: [#3503](http://localhost:8080/work_packages/3503) |
+| `$6BE7–$6C29`, закрытие списка / всех каналов | [basic-close-list.mjs](../../src/rom/basic-close-list.mjs), [basic-close-all-channels.mjs](../../src/rom/basic-close-all-channels.mjs); 216 и 192 этапа | Реальные устройства и сочетания каналов: [#3503](http://localhost:8080/work_packages/3503), [#3515](http://localhost:8080/work_packages/3515) |
+
+`$6B5B/$6B5D/$6B5E` — перекрывающиеся входы; `$6B72`, `$6BB1`, `$6BB3` — параметры SYNCHR, не самостоятельные процедуры.
+
 ## Критерий для каждой следующей записи
 
 Подтвердить границы и классификацию по листингу и ROM; указать входы, выходы, изменяемое состояние, прямые и косвенные зависимости, ссылку на JS и фактически выполненный тест WebMSX. Непроверенные ветви, устройства, заглушки и расхождения перечислять отдельно, связывать с существующими задачами. Отсутствие ссылки или результата не считать подтверждением отсутствия переноса или проверки.
