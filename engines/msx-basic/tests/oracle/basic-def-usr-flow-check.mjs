@@ -28,7 +28,7 @@ try {
     const machine = WMSX.room.machine;
     machine.userPause(true, false);
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
-    for(let address=0x5ea4;address<=0x5ec4;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
+    for(const [start,end] of [[0x4ff4,0x501c],[0x5ea4,0x5ec4]]) for(let address=start;address<=end;address++) if(bus.read(address)!==expected[address]) throw new Error(`Different mapped ROM at $${address.toString(16)}`);
     const results=[];
     for(const entry of [0x6d4b]) for(const input of [[0x97,0xdd,0xef,0x1c,0x34,0x12,0],...Array.from({length:10},(_,i)=>[0x97,0xdd,0x11+i,0xef,0x1c,0x34,0x12,0])]) for(const flags of [0x40,0x41,0x54]) {
       const stack=0xf000;bus.write(0xe100,0);for(let i=0;i<input.length;i++)bus.write(0xe101+i,input[i]);for(const hook of [0xff43,0xff66,0xff6b,0xff93])bus.write(hook,0xc9);bus.write(0xf87c,1);bus.write(0xf69b,0);bus.write(0xf69c,0xe0);bus.write(0xff48,0xc9);bus.write(0xf662,1);bus.write(0xffa2,0xc9);bus.write(0xf6a5,0);bus.write(0xf7b7,0);bus.write(0xf6c2,0);bus.write(0xf6c3,0xe2);bus.write(0xf6c4,0);bus.write(0xf6c5,0xe2);bus.write(0xf6c6,16);bus.write(0xf6c7,0xe2);bus.write(0xf000,0x23);bus.write(0xf001,0xc1);for(let i=0;i<24;i++)bus.write(0xe200+i,0xa0+i);for(let i=0;i<26;i++)bus.write(0xf6ca+i,2);
