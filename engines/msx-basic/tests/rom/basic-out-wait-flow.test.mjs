@@ -18,3 +18,10 @@ test('WAIT yields after an unsatisfied port read', () => {
   assert.equal(reads, 1);
   assert.equal(result.pc, 0x402f);
 });
+test('INP yields at port read without an adapter', () => {
+  const memory = new Memory();
+  const state = {pc: 0x4004, a: 3, f: 0, bc: 0x1234, de: 0x0102, hl: 0x4321, sp: 0xf000};
+  const result = continueBasicExpression(memory, state);
+  assert.equal(result.pc, 0x4006);
+  assert.equal(result.bc, 0x4321);
+});

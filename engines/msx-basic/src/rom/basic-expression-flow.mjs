@@ -1,3 +1,4 @@
+import { stepBasicSmallEntries } from './basic-small-entries.mjs';
 import { stepBasicProgramEndErrorEntry } from './basic-program-end-error-entry.mjs';
 import { stepBasicIntegerSubtract } from './basic-integer-subtract.mjs';
 import { stepBasicOnGoto } from './basic-on-goto.mjs';
@@ -545,6 +546,10 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x458b,0x458e,0x4598,0x45a4,0x45a7,0x45ab,0x45ae,0x45b2,0x45be].includes(s.pc))s=stepBasicForDouble(memory,s);
     else if([0x45c2,0x45c5,0x45c8,0x45d4,0x45de,0x45e2,0x45e5,0x45e8,0x45e9,0x45ef,0x45f6].includes(s.pc))s=stepBasicForSingleFinish(memory,s);
     else if([0x73b7,0x73c2,0x73c5,0x73c6,0x73ca,0x73cd,0x73d5,0x73d8,0x73e1].includes(s.pc))s=stepBasicMotorSound(memory,s);
+    else if([0x4001,0x4004,0x4006,0x44de,0x487b].includes(s.pc)) {
+      const previous=s.pc;s=stepBasicSmallEntries(memory,s,options.portIO);
+      if(s.pc===previous)return s;
+    }
     else if([0x4016,0x4019,0x401c,0x401f,0x4025,0x4029,0x402c,0x402f,0x4032].includes(s.pc)) {
       const previous=s.pc;s=stepBasicOutWait(memory,s,options.portIO);
       if(s.pc===previous || (previous===0x4032 && s.pc===0x402f))return s;
