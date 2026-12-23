@@ -1,4 +1,9 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { prepareBasicLogicalOperand } from './basic-logical-operand-setup.mjs';
+import { beginBasicToInteger } from './basic-to-integer-start.mjs';
+import { beginBasicRealToInteger } from './basic-real-to-integer-start.mjs';
+import { convertBasicRealIntegerDigits } from './basic-real-to-integer-digits.mjs';
+import { executeBasicLogicalOperation } from './basic-logical-operation-core.mjs';
 import { dispatchBasicLogicalOperation } from './basic-logical-operation-dispatch.mjs';
 import { bridgeBasicNumericConversion } from './basic-numeric-conversion-bridge.mjs';
 import { prepareBasicDivisionOperands } from './basic-division-operand-setup.mjs';
@@ -62,6 +67,11 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if([0x4cfd,0x4d01,0x4cdd].includes(s.pc))s=prepareBasicLogicalOperand(memory,s);
+    else if(s.pc===0x2f8a)s=beginBasicToInteger(memory,s);
+    else if([0x2f92,0x2f95,0x305d,0x30ba].includes(s.pc))s=beginBasicRealToInteger(memory,s);
+    else if([0x3074,0x30b3,0x30b6].includes(s.pc))s=convertBasicRealIntegerDigits(memory,s);
+    else if([0x4f91,0x4f9b,0x4fa5,0x4fb3,0x4fb7].includes(s.pc))s=executeBasicLogicalOperation(memory,s);
     else if([0x4f78,0x4f7d,0x4f97,0x4fa1,0x4fab].includes(s.pc))s=dispatchBasicLogicalOperation(memory,s);
     else if([0x303a,0x2eb1,0x2ec1,0x2ecc].includes(s.pc))s=bridgeBasicNumericConversion(memory,s);
     else if([0x4db8,0x4dbd,0x4dc1,0x4dc4].includes(s.pc))s=prepareBasicDivisionOperands(memory,s);
