@@ -19,6 +19,8 @@ import { processBasicTokenizerLineNumber } from './basic-tokenizer-line-number.m
 import { tokenizeBasicCallName } from './basic-call-tokenizer.mjs';
 import { processBasicUnrecognizedToken } from './basic-unrecognized-token.mjs';
 import { processBasicSpecialCharacter } from './basic-special-character-token.mjs';
+import { parseBasicRadixNumber } from './basic-radix-number.mjs';
+import { tokenizeBasicRadixNumber } from './basic-radix-token.mjs';
 import { classifyBasicRadixPrefix } from './basic-radix-prefix.mjs';
 // Compose translated tokenizer stages; stops at unported statement/number
 // handling, a machine hook, an error or the caller.
@@ -56,6 +58,8 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if([0x44a2,0x44fa,0x4509].includes(s.pc))s=processBasicSpecialCharacter(memory,s,options);
     else if(s.pc===0x44eb||s.pc===0x44ee)s=processBasicUnrecognizedToken(memory,s);
     else if(s.pc===0xff34){if(!hook(0xff34,options.onUnrecognizedTokenHook,0x44ee))return s;}
+    else if(s.pc===0x4eb8)s=parseBasicRadixNumber(memory,s,options);
+    else if(s.pc===0x44d2)s=tokenizeBasicRadixNumber(memory,s,options);
     else if(s.pc===0x44b4)s=classifyBasicRadixPrefix(memory,s,options);
     else return s;
   }
