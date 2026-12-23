@@ -1,4 +1,4 @@
-// BASIC $73E5–$74D5: PLAY setup and musical string preparation.
+// BASIC $73E5–$7506: PLAY setup and musical string preparation.
 export function stepBasicPlayStart(memory, registers) {
   const s={...registers},read=p=>memory.read(p&65535),write=(p,v)=>memory.write(p&65535,v&255);
   const push=v=>{s.sp=(s.sp-1)&65535;write(s.sp,v>>>8);s.sp=(s.sp-1)&65535;write(s.sp,v);};
@@ -35,6 +35,11 @@ export function stepBasicPlayStart(memory, registers) {
     case 0x74c8:s.bc=(pop()-1)&65535;call(0x6253,0x74cd);break;
     case 0x74cd:s.hl=pop();s.hl=(s.hl-1)&65535;write(s.hl,s.bc>>>8);s.hl=(s.hl-1)&65535;write(s.hl,s.bc);s.pc=0x74d6;break;
     case 0x74d4:s.bc=pop();s.bc=pop();s.pc=0x74d6;break;
+    case 0x74d6:{s.iff1=true;s.iff2=true;const af=pop();s.a=af>>>8;s.f=af&255;s.a=inc(s.a);cp(3);if(s.f&1){s.pc=0x744d;break;}s.iff1=false;s.iff2=false;s.a=read(0xfc9b);cp(3);if(s.f&0x40){s.pc=0x7502;break;}s.a=read(0xfb35);const carry=s.a>>>7;s.a=((s.a<<1)|carry)&255;s.f=(s.f&0xc4)|(s.a&0x28)|carry;if(carry){s.pc=0x74f3;break;}s.hl=0xfb40;write(s.hl,inc(read(s.hl)));call(0x0099,0x74f3);break;}
+    case 0x74f3:s.iff1=true;s.iff2=true;s.hl=0xfb35;s.a=read(s.hl)|0x80;s.f=logic(s.a);write(s.hl,s.a);cp(0x83);s.pc=(s.f&0x40)?0x7500:0x744c;break;
+    case 0x7500:s.hl=pop();s.pc=pop();break;
+    case 0x7502:call(0x0090,0x7505);break;
+    case 0x7505:s.pc=0x7500;break;
     default:throw new RangeError('Unsupported BASIC PLAY start entry');
   }
   return s;
