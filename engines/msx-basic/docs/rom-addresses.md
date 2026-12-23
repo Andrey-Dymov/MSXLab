@@ -34,6 +34,7 @@
 | `3433–345C` | [basic-number-format-tail.mjs](../src/rom/basic-number-format-tail.mjs) | 192 случая WebMSX: знак, ноль и выбор ветви формирования цифр. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
+| `5912–593B` | [basic-graphics-line-wrapper.mjs](../src/rom/basic-graphics-line-wrapper.mjs) | 120 случаев WebMSX: четыре стороны прямоугольника, координаты, регистры и вся RAM. Отдельное рисование линии остаётся границей. |
 | `58FC–5911, 59B4–59BB` | [basic-graphics-line-wrapper.mjs](../src/rom/basic-graphics-line-wrapper.mjs) | 72 случая WebMSX: граница рисования линии, обновление координат и деление дельты; регистры и вся RAM. Само рисование пока не перенесено. |
 | `406F–409A, 409E–40A3` | [basic-error-entry.mjs](../src/rom/basic-error-entry.mjs) | 96 случаев WebMSX: регистры, IFF1 и вся RAM до $62F0. Проверен штатный H_ERRO; IFF2, нестандартный хук и перекрытия памяти требуют проверки. |
 | `409B–40A3` | [basic-warm-restart.mjs](../src/rom/basic-warm-restart.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM. Сброс стека использует отдельные перенесённые процедуры. |
