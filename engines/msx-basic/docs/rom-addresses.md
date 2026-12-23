@@ -27,7 +27,7 @@
 | `77A5–77D3` | [basic-trap-statements.mjs](../src/rom/basic-trap-statements.mjs) | 144 сравнения переключения событий STOP, SPRITE, INTERVAL и STRIG с WebMSX: регистры и RAM до вызываемых процедур. |
 | `77D4–780F` | [basic-key-traps.mjs](../src/rom/basic-key-traps.mjs) | 231 сравнение KEY и выбора ловушек ON/OFF/STOP с WebMSX: регистры и RAM до вызываемых процедур. |
 | `7810–782F, 7838–785B` | [basic-on-trap-parse.mjs](../src/rom/basic-on-trap-parse.mjs) | 176 сравнений выбора источника события и INTERVAL с WebMSX: регистры и RAM до вызываемых процедур. |
-| `7766–77A4` | [basic-locate.mjs](../src/rom/basic-locate.mjs) | 270 сравнений LOCATE с WebMSX: регистры и RAM до парсера и BIOS POSIT; сквозной экран отдельно не проверен. |
+| `7766–77A4` | [basic-locate.mjs](../src/rom/basic-locate.mjs) | 270 сравнений этапов LOCATE с WebMSX; [три связанные проверки](../tests/oracle/basic-locate-real-bios-check.mjs) сравнивают регистры и RAM до и после реального BIOS POSIT. VRAM и третий аргумент отдельно не проверены. |
 | `7758–7765` | [basic-put-get-entry.mjs](../src/rom/basic-put-get-entry.mjs) | 96 сравнений входов PUT/GET и выбора SPRITE с WebMSX: регистры и RAM до вызываемых процедур. |
 | `7726–7753` | [basic-play-parameters.mjs](../src/rom/basic-play-parameters.mjs) | 120 сравнений формирования и передачи записи в очередь с WebMSX: регистры и RAM до вызываемых процедур; полное воспроизведение отдельно не проверено. |
 | `76EA–7725` | [basic-play-parameters.mjs](../src/rom/basic-play-parameters.mjs) | 120 сравнений формирования записи ноты для очереди с WebMSX: регистры и RAM до BIOS; полное воспроизведение отдельно не проверено. |
