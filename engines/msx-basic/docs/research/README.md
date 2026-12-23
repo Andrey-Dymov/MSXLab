@@ -16,6 +16,8 @@
 
 Дополнительные контракты: [строки и токенизация](contracts-4000-third.md), [вызов FN](contracts-5000-third.md), [стек и события](contracts-6000-third.md).
 
+Следующая сверка: [FOR](contracts-4500-next.md), [PEEK/POKE и RENUM](contracts-5400-next.md), [строки, FRE и имя файла](contracts-6800-next.md).
+
 Дополнительные исследования: [границы запуска BASIC и BIOS](basic-init-boundaries.md), [родственный Microsoft BASIC 6502 и C-порт](microsoft-6502-cport.md).
 
 ## Состояние десяти шагов
