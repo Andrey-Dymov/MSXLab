@@ -1,3 +1,4 @@
+import { dispatchBasicFunctionStatement } from './basic-function-statement-dispatch.mjs';
 import { stepBasicWidth } from './basic-width.mjs';
 import { checkBasicSyntaxCharacter } from './basic-syntax-character.mjs';
 import { beginBasicToInteger } from './basic-to-integer-start.mjs';
@@ -31,6 +32,7 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x6d4b: s=dispatchBasicDirectToOutputBios(memory,s,options); break;
       case 0x0008: case 0x558c: s=checkBasicSyntaxCharacter(memory,s,options); break;
       case 0x2f8a: s=beginBasicToInteger(memory,s); break;
+      case 0x51ad: case 0x51c6: s=dispatchBasicFunctionStatement(memory,s); break;
       case 0x51c9: case 0x51cc: case 0x51cf: case 0x51ea: case 0x5200: s=stepBasicWidth(memory,s); break;
       case 0x520e: case 0x520f: case 0x5212: case 0x5216: case 0x521b: case 0x521c: case 0x521f: case 0x5222: s=stepBasicByteOperand(memory,s,options); break;
       case 0x4c64: s=continueBasicExpression(memory,s,options); break;
