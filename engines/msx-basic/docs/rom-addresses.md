@@ -54,6 +54,13 @@
 | `0C73–0C8F` | [bios-play-dispatch.mjs](../src/core/bios-play-dispatch.mjs) | Выбор музыкальных каналов в IRQ; 384 отдельных и 32 связанных сравнения. |
 | `0D02–0D11` | [bios-keyint-return.mjs](../src/core/bios-keyint-return.mjs) | Восстановление регистров и возврат IRQ; 27 связанных сравнений с внешним статусом. |
 | `1166–11AF` | [bios-play-packet-body.mjs](../src/core/bios-play-packet-body.mjs) | Обработка музыкального пакета; 432 сравнения до вызовов очереди или PSG. |
+| `113B–1149` | [bios-play-voice-tick.mjs](../src/core/bios-play-voice-tick.mjs) | Обновление счётчика голоса; [проверка WebMSX](../tests/oracle/bios-play-voice-tick-check.mjs). |
+| `114A–1165` | [bios-play-packet-start.mjs](../src/core/bios-play-packet-start.mjs) | Заголовок и длительность пакета; [проверка WebMSX](../tests/oracle/bios-play-packet-start-check.mjs). |
+| `11B0–11C3` | [bios-play-voice-end.mjs](../src/core/bios-play-voice-end.mjs) | Завершение голоса; [проверка WebMSX](../tests/oracle/bios-play-voice-end-check.mjs), PSG и STRTMS отдельно. |
+| `11C4–11E1` | [bios-start-music.mjs](../src/core/bios-start-music.mjs) | Подготовка воспроизведения; [проверка WebMSX](../tests/oracle/bios-start-music-check.mjs). |
+| `11E2–11ED, 14AD–14D9` | [bios-play-queue-read.mjs](../src/core/bios-play-queue-read.mjs) | Чтение музыкальной очереди; [проверка WebMSX](../tests/oracle/bios-play-queue-read-check.mjs). |
+| `1470–1489` | [bios-play-voice-pointer.mjs](../src/core/bios-play-voice-pointer.mjs) | Адрес блока голоса; [проверка WebMSX](../tests/oracle/bios-play-voice-pointer-check.mjs). |
+| `1492–14AC, 14EB–150F` | [bios-play-queue.mjs](../src/core/bios-play-queue.mjs) | Свободное место и запись в очередь; [проверка WebMSX](../tests/oracle/bios-play-queue-check.mjs). |
 | `77A5–77D3` | [basic-trap-statements.mjs](../src/rom/basic-trap-statements.mjs) | 144 сравнения переключения событий STOP, SPRITE, INTERVAL и STRIG с WebMSX: регистры и RAM до вызываемых процедур. |
 | `77D4–780F` | [basic-key-traps.mjs](../src/rom/basic-key-traps.mjs) | 231 сравнение KEY и выбора ловушек ON/OFF/STOP с WebMSX: регистры и RAM до вызываемых процедур. |
 | `7940–7959, 7966–7968` | [basic-stick-trig.mjs](../src/rom/basic-stick-trig.mjs) | 168 сравнений STICK/TRIG и перехода к DAC с WebMSX: регистры и RAM до BIOS; реальные устройства отдельно не проверены. |
