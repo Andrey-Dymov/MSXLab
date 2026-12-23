@@ -195,6 +195,7 @@
 | `5305–530B, 5300–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5517–5554` | [basic-line-number-to-pointer.mjs](../src/rom/basic-line-number-to-pointer.mjs) | 160 случаев этапов и 12 сквозных случаев WebMSX: номера строк, поиск и ERROR GOTO 0; сообщение об отсутствующей строке проверено по этапам. |
 | `5555–5559, 556A–5582` | [basic-line-pointer-replace.mjs](../src/rom/basic-line-pointer-replace.mjs) | 72 случая отдельных этапов и 9 сквозных случаев WebMSX: замена указателей на номера строк. |
+| `340A–3424, 6677` | [basic-line-number-output.mjs](../src/rom/basic-line-number-output.mjs) | 60 случаев WebMSX: подготовка вывода номера и сообщения; вход $3441 проверен отдельно в 192 случаях. |
 | `7367–7373` | [basic-character-output.mjs](../src/rom/basic-character-output.mjs) | 96 случаев WebMSX: вывод символа и обработка перевода строки до BIOS. |
 | `5583–558B` | [store-token.mjs](../src/rom/store-token.mjs) | Часть 2048 случаев совместного теста с $5597, регистры, стек и RAM. |
 | `5597–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | Часть 2048 случаев совместного теста с $5583, все флаги WebMSX, регистры и RAM. Физические варианты Z80 для F3/F5 не проверены. |
