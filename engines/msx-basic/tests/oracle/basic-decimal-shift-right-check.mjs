@@ -30,21 +30,21 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for(const [start,end] of [[0x27a3,0x27da],[0x27de,0x27e5]])for(let address=start;address<=end;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
-    for (const shift of Array.from({length:16},(_,i)=>i)) for(const variant of [0,1,2,3]) for(const flags of [0,0xff]) {
-      const stack=0xf000;bus.write(stack,0x23);bus.write(stack+1,0xc1);for(let i=0;i<8;i++)bus.write(0xf848+i,([0,0xff,0x12,0x98][variant]+i*17)&255);
+    for (const entry of [0x27a3,0x27db,0x27de]) for (const shift of Array.from({length:16},(_,i)=>i)) for(const variant of [0,1,2,3]) for(const flags of [0,0xff]) {
+      const stack=0xf000;bus.write(stack,0x23);bus.write(stack+1,0xc1);for(let i=0;i<8;i++)bus.write(0xf7f7+i,([0,0xff,0x12,0x98][variant]+i*17)&255);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
-      cpu.reset();cpu.eval(`PC=0x27a3; SP=${stack}; HL=0xf848; B=0x12; C=0x34; DE=0xe200; IX=0x9abc; IY=0xdef0; A=${shift}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
+      cpu.reset();cpu.eval(`PC=${entry}; SP=${stack}; HL=${entry===0x27de?0xf7f7:0xf848}; B=0x12; C=0x34; DE=0xe200; IX=0x9abc; IY=0xdef0; A=${shift}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
       let cycles=0;while(!(cpu.eval('PC')===0xc123 && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
       if(cycles>=100000)throw new Error('Routine timeout');
       const changes=[];for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
-      results.push({shift,variant,flags,before,changes,a:cpu.eval('A'),f:cpu.eval('F'),hl:cpu.eval('HL'),de:cpu.eval('DE'),sp:cpu.eval('SP'),pc:cpu.eval('PC'),b:cpu.eval('B'),c:cpu.eval('C'),ix:cpu.eval('IX'),iy:cpu.eval('IY')});
+      results.push({entry,shift,variant,flags,before,changes,a:cpu.eval('A'),f:cpu.eval('F'),hl:cpu.eval('HL'),de:cpu.eval('DE'),sp:cpu.eval('SP'),pc:cpu.eval('PC'),b:cpu.eval('B'),c:cpu.eval('C'),ix:cpu.eval('IX'),iy:cpu.eval('IY')});
     }
     return results;
   }, {expected:Array.from(rom)});
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
-    const actual=shiftBasicDecimalRight(memory,{pc:0x27a3,a:row.shift,f:row.flags,bc:0x1234,hl:0xf848,de:0xe200,sp:0xf000});
-    assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`shift ${row.shift}, variant ${row.variant}, flags ${row.flags}`);
+    const actual=shiftBasicDecimalRight(memory,{pc:row.entry,a:row.shift,f:row.flags,bc:0x1234,hl:row.entry===0x27de?0xf7f7:0xf848,de:0xe200,sp:0xf000});
+    assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`entry ${row.entry}, shift ${row.shift}, variant ${row.variant}, flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
