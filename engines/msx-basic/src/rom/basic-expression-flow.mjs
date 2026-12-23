@@ -1,3 +1,5 @@
+import { stepBasicNew } from './basic-new.mjs';
+import { traceOff } from './trace-off.mjs';
 import { stepBasicMemoryError } from './basic-memory-error.mjs';
 import { stepBasicPrintUsingSign } from './basic-print-using-sign.mjs';
 import { stepBasicPrintUsingString } from './basic-print-using-string.mjs';
@@ -372,6 +374,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6209,0x620d,0x6210,0x6211,0x6215,0x621d,0x6220,0x622f,0x6232,0x623f,0x6244].includes(s.pc))s=stepBasicPrintUsingString(memory,s);
     else if([0x6246,0x624e].includes(s.pc))s=stepBasicPrintUsingSign(memory,s);
     else if([0x6275,0x6278].includes(s.pc))s=stepBasicMemoryError(memory,s);
+    else if([0x6286,0x6287,0x628d].includes(s.pc))s=stepBasicNew(memory,s);
+    else if(s.pc===0x6439){Object.assign(s,traceOff(memory));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x314a)s=multiplyBasicUnsigned(memory,s);
     else if([0x5ea4,0x5ea9,0x5eac].includes(s.pc))s=scanBasicVariableName(memory,s,options);
     else if([0x4e9b,0x4e9e,0x4ea7].includes(s.pc))s=stepBasicVariableValue(memory,s);
