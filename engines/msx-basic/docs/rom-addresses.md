@@ -37,6 +37,8 @@
 | `43A2–43B4, 43C4–43CB` | [basic-statement-token-classify.mjs](../src/rom/basic-statement-token-classify.mjs) | 320 случаев WebMSX: все значения токена и вход к H_NTFN. Таблица $43B5–$43C3 читается из ROM и не включена в диапазон кода. |
 | `43CC–43DF` | [basic-statement-token-output.mjs](../src/rom/basic-statement-token-output.mjs) | 96 случаев WebMSX: ELSE, CALL и переполнение буфера до следующей ветви. |
 | `4406–441C` | [basic-apostrophe-token.mjs](../src/rom/basic-apostrophe-token.mjs) | В составе 92 случаев WebMSX: развёртывание апострофа в REM и проверка переполнения. |
+| `441D–4456` | [basic-tokenizer-line-number.mjs](../src/rom/basic-tokenizer-line-number.mjs) | 360 случаев WebMSX: номера строк, границы буфера и выбор ветви; обычные числа остаются за $4457. |
+| `44A2–44B3, 44FA–4513` | [basic-special-character-token.mjs](../src/rom/basic-special-character-token.mjs) | 512 случаев WebMSX: все байты в двух режимах. Таблица символов читается из ROM. |
 | `44B4–44D1` | [basic-radix-prefix.mjs](../src/rom/basic-radix-prefix.mjs) | В составе 92 случаев WebMSX: проверка &H/&O до преобразования значения. |
 | `44E0–44EA` | [basic-token-buffer-write.mjs](../src/rom/basic-token-buffer-write.mjs) | 80 случаев WebMSX, включая переполнение буфера; регистры и вся RAM. Крайние адресные перекрытия не проверены. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |

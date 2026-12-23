@@ -9,6 +9,8 @@ import { processBasicKeywordMatch } from './basic-keyword-match-result.mjs';
 import { classifyBasicStatementToken } from './basic-statement-token-classify.mjs';
 import { outputBasicStatementToken } from './basic-statement-token-output.mjs';
 import { processBasicApostropheToken } from './basic-apostrophe-token.mjs';
+import { processBasicTokenizerLineNumber } from './basic-tokenizer-line-number.mjs';
+import { processBasicSpecialCharacter } from './basic-special-character-token.mjs';
 import { classifyBasicRadixPrefix } from './basic-radix-prefix.mjs';
 // Compose translated tokenizer stages; stops at unported statement/number
 // handling, a machine hook, an error or the caller.
@@ -31,10 +33,12 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0x4366)s=scanBasicKeyword(memory,s,options);
     else if(s.pc===0xff2a){if(!hook(0xff2a,options.onKeywordMatchHook,0x437f))return s;}
     else if(s.pc===0x437f)s=processBasicKeywordMatch(memory,s);
-    else if([0x43a2,0x43a3,0x43a7].includes(s.pc))s=classifyBasicStatementToken(memory,s,options);
+    else if([0x43a2,0x43a3,0x43a7,0x43c8].includes(s.pc))s=classifyBasicStatementToken(memory,s,options);
     else if(s.pc===0xff2f){if(!hook(0xff2f,options.onStatementTokenHook,0x43a7))return s;}
     else if(s.pc===0x43cc||s.pc===0x43dd)s=outputBasicStatementToken(memory,s);
     else if(s.pc===0x4406)s=processBasicApostropheToken(memory,s);
+    else if([0x441d,0x442c,0x443a,0x4449,0x444b,0x4450].includes(s.pc))s=processBasicTokenizerLineNumber(memory,s,options);
+    else if([0x44a2,0x44fa,0x4509].includes(s.pc))s=processBasicSpecialCharacter(memory,s,options);
     else if(s.pc===0x44b4)s=classifyBasicRadixPrefix(memory,s,options);
     else return s;
   }
