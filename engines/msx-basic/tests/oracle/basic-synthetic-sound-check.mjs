@@ -16,7 +16,7 @@ try {
   const machine=WMSX.room.machine;machine.userPause(true,false);const cpu=machine.eval('cpu'),bus=machine.eval('bus'),psg=machine.psg;
   for(let i=0x4173;i<=0x41b3;i++)if(bus.read(i)!==expected[i])throw Error('Different mapped ROM');
   const snapshot=()=>Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));const regs=()=>({pc:cpu.eval('PC'),a:cpu.eval('A'),f:cpu.eval('F'),bc:(cpu.eval('B')<<8)|cpu.eval('C'),de:cpu.eval('DE'),hl:cpu.eval('HL'),sp:cpu.eval('SP')});const results=[];
-  for(const [lines,expectedValue] of [[['10 SOUND 0,42:SOUND 1,3:SOUND 8,15','20 END'],null],[['10 SOUND 7,255:SOUND 6,31:SOUND 11,1','20 END'],null]])for(const flags of [0,0x55]){
+  for(const [lines,expectedValue] of [[['10 SOUND 0,42:SOUND 1,3:SOUND 8,15','20 END'],null],[['10 SOUND 7,255:SOUND 6,31:SOUND 11,1','20 END'],null],[['10 SOUND 1,255:SOUND 3,255:SOUND 5,255','20 END'],null],[['10 SOUND 6,255:SOUND 8,255:SOUND 9,255','20 END'],null],[['10 SOUND 10,255:SOUND 12,255:SOUND 13,255','20 END'],null],[['10 SOUND 7,0:SOUND 7,255:SOUND 7,0','20 END'],null],[['10 SOUND 0,255:SOUND 0,0:SOUND 0,255','20 END'],null]])for(const flags of [0,0x55]){
    for(let p=0xc000;p<=0xffff;p++)bus.write(p,0);for(let i=0;i<16;i++){psg.outputA0(i);psg.outputA1(0);}psg.outputA0(15);psg.outputA1(15);psg.outputA0(0);
    const word=(p,v)=>{bus.write(p,v);bus.write(p+1,v>>>8)};const readword=p=>bus.read(p)|(bus.read(p+1)<<8);
    for(const hook of [0xff4d,0xff48,0xff20,0xff25,0xff2a,0xff2f,0xff34,0xff11,0xff16,0xff1b,0xfecb,0xfed0,0xfed5,0xfeda,0xff5c,0xff3e,0xff43,0xff66,0xff6b,0xff70,0xffa2,0xfef8,0xff9d,0xfee9,0xff52])bus.write(hook,0xc9);
