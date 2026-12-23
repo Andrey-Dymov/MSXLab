@@ -85,7 +85,20 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     status = ('Кандидат по адресу; вход и проверка всей команды не подтверждены' if names else
               'Адрес BIOS; связать с реализацией и проверкой' if address < 0x268c else
               'Не установлено; проверить семантическую реализацию и тесты')
-    if keyword in {'BEEP','CLS'} and not names:
+    string_status = {
+        'LEN': 'Выборочно: 96 общих LEN/ASC; все строки, хуки и куча не исчерпаны',
+        'ASC': 'Выборочно: 96 общих LEN/ASC; все строки, хуки и куча не исчерпаны',
+        'CHR$': 'Выборочно: 36 случаев, включая ошибку диапазона; крайние состояния отдельно',
+        'LEFT$': 'Выборочно: 240 общих LEFT$/RIGHT$; перекрытия и куча отдельно',
+        'RIGHT$': 'Выборочно: 240 общих LEFT$/RIGHT$; перекрытия и куча отдельно',
+        'MID$': 'Выборочно: 150 случаев; ошибки и карты памяти отдельно',
+        'SPACE$': 'Выборочно: 36 случаев; границы памяти и ошибки отдельно',
+        'STR$': 'Выборочно: 68 целых; дробные значения отдельно',
+        'VAL': 'Выборочно: по 32 целых и десятичных случая; переполнение и другие форматы отдельно',
+    }
+    if keyword in string_status and names:
+        status = string_status[keyword]
+    elif keyword in {'BEEP','CLS'} and not names:
         status = 'BIOS: прямой вход ограниченного runtime останавливается; onBios не вызывается'
     elif keyword in {'ABS','ATN','COS','EXP','FIX','INT','LOG','RND','SGN','SQR','SIN','TAN'} and not names:
         status = 'Прямой вход ограниченного runtime: BoundaryError; полная программа и WebMSX не проверены'
