@@ -51,5 +51,5 @@ try {
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     const actualRam=memory.buffer(0xc000,0x4000);const diffs=[];for(let i=0;i<expected.length;i++)if(actualRam[i]!==expected[i])diffs.push([i+0xc000,actualRam[i],expected[i]]);assert.deepEqual(diffs,[],`RAM mismatch entry=${row.entry.toString(16)} value=${row.value} flags=${row.flags}`);
   }
-  console.log(`ROM FOR single $45c2–$4600: ${rows.length} cases matched, registers and 16 KiB RAM; PLAY setup stages`);
+  console.log(`ROM FOR single $45c2–$4600: ${rows.length} cases matched, registers and 16 KiB RAM; FOR frame setup; called routines remain boundaries`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
