@@ -31,6 +31,13 @@ for group, (members, task_ids) in groups.items():
 if set(assignment) != {row['символ'] for row in rows}:
     raise SystemExit('Group assignment does not match BIOS selection')
 verified = {
+    'GETVCP': 'src/core/bios-play-voice-pointer.mjs; tests/oracle/bios-play-voice-pointer-check.mjs: 240 общих случаев трёх входов; полный PLAY и тайминг отдельно',
+    'GETVC2': 'src/core/bios-play-voice-pointer.mjs; tests/oracle/bios-play-voice-pointer-check.mjs: 240 общих случаев трёх входов; полный PLAY и тайминг отдельно',
+    'LFTQ': 'src/core/bios-play-queue.mjs; tests/oracle/bios-play-queue-check.mjs: 144 общих случая LFTQ/PUTQ; прерывания и звук отдельно',
+    'PUTQ': 'src/core/bios-play-queue.mjs; tests/oracle/bios-play-queue-check.mjs: 144 общих случая LFTQ/PUTQ; прерывания и звук отдельно',
+    'STRTMS': 'src/core/bios-start-music.mjs; tests/oracle/bios-start-music-check.mjs: 160 общих случаев двух входов; воспроизведение и тайминг отдельно',
+    'DCOMPR': 'src/core/bios-dcompr.mjs; tests/oracle/bios-dcompr-check.mjs: 48 случаев, без прерываний; все пары слов отдельно',
+    'OUTDO': 'src/core/bios-outdo-route.mjs; tests/oracle/bios-outdo-route-check.mjs: 72 случая с RET-хуками, остановка перед CHPUT/файлом/принтером',
     'TAPION': 'src/rom/basic-tape-bios.mjs; tests/oracle/basic-tape-bios-check.mjs: 336 общих этапных случаев до кассетных границ; число дошедших до каждого входа не установлено',
     'TAPIN': 'src/rom/basic-tape-bios.mjs; tests/oracle/basic-tape-bios-check.mjs: 336 общих этапных случаев до кассетных границ; число дошедших до каждого входа не установлено',
     'TAPIOF': 'src/rom/basic-tape-bios.mjs и basic-tape-channel-open-close.mjs; 336 и 264 общих этапных случая до границ; число дошедших до входа не установлено',
