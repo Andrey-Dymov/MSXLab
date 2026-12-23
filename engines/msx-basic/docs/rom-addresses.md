@@ -77,8 +77,8 @@
 | `4C73–4C92` | [basic-expression-operator-classify.mjs](../src/rom/basic-expression-operator-classify.mjs) | 512 случаев WebMSX: классификация всех байтов операторов для числового и строкового типа. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
-| `53E2–5404` | [basic-delete-start.mjs](../src/rom/basic-delete-start.mjs) | 72 случая WebMSX: границы диапазона, переход к поиску и обработка ошибок; полный DELETE ещё не проверен. |
-| `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 100 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |
+| `53E2–5404` | [basic-delete-start.mjs](../src/rom/basic-delete-start.mjs) | 72 случая этапов и 30 сквозных случаев WebMSX до сообщения или ошибки; полное удаление ещё не проверено. |
+| `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 140 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |
 | `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; преобразование при ненулевом значении остаётся отдельной границей. |
 | `629A–62B9` | [basic-initialize-start.mjs](../src/rom/basic-initialize-start.mjs), [basic-default-variable-types.mjs](../src/rom/basic-default-variable-types.mjs) | 48 + 24 случая WebMSX для начала инициализации и таблицы типов; дальнейшая инициализация остаётся открытой. |
 | `636E–6388` | [basic-trap-clear.mjs](../src/rom/basic-trap-clear.mjs) | Очистка проверена в составе 48 случаев инициализации WebMSX. |
@@ -173,7 +173,6 @@
 | `530C–5360` | [basic-list-token-start.mjs](../src/rom/basic-list-token-start.mjs), [basic-list-token-lookup.mjs](../src/rom/basic-list-token-lookup.mjs) | 250 + 64 случая WebMSX: определение DATA/REM и поиск ключевых слов в ROM с ограничением буфера. Декодирование текста, ключевых слов и отдельных целых и вещественных чисел проверено одной цепочкой (230 случаев WebMSX); полный LIST ещё не завершён. |
 | `5361–537D` | [basic-list-number-start.mjs](../src/rom/basic-list-number-start.mjs) | 90 случаев WebMSX: чтение токена и выбор преобразования числа; сквозной LIST ещё требует завершения. |
 | `537E–53E1` | [basic-list-number-output.mjs](../src/rom/basic-list-number-output.mjs) | 180 случаев WebMSX: вывод числа, префиксы, суффиксы и граница буфера. В составе декодера строки проверены целые и отдельные вещественные значения; крайние случаи и полный LIST требуют проверки. |
-| `5405–541B` | [basic-program-remove-lines.mjs](../src/rom/basic-program-remove-lines.mjs) | 40 случаев WebMSX: сжатие текста программы и обновление VARTAB, ARYTAB, STREND; полный DELETE ещё не соединён. |
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |

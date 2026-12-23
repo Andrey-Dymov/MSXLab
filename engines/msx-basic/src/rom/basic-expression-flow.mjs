@@ -27,7 +27,7 @@ import { beginBasicListNumber } from './basic-list-number-start.mjs';
 import { dispatchNumericConstant } from './numeric-constant-dispatch.mjs';
 import { prepareBasicNumberFormat } from './basic-number-format-flow.mjs';
 import { formatBasicRadix } from './basic-radix-format.mjs';
-import { removeBasicProgramLines } from './basic-program-remove-lines.mjs';
+import { removeBasicProgramLines } from './basic-program-line-remove.mjs';
 import { beginBasicDelete } from './basic-delete-start.mjs';
 import { findBasicProgramLine } from './basic-program-line-search.mjs';
 import { prepareBasicLinePointers } from './basic-line-pointer-prepare.mjs';

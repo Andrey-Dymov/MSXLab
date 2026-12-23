@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { Memory } from '../../src/core/memory.mjs';
-import { removeBasicProgramLines } from '../../src/rom/basic-program-remove-lines.mjs';
+import { removeBasicProgramLines } from '../../src/rom/basic-program-line-remove.mjs';
 
 for (const name of ['MSX_BASIC_ROM_PATH', 'MSX_BASIC_WEBMSX_PATH', 'MSX_BASIC_PLAYWRIGHT_PATH', 'MSX_BASIC_CHROME_PATH']) if (!process.env[name]) throw new Error(`Missing ${name}`);
 const rom = await readFile(process.env.MSX_BASIC_ROM_PATH);
