@@ -1,6 +1,7 @@
 // Narrow test fixture for numbered PRINT/END programs, not a BASIC boot.
 import { getValueType } from '../../src/rom/value-type.mjs';
 import { Memory } from '../../src/core/memory.mjs';
+import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import { loadBasicSourceLine, runBasicSource } from '../../src/rom/basic-program-runtime.mjs';
 
 export function createSyntheticBasicEnvironment(rom, { flags = 0 } = {}) {
@@ -27,9 +28,7 @@ export function createSyntheticBasicEnvironment(rom, { flags = 0 } = {}) {
       else if(pc===0x0028) { typeCalls++; Object.assign(s,getValueType(memory)); }
       else if(pc===0x0020) {
         comparisons++;
-        const subtract=(a,b)=>{const d=a-b,v=d&255;return [v,(v&0xa8)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0)];};
-        [s.a,s.f]=subtract(s.hl>>>8,s.de>>>8);
-        if(s.a===0)[s.a,s.f]=subtract(s.hl&255,s.de&255);
+        return executeDcompr(memory,s);
       }
       else throw new Error(`Unsupported fixture BIOS $${pc.toString(16)}`);
       s.pc=memory.read(s.sp)|(memory.read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return s;
