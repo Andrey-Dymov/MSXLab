@@ -5,6 +5,8 @@ export function stepBasicPlayStart(memory, registers) {
   const pop=()=>{const v=read(s.sp)|(read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return v;};
   const call=(target,ret)=>{push(ret);s.pc=target;};
   const logic=a=>{let p=a;p^=p>>>4;p^=p>>>2;p^=p>>>1;return(a&0xa8)|(a===0?0x40:0)|(!(p&1)?4:0);};
+  const inc=v=>{const n=(v+1)&255;s.f=(s.f&1)|(n&0xa8)|(n===0?0x40:0)|((v&15)===15?0x10:0)|(v===0x7f?4:0);return n;};
+  const cp=b=>{const a=s.a,d=a-b,v=d&255;s.f=(v&0x80)|(b&0x28)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0);};
   switch(s.pc){
     case 0x73e5:call(0xffc5,0x73e8);break;
     case 0x73e8:{push(s.hl);s.hl=0x752e;write(0xf956,s.hl);write(0xf957,s.hl>>>8);s.a=0;write(0xfb35,0);const old=0xfff6,sum=old+s.sp;s.hl=sum&65535;s.f=(s.f&0xc4)|((s.hl>>>8)&0x28)|(((old&0xfff)+(s.sp&0xfff)>0xfff)?0x10:0)|(sum>65535?1:0);write(0xfb36,s.hl);write(0xfb37,s.hl>>>8);s.hl=pop();push((s.a<<8)|s.f);s.pc=0x73fd;break;}
@@ -12,6 +14,8 @@ export function stepBasicPlayStart(memory, registers) {
     case 0x7400:{const v=read(s.sp)|(read(s.sp+1)<<8);write(s.sp,s.hl);write(s.sp+1,s.hl>>>8);s.hl=v;push(s.hl);call(0x67d0,0x7405);break;}
     case 0x7405:call(0x2edf,0x7408);break;
     case 0x7408:s.a=s.de&255;s.f=logic(s.a);if(!s.a){s.de=0xe401;s.bc=0x7373;}s.pc=0x7413;break;
+    case 0x7413:{const af=pop();s.a=af>>>8;s.f=af&255;push(af);call(0x0150,0x7418);break;}
+    case 0x7418:{write(s.hl,s.de);s.hl=(s.hl+1)&65535;write(s.hl,s.de>>>8);s.hl=(s.hl+1)&65535;write(s.hl,s.bc);s.hl=(s.hl+1)&65535;s.de=s.hl;s.bc=0x1c;const sum=s.hl+s.bc;s.f=(s.f&0xc4)|((sum>>>8)&0x28)|(((s.hl&0xfff)+(s.bc&0xfff)>0xfff)?0x10:0)|(sum>65535?1:0);s.hl=sum&65535;[s.de,s.hl]=[s.hl,s.de];write(s.hl,s.de);s.hl=(s.hl+1)&65535;write(s.hl,s.de>>>8);s.bc=pop();s.hl=pop();s.bc=(inc(s.bc>>>8)<<8)|(s.bc&255);s.a=s.bc>>>8;cp(3);if(!(s.f&1))s.pc=0x7446;else{s.hl=(s.hl-1)&65535;call(0x10,0x7432);}break;}
     default:throw new RangeError('Unsupported BASIC PLAY start entry');
   }
   return s;
