@@ -31,10 +31,10 @@ try {
     for(const [start,end] of [[0x65f5,0x6610]])for(let address=start;address<=end;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
     for (const entry of [0x65f5,0x65fa,0x65ff]) for(const value of [0x0000,0x002d,0x00fe,0x0108,0x047f,0x19ff,0xffff]) for(const flags of [0,1,0x40,0xff]) {
-      const state=0,stack=0xf000;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(stack+2,0x34);bus.write(stack+3,0xc2);bus.write(0xf663,2);bus.write(0xf7f6,value&255);bus.write(0xf7f7,value>>>8);bus.write(0xf678,0x7a);bus.write(0xf679,0xf6);bus.write(0xf674,0);bus.write(0xf675,0xe3);bus.write(0xf69b,0);bus.write(0xf69c,0xe4);bus.write(0xff93,0xc9);bus.write(0xff9d,0xc9);bus.write(0xff48,0xc9);
+      const state=0,stack=0xf000;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(stack+2,0x34);bus.write(stack+3,0xc2);bus.write(stack+4,0x45);bus.write(stack+5,0xc3);bus.write(0xf663,2);bus.write(0xf7f8,value&255);bus.write(0xf7f9,value>>>8);bus.write(0xf678,0x7a);bus.write(0xf679,0xf6);bus.write(0xf674,0);bus.write(0xf675,0xe3);bus.write(0xf69b,0);bus.write(0xf69c,0xe4);bus.write(0xff93,0xc9);bus.write(0xff9d,0xc9);bus.write(0xff48,0xc9);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=${entry}; SP=${stack}; HL=0xe200; B=${value>>>8}; C=0x34; DE=${value}; IX=0x9abc; IY=0xdef0; A=${value&255}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
-      const stops=[0x6825,0x66b6,0x406f,0x4067,0x4055].filter(x=>x!==entry);let cycles=0;while(!(stops.includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
+      const stops=[0xc345,0x66b6,0x406f,0x4067,0x4055].filter(x=>x!==entry);let cycles=0;while(!(stops.includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
       if(cycles>=100000)throw new Error(`Routine timeout entry=${entry.toString(16)} value=${value} pc=${cpu.eval('PC').toString(16)} sp=${cpu.eval('SP').toString(16)}`);
       const changes=[];for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
       results.push({entry,value,state,flags,before,changes,a:cpu.eval('A'),f:cpu.eval('F'),hl:cpu.eval('HL'),de:cpu.eval('DE'),sp:cpu.eval('SP'),pc:cpu.eval('PC'),b:cpu.eval('B'),c:cpu.eval('C'),ix:cpu.eval('IX'),iy:cpu.eval('IY')});
@@ -44,11 +44,17 @@ try {
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
     const input={pc:row.entry,a:row.value&255,f:row.flags,bc:(row.value&0xff00)|0x34,hl:0xe200,de:row.value,sp:0xf000};
-    const actual=continueBasicExpression(memory,input,{stopAt:[0x6825,0x66b6,0x406f,0x4067,0x4055]});
+    const actual=continueBasicExpression(memory,input,{stopAt:[0xc345,0x66b6,0x406f,0x4067,0x4055]});
+    assert.equal(row.pc,0xc345,'conversion did not return');
+    const descriptor=memory.read(0xf7f8)|(memory.read(0xf7f9)<<8);
+    const length=memory.read(descriptor), address=memory.read(descriptor+1)|(memory.read(descriptor+2)<<8);
+    const text=Array.from({length},(_,i)=>String.fromCharCode(memory.read(address+i))).join('');
+    const radix={0x65f5:8,0x65fa:16,0x65ff:2}[row.entry];
+    assert.equal(text,row.value.toString(radix).toUpperCase(),'incorrect formatted value');
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`entry ${row.entry}, value ${row.value}, state ${row.state}, flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
   }
-  console.log(`ROM linked OCT$/HEX$/BIN$ conversion $65f5–$6610: ${rows.length} cases matched, registers and 16 KiB RAM; complete conversion and allocation until the descriptor insertion entry`);
+  console.log(`ROM linked OCT$/HEX$/BIN$ conversion $65f5–$6610: ${rows.length} cases matched, registers and 16 KiB RAM; complete conversion and allocation until return or allocation error`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
