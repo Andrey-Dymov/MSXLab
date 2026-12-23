@@ -9,6 +9,7 @@ import { processBasicKeywordMatch } from './basic-keyword-match-result.mjs';
 import { classifyBasicStatementToken } from './basic-statement-token-classify.mjs';
 import { outputBasicStatementToken } from './basic-statement-token-output.mjs';
 import { processBasicApostropheToken } from './basic-apostrophe-token.mjs';
+import { accumulateBasicIntegerDigit } from './basic-number-digit-integer.mjs';
 import { beginBasicNumberDigit } from './basic-number-digit-start.mjs';
 import { beginBasicNumberParsing } from './basic-number-parser-start.mjs';
 import { processBasicNumericToken } from './basic-numeric-token.mjs';
@@ -40,6 +41,7 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0xff2f){if(!hook(0xff2f,options.onStatementTokenHook,0x43a7))return s;}
     else if(s.pc===0x43cc||s.pc===0x43dd)s=outputBasicStatementToken(memory,s);
     else if(s.pc===0x4406)s=processBasicApostropheToken(memory,s);
+    else if(s.pc===0x28)s=accumulateBasicIntegerDigit(memory,s);
     else if(s.pc===0x3386)s=beginBasicNumberDigit(memory,s);
     else if(s.pc===0x3299||s.pc===0x32b3)s=beginBasicNumberParsing(memory,s,options);
     else if(s.pc===0x4457)s=processBasicNumericToken(memory,s);
