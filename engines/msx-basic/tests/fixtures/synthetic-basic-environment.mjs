@@ -5,7 +5,7 @@ import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import { executeBiosPsgWrite } from '../../src/core/bios-psg-write.mjs';
 import { loadBasicSourceLine, runBasicSource } from '../../src/rom/basic-program-runtime.mjs';
 
-export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, psg } = {}) {
+export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, installErrorHook = false, psg } = {}) {
   const memory = new Memory();
   memory.buffer(0, 0x8000).set(rom);
   memory.buffer(0xc000, 0x4000).fill(0);
@@ -14,6 +14,7 @@ export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefa
   for (const hook of [0xff4d,0xff48,0xff20,0xff25,0xff2a,0xff2f,0xff34,0xff11,0xff16,0xff1b,0xfecb,0xfed0,0xfed5,0xfeda,0xff5c,0xff3e,0xff43,0xff66,0xff6b,0xff70,0xffa2,0xfef8,0xff9d,0xfee9,0xff52]) memory.write(hook,0xc9);
   memory.write(0xf3b0,40);memory.write(0xf678,0x7a);memory.write(0xf679,0xf6);memory.write(0xf69b,0);memory.write(0xf69c,0xe0);memory.write(0xf6aa,0);memory.write(0xf6a9,0);word(0xf6af,0xa5a5);memory.write(0xf415,0);memory.write(0xf87c,1);memory.write(0xf85f,0);word(0xf674,0xee00);word(0xf672,0xed00);word(0xf676,0xe200);word(0xe200,0);word(0xf6c2,0xe202);
   if (initializeDefaultTypes) for (let i=0;i<26;i++) memory.write(0xf6ca+i,8);
+  if (installErrorHook) memory.write(0xffb1,0xc9);
   const printed = [];
   let stubs = 0, comparisons = 0, typeCalls = 0;
   function input(text) {
