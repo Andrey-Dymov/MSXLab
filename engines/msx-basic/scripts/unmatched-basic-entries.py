@@ -31,7 +31,7 @@ if len(entries) != 50:
     raise SystemExit(f'Expected 50 uncatalogued labels, got {len(entries)}; reassess scope')
 
 writer = csv.writer(sys.stdout, lineterminator='\n')
-writer.writerow(['адрес','источник','первый_блок_переходы','ссылки_по_имени_в_листинге','упоминания_адреса_js','javascript','webmsx','открытая_задача','остаток'])
+writer.writerow(['адрес','источник','первый_блок_переходы','ссылки_по_имени_в_листинге','упоминания_адреса_js','javascript','runtime_проба','webmsx','открытая_задача','остаток'])
 for label, url in entries:
     index = labels[label]
     block = [asm[index].split(':', 1)[1]]
@@ -73,6 +73,7 @@ for label, url in entries:
     writer.writerow([f'${addr:04X}',url, '; '.join(transfers) or 'В первом блоке не найдено; продолжение не проверено',
         '; '.join(refs) or 'По имени не найдено; числовые и косвенные ссылки не исключены',
         '; '.join(js_refs) or 'Шестнадцатеричное упоминание не найдено; другие формы и семантические аналоги не исключены',
-        'Не найдена зарегистрированная адресная связь; семантическая реализация не исключена',web,
+        'Не найдена зарегистрированная адресная связь; семантическая реализация не исключена',
+        'Подготовленный прямой вход: BasicRuntimeBoundaryError на этом адресе (probe-unmatched-runtime.mjs)',web,
         f'http://localhost:8080/work_packages/{task}; http://localhost:8080/work_packages/3446',
         'Установить границы и остальные вызовы, найти JS и проверки либо зафиксировать отсутствующее; сравнить поведение и ошибки с WebMSX'])
