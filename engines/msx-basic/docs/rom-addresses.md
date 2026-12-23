@@ -28,6 +28,8 @@
 
 [Связанная проверка GOSUB и RETURN](../tests/oracle/basic-gosub-return-flow-check.mjs) сравнивает 27 случаев создания и восстановления одного кадра с WebMSX: начинает после разбора номера и принудительно вызывает RETURN, пропуская тело подпрограммы. Полное исполнение программы этим не подтверждается.
 
+[Исходная нумерованная строка и текст RUN](../tests/oracle/basic-source-direct-run-flow-check.mjs) сверены в шести случаях до очистки вывода: команда RUN вводится через буфер после сброса CPU, ISFLIO/ISCNTC заглушены. [RUN с ON ERROR](../tests/oracle/basic-run-error-handler-flow-check.mjs) проверен в шести случаях до очистки вывода, с заглушкой ISCNTC и моделированием DCOMPR. [Отрицательный STEP](../tests/oracle/basic-run-negative-step-flow-check.mjs) проверен в восьми случаях, включая ошибку переполнения; BIOS-состояния воспроизводятся из WebMSX. Программы для двух последних проверок заранее токенизированы.
+
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
 | `77A5–77D3` | [basic-trap-statements.mjs](../src/rom/basic-trap-statements.mjs) | 144 сравнения переключения событий STOP, SPRITE, INTERVAL и STRIG с WebMSX: регистры и RAM до вызываемых процедур. |
@@ -161,7 +163,7 @@
 | `58FC–5911, 59B4–59BB` | [basic-graphics-line-wrapper.mjs](../src/rom/basic-graphics-line-wrapper.mjs) | 72 случая WebMSX: граница рисования линии, обновление координат и деление дельты; регистры и вся RAM. Само рисование пока не перенесено. |
 | `406F–409A, 409E–40A3` | [basic-error-entry.mjs](../src/rom/basic-error-entry.mjs) | 96 случаев WebMSX: регистры, IFF1 и вся RAM до $62F0. Проверен штатный H_ERRO; IFF2, нестандартный хук и перекрытия памяти требуют проверки. |
 | `409B–40A3` | [basic-warm-restart.mjs](../src/rom/basic-warm-restart.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM. Сброс стека использует отдельные перенесённые процедуры. |
-| `40A4–40D2` | [basic-error-handler-select.mjs](../src/rom/basic-error-handler-select.mjs) | 192 случая WebMSX: регистры и вся RAM. Цепочка $406F → $62F0 → $40A4 проверена в 96 случаях; вывод ошибки и выполнение обработчика остаются границами. |
+| `40A4–40D2` | [basic-error-handler-select.mjs](../src/rom/basic-error-handler-select.mjs) | 192 случая WebMSX: регистры и вся RAM. Цепочка $406F → $62F0 → $40A4 проверена в 96 случаях; вывод ошибки остаётся границей; переход в обработчик дополнительно проверен в шести программах с ON ERROR. |
 | `40D3–40F0, 7323–7327` | [basic-error-output.mjs](../src/rom/basic-error-output.mjs) | 272 случая WebMSX: все 256 кодов ошибки, регистры и вся RAM. Остановка перед переводом строки, H_ERRP или поиском сообщения. |
 | `40F1–40FF` | [find-basic-error-message.mjs](../src/rom/find-basic-error-message.mjs) | 40 случаев WebMSX: пять индексов таблицы, два номера строки, регистры и вся RAM. Остановка перед H_ERRF; нестандартный H_CHRG не проверен. |
 | `4100–410F` | [basic-error-display-prepare.mjs](../src/rom/basic-error-display-prepare.mjs) | 64 случая WebMSX, регистры и вся RAM; цепочка $40F1 → $4100 дополнительно проверена в 40 случаях до BIOS TOTEXT. Сам BIOS и вывод сообщения остаются границами. |
