@@ -1,3 +1,5 @@
+import { stepBasicArrayIndex } from './basic-array-index.mjs';
+import { stepBasicArrayClear } from './basic-array-clear.mjs';
 import { stepBasicArrayCreate } from './basic-array-create.mjs';
 import { stepBasicArraySearch } from './basic-array-search.mjs';
 import { stepBasicArraySubscript } from './basic-array-subscript.mjs';
@@ -347,6 +349,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x5fba,0x5fc0,0x5fc5,0x5fdc,0x5fdd].includes(s.pc))s=stepBasicArraySubscript(memory,s);
     else if([0x5fe8,0x5fea,0x5fee,0x5ff4,0x6005,0x601d].includes(s.pc))s=stepBasicArraySearch(memory,s);
     else if([0x6023,0x6037,0x6043,0x604a,0x6052,0x6061].includes(s.pc))s=stepBasicArrayCreate(memory,s);
+    else if([0x6064,0x6068,0x607d,0x60ad].includes(s.pc))s=stepBasicArrayClear(memory,s);
+    else if([0x6082,0x6083,0x608a,0x6090,0x6097,0x60a5,0x60aa].includes(s.pc))s=stepBasicArrayIndex(memory,s);
     else if([0x5ea4,0x5ea9,0x5eac].includes(s.pc))s=scanBasicVariableName(memory,s,options);
     else if([0x4e9b,0x4e9e,0x4ea7].includes(s.pc))s=stepBasicVariableValue(memory,s);
     else if(s.pc===0x4e15||s.pc===0x4e64)s=dispatchBasicSystemFunction(memory,s);
