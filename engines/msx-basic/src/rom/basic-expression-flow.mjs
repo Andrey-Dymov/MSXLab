@@ -1,3 +1,4 @@
+import { stepBasicGraphicsPaintStart } from './basic-graphics-paint-start.mjs';
 import { stepBasicGraphicsLineDraw } from './basic-graphics-line-draw.mjs';
 import { stepBasicGraphicsBoxFill } from './basic-graphics-box-fill.mjs';
 import { stepBasicGraphicsLineWrapper, halveBasicGraphicsDelta, stepBasicGraphicsBox } from './basic-graphics-line-wrapper.mjs';
@@ -209,6 +210,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x589b)s={...s,...exchangeGraphicsX(memory,s)};
     else if(s.pc===0x58fc||s.pc===0x5902)s=stepBasicGraphicsLineWrapper(memory,s);
     else if([0x5912,0x591c,0x5924,0x5931,0x593a].includes(s.pc))s=stepBasicGraphicsBox(memory,s);
+    else if([0x59c5,0x59c8,0x59cd,0x59d3,0x59d7,0x59da,0x59de,0x59e7,0x59ea,0x59f2].includes(s.pc))s=stepBasicGraphicsPaintStart(memory,s);
     else if([0x593c,0x593f,0x5942,0x5945,0x5948,0x594b,0x594e,0x5953,0x595c,0x595e,0x5970,0x597f,0x5984,0x598a,0x598f,0x5993,0x5997,0x599a,0x599d,0x59b2].includes(s.pc))s=stepBasicGraphicsLineDraw(memory,s);
     else if([0x58c1,0x58c5,0x58c8,0x58cb,0x58ce,0x58d1,0x58d6,0x58d9,0x58de,0x58e0,0x58e2,0x58e5,0x58eb,0x58f0,0x58f3].includes(s.pc))s=stepBasicGraphicsBoxFill(memory,s);
     else if(s.pc===0x59b4){s=halveBasicGraphicsDelta(s);s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&0xffff)<<8);s.sp=(s.sp+2)&0xffff;}
