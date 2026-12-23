@@ -49,6 +49,8 @@
 | `7D75–7DBD` | [basic-init-extension-scan.mjs](../src/rom/basic-init-extension-scan.mjs) | 264 сравнения поиска расширений с WebMSX: регистры, IX/IY, IFF1 и RAM до вызываемых процедур; IFF2 и работа слотов отдельно не проверены. |
 | `7E4B–7E6A` | [basic-max-files.mjs](../src/rom/basic-max-files.mjs) | 98 сравнений MAX FILES с WebMSX до вызываемых процедур; фактическое закрытие и выделение каналов не проверено. |
 | `3FE2–4000` | [basic-find-for-frame.mjs](../src/rom/basic-find-for-frame.mjs) | 120 сравнений поиска FOR в стеке с WebMSX: DCOMPR остаётся внешней границей; $4000 — операнд перехода. |
+| `4016–4038` | [basic-out-wait.mjs](../src/rom/basic-out-wait.mjs) | 432 сравнения OUT/WAIT с WebMSX, включая перехваченные обращения к портам; разбор аргументов, CKCNTC и реальные устройства остаются границами. |
+| `4B6C–4BA9` | [basic-input-start.mjs](../src/rom/basic-input-start.mjs) | 360 сравнений начала INPUT/READ с WebMSX; ввод, присваивание и разбор приглашения остаются границами. |
 | `4039–406E` | [basic-program-end-error-entry.mjs](../src/rom/basic-program-end-error-entry.mjs) | 576 сравнений завершения программы и входов ошибок с WebMSX; H_PRGE, END и обработка ошибок остаются границами. |
 | `495D–49A9` | [basic-resume.mjs](../src/rom/basic-resume.mjs) | 540 сравнений RESUME с WebMSX; разбор, GOTO и пропуск оператора остаются границами. |
 | `4B4D–4B6B` | [basic-input-retry.mjs](../src/rom/basic-input-retry.mjs) | 180 сравнений повтора INPUT с WebMSX; хук, вывод и перенаправление ввода остаются границами. |
