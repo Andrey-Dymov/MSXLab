@@ -32,6 +32,8 @@
 | `4134–4172` | [basic-main-loop-entry.mjs](../src/rom/basic-main-loop-entry.mjs) | 72 случая WebMSX: прямой режим, авто-нумерация и выбор ввода; регистры и вся RAM. Остановка перед системными вызовами и следующим этапом разбора. |
 | `4173–41B3` | [basic-main-loop-line.mjs](../src/rom/basic-main-loop-line.mjs) | 336 случаев WebMSX: пустая/непустая строка, разбор номера и начальные этапы токенизации, регистры и вся RAM. Часть операторов и положительных целых токенизируется до H_DIRD; отрицательные, вещественные и внешние вызовы — границы. |
 | `41B4–41DD` | [basic-program-line-prepare.mjs](../src/rom/basic-program-line-prepare.mjs) | 240 случаев WebMSX: режим AUTO, номер и границы переполнения. |
+| `41DE–41F9` | [basic-program-line-decision.mjs](../src/rom/basic-program-line-decision.mjs) | 160 случаев WebMSX: добавление, замена, пустая строка и режим AUTO; 240 случаев связанной цепочки. |
+| `4253–4278` | [basic-program-line-relink.mjs](../src/rom/basic-program-line-relink.mjs) | 48 случаев WebMSX: восстановление связей пустых и нескольких строк, включая числовые токены. |
 | `4295–42B1` | [basic-program-line-search.mjs](../src/rom/basic-program-line-search.mjs) | 96 случаев WebMSX: поиск существующих и отсутствующих строк, границы номеров. Связанная подготовка и поиск — 240 случаев. |
 | `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
 | `42B2–42D8` | [basic-tokenizer-boundaries.mjs](../src/rom/basic-tokenizer-boundaries.mjs) | 96 случаев WebMSX: четыре входа, инициализация, пустой ввод и завершение; регистры и вся RAM. Нестандартный H_CRUN и перекрытия ещё не проверены. |
