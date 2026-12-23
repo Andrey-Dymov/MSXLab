@@ -34,7 +34,7 @@ export function stepBasicEventHandlerAddress(memory, registers) {
       addA(s.a); addA(eventIndex);
       s.bc = TRAP_HANDLER_TABLE;
       const before = s.a, sum = before + s.bc;
-      s.hl = sum & 0xffff;
+      s.hl = eventHandlerAddressSlot(eventIndex);
       s.f = (s.f & 0xc4) | ((s.hl >>> 8) & 0x28)
         | (((before & 0xfff) + (s.bc & 0xfff) > 0xfff) ? 0x10 : 0)
         | (sum > 0xffff ? 1 : 0);
