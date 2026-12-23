@@ -2,9 +2,10 @@
 import { getValueType } from '../../src/rom/value-type.mjs';
 import { Memory } from '../../src/core/memory.mjs';
 import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
+import { executeBiosPsgWrite } from '../../src/core/bios-psg-write.mjs';
 import { loadBasicSourceLine, runBasicSource } from '../../src/rom/basic-program-runtime.mjs';
 
-export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false } = {}) {
+export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, psg } = {}) {
   const memory = new Memory();
   memory.buffer(0, 0x8000).set(rom);
   memory.buffer(0xc000, 0x4000).fill(0);
@@ -27,6 +28,7 @@ export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefa
       else if(pc===0x014a) {s.a=0;s.f=0x44;}
       else if(pc===0x00ba) stubs++;
       else if(pc===0x0028) { typeCalls++; Object.assign(s,getValueType(memory)); }
+      else if(pc===0x0093 && psg) return executeBiosPsgWrite(memory,s,psg);
       else if(pc===0x0020) {
         comparisons++;
         return executeDcompr(memory,s);

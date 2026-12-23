@@ -21,11 +21,11 @@ export function runBasicProgram(memory, initialState, { onBios, maxSteps = 10000
   let state = { ...initialState };
   const word = p => memory.read(p & 0xffff) | (memory.read((p + 1) & 0xffff) << 8);
   for (let i = 0; i < maxSteps; i++) {
-    state = continueBasicExpression(memory, state, { stopAt: [0x00ba, 0x0020, 0x0028, 0x0018, 0x014a, 0x47b2, 0x4821, 0x4055, 0x406f, 0x6275, 0x7304] });
+    state = continueBasicExpression(memory, state, { stopAt: [0x00ba, 0x0020, 0x0028, 0x0018, 0x014a, 0x0093, 0x47b2, 0x4821, 0x4055, 0x406f, 0x6275, 0x7304] });
     if (state.pc === 0x7304 && word(state.sp) === 0x6417) return state;
     if (state.pc === 0x47b2) { state = stepBasicRunGosubStart(memory, state); continue; }
     if (state.pc === 0x4821) { state = stepBasicReturn(memory, state); continue; }
-    if (([0x00ba, 0x0020, 0x0028, 0x0018, 0x014a].includes(state.pc)) && typeof onBios === 'function') {
+    if (([0x00ba, 0x0020, 0x0028, 0x0018, 0x014a, 0x0093].includes(state.pc)) && typeof onBios === 'function') {
       const next = onBios(state.pc, { ...state }, memory);
       if (!next || next.pc === state.pc) throw new BasicRuntimeBoundaryError(state.pc, state);
       state = next;
