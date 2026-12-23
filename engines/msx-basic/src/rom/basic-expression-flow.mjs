@@ -1,3 +1,4 @@
+import { stepBasicTapeChannelIo } from './basic-tape-channel-io.mjs';
 import { stepBasicTapeChannelOpenClose } from './basic-tape-channel-open-close.mjs';
 import { stepBasicTapeBuffer } from './basic-tape-buffer.mjs';
 import { stepBasicScreenDevice } from './basic-screen-device.mjs';
@@ -458,6 +459,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x68e3,0x68e6].includes(s.pc))s=stepBasicStringSliceArguments(memory,s);
     else if([0xfeb2,0xfeb7,0xfebc].includes(s.pc)){if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x4ea9){Object.assign(s,uppercaseAsciiAt(memory,s.hl));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
+    else if([0x722a,0x722e,0x722f,0x7233,0x7235,0x7239,0x723f,0x7246,0x724a,0x7250,0x7253,0x7256,0x725d,0x7260,0x726d,0x7270,0x727c].includes(s.pc))s=stepBasicTapeChannelIo(memory,s);
     else if([0x71db,0x71e9,0x71f7,0x71fb,0x7200,0x7203,0x7205,0x7210,0x7213,0x7217,0x7225].includes(s.pc))s=stepBasicTapeChannelOpenClose(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);

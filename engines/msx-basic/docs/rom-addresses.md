@@ -182,6 +182,7 @@
 | `715D–7181` | [basic-tape-program-read.mjs](../src/rom/basic-tape-program-read.mjs) | 144 сравнения этапов загрузки и проверки BASIC-программы с WebMSX; физическое чтение остаётся границей. |
 | `7196–71A1, 71B6–71C6` | [basic-screen-device.mjs](../src/rom/basic-screen-device.mjs) | 144 сравнения обработчиков GRP/CRT с WebMSX; вывод в BIOS остаётся границей. |
 | `71DB–7229` | [basic-tape-channel-open-close.mjs](../src/rom/basic-tape-channel-open-close.mjs) | 264 сравнения этапов открытия и закрытия кассетного канала с WebMSX; физическая кассета остаётся границей. |
+| `722A–7280` | [basic-tape-channel-io.mjs](../src/rom/basic-tape-channel-io.mjs) | 408 сравнений этапов ввода-вывода кассетного канала с WebMSX; физическая кассета остаётся границей. |
 | `7281–72A5` | [basic-tape-buffer.mjs](../src/rom/basic-tape-buffer.mjs) | 96 сравнений кассетного буфера с WebMSX; полная цепочка устройства ещё требует проверки. |
 | `68E3–68EA` | [basic-string-slice-arguments.mjs](../src/rom/basic-string-slice-arguments.mjs) | 56 сравнений этапов с WebMSX; проверено также в 240 связанных сценариях LEFT$/RIGHT$. |
 | `68EB–6927` | [basic-string-instr-start.mjs](../src/rom/basic-string-instr-start.mjs) | 264 сравнения этапов разбора аргументов INSTR с WebMSX; 8 связанных проверок полного выражения с WebMSX: указанная и пропущенная позиция, пустая строка и ошибка нулевой позиции. |
