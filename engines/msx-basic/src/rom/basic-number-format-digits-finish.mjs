@@ -1,7 +1,7 @@
 import { placeBasicNumberSeparator } from './basic-number-format-separator.mjs';
 import { writeBasicFormatDigits } from './basic-number-format-digits.mjs';
 // $34C0–$34D5 and $34F0–$34F6: emit digits, trim zeroes and terminate text.
-// Exponential formatting at $34D6 remains a boundary.
+// Exponential formatting continues separately at $34D6.
 export function finishBasicFormatDigits(memory, registers, { maxSteps=65536 } = {}) {
   const s={...registers};
   for(const [name,max] of [['pc',65535],['sp',65535],['hl',65535],['bc',65535],['de',65535],['a',255],['f',255]])if(!Number.isInteger(s[name])||s[name]<0||s[name]>max)throw new RangeError(`${name} out of range`);

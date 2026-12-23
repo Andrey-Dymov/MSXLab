@@ -2,6 +2,7 @@ import { finishBasicFormatZero } from './basic-number-format-zero.mjs';
 import { writeBasicIntegerFormatDigits } from './basic-integer-format-digits.mjs';
 import { trimBasicFormattedNumber } from './basic-number-format-trim.mjs';
 import { beginBasicFormatDigits } from './basic-number-format-digits-start.mjs';
+import { finishBasicFormatExponent } from './basic-number-format-exponent.mjs';
 import { finishBasicFormatDigits } from './basic-number-format-digits-finish.mjs';
 import { getBasicNumberSign } from './basic-number-sign.mjs';
 import { continueBasicNumberFormat } from './basic-number-format-tail.mjs';
@@ -20,6 +21,7 @@ export function prepareBasicNumberFormat(memory, registers, options = {}) {
     else if(s.pc===0x34ef||s.pc===0x34f0)s=finishBasicFormatZero(memory,s);
     else if(s.pc===0x34a1)s=beginBasicFormatDigits(memory,s);
     else if(s.pc===0x368e)s=finishBasicFormatDigits(memory,s,options);
+    else if(s.pc===0x34d6)s=finishBasicFormatExponent(memory,s);
     else if(s.pc===0x2ea1)s=getBasicNumberSign(memory,s);
     else if(s.pc===0x3433)s=continueBasicNumberFormat(memory,s);
     else if(s.pc===0x2c5c)s=copyBasicEightBytesToDac(memory,s);
