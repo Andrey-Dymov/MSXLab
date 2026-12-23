@@ -1,6 +1,7 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
 import { stepBasicDoubleToSingle } from './basic-double-to-single.mjs';
 import { getBasicNumberSign } from './basic-number-sign.mjs';
+import { stepBasicUsrCall } from './basic-usr-call.mjs';
 import { dispatchBasicDef } from './basic-def-dispatch.mjs';
 import { stepBasicDefUsr } from './basic-def-usr.mjs';
 import { selectBasicUsrNumber } from './basic-usr-number.mjs';
@@ -88,6 +89,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
     else if([0x3053,0x2fbd,0x3752,0x2fc0].includes(s.pc))s=stepBasicDoubleToSingle(memory,s);
     else if(s.pc===0x2e71||s.pc===0x2ea1)s=getBasicNumberSign(memory,s);
+    else if([0x4fd5,0x4fd8,0x4fdc,0x4fee].includes(s.pc))s=stepBasicUsrCall(memory,s);
     else if(s.pc===0x501d)s=dispatchBasicDef(memory,s);
     else if([0x500e,0x5011,0x5014,0x5017].includes(s.pc))s=stepBasicDefUsr(memory,s);
     else if(s.pc===0x4ff4||s.pc===0x5007)s=selectBasicUsrNumber(memory,s,options);

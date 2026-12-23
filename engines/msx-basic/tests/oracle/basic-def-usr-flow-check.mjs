@@ -30,7 +30,7 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for(let address=0x5ea4;address<=0x5ec4;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
-    for(const entry of [0x6d4b]) for(const input of [[0x97,0xdd,0xef,0x1c,0x34,0x12,0],[0x97,0xdd,0x11,0xef,0x1c,0x34,0x12,0]]) for(const flags of [0x40,0x41,0x54]) {
+    for(const entry of [0x6d4b]) for(const input of [[0x97,0xdd,0xef,0x1c,0x34,0x12,0],...Array.from({length:10},(_,i)=>[0x97,0xdd,0x11+i,0xef,0x1c,0x34,0x12,0])]) for(const flags of [0x40,0x41,0x54]) {
       const stack=0xf000;bus.write(0xe100,0);for(let i=0;i<input.length;i++)bus.write(0xe101+i,input[i]);for(const hook of [0xff43,0xff66,0xff6b,0xff93])bus.write(hook,0xc9);bus.write(0xf87c,1);bus.write(0xf69b,0);bus.write(0xf69c,0xe0);bus.write(0xff48,0xc9);bus.write(0xf662,1);bus.write(0xffa2,0xc9);bus.write(0xf6a5,0);bus.write(0xf7b7,0);bus.write(0xf6c2,0);bus.write(0xf6c3,0xe2);bus.write(0xf6c4,0);bus.write(0xf6c5,0xe2);bus.write(0xf6c6,16);bus.write(0xf6c7,0xe2);bus.write(0xf000,0x23);bus.write(0xf001,0xc1);for(let i=0;i<24;i++)bus.write(0xe200+i,0xa0+i);for(let i=0;i<26;i++)bus.write(0xf6ca+i,2);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=${entry}; SP=${stack}; HL=0xe100; B=0x12; C=0x34; DE=0xe300; IX=0x9abc; IY=0xdef0; A=0x55; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
@@ -44,11 +44,11 @@ try {
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
     const actual=runBasicPrintExecution(memory,{pc:row.entry,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe300,sp:0xf000});
-    assert.equal(actual.pc,0x4601,'DEF USR did not complete');assert.equal(memory.read(0xf39a),0x34);assert.equal(memory.read(0xf39b),0x12);
+    assert.equal(actual.pc,0x4601,'DEF USR did not complete');const number=row.input[2]===0xef?0:row.input[2]-0x11;assert.equal(memory.read(0xf39a+2*number),0x34);assert.equal(memory.read(0xf39b+2*number),0x12);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
   }
-  console.log(`ROM DEF USR zero address: ${rows.length} cases matched, registers and 16 KiB RAM; statement, USR number and table entry`);
+  console.log(`ROM DEF USR numbers 0–9: ${rows.length} cases matched, registers and 16 KiB RAM; statement, USR number and table entry`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
