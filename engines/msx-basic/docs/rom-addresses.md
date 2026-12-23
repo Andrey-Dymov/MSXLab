@@ -163,6 +163,7 @@
 | `513F–5179` | [basic-fn-call-finish.mjs](../src/rom/basic-fn-call-finish.mjs) | 240 случаев WebMSX: проверка результата FN и восстановление кадра, регистры и 16 КБ RAM. Четыре сквозных вызова FNA(X)=X проверены с WebMSX. |
 | `4C5F, 4C61` | [basic-parenthesized-expression.mjs](../src/rom/basic-parenthesized-expression.mjs) | 24 случая WebMSX: вход выражения после =; $4C60 — параметр проверки, $4C62–$4C63 используются также альтернативным входом. |
 | `3058–305C` | [basic-string-type-check.mjs](../src/rom/basic-string-type-check.mjs) | 512 случаев WebMSX: проверка типа строки; три сквозных строковых FN проверены отдельно. |
+| `5229–524C, 526D–5283` | [basic-list-start.mjs](../src/rom/basic-list-start.mjs), [basic-list-output.mjs](../src/rom/basic-list-output.mjs) | 72 + 72 случая WebMSX: начало LIST/LLIST, выбор строки и вывод до BIOS; полное перечисление ещё не соединено. |
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
