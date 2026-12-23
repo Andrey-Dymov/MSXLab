@@ -21,6 +21,7 @@
 | `3386–33A8` | [basic-number-digit-start.mjs](../src/rom/basic-number-digit-start.mjs) | 216 случаев WebMSX: ведущие нули, подготовка цифры и переход к определению типа или преобразованию. |
 | `32B7–32D7, 32DD–32F8` | [basic-number-suffix-dispatch.mjs](../src/rom/basic-number-suffix-dispatch.mjs) | 512 случаев WebMSX: точки, суффиксы и показатель степени; дальнейшие ветви остаются открыты. |
 | `331E–3321, 3334–3346` | [basic-number-finish-integer.mjs](../src/rom/basic-number-finish-integer.mjs) | 42 случая WebMSX: завершение целого, границы отрицательного и других типов. |
+| `2EF2–2EFD, 2F08–2F0C, 2F13–2F20` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | Копирование числового значения в DAC проверено в составе 240 случаев WebMSX. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
 | `406F–409A, 409E–40A3` | [basic-error-entry.mjs](../src/rom/basic-error-entry.mjs) | 96 случаев WebMSX: регистры, IFF1 и вся RAM до $62F0. Проверен штатный H_ERRO; IFF2, нестандартный хук и перекрытия памяти требуют проверки. |
@@ -61,6 +62,8 @@
 | `44E0–44EA` | [basic-token-buffer-write.mjs](../src/rom/basic-token-buffer-write.mjs) | 80 случаев WebMSX, включая переполнение буфера; регистры и вся RAM. Крайние адресные перекрытия не проверены. |
 | `4640–4665` | [basic-statement-dispatch.mjs](../src/rom/basic-statement-dispatch.mjs) | 450 случаев WebMSX: токены операторов и выбор обработчика из ROM; исполнение операторов — отдельная граница. |
 | `6D48–6D54` | [basic-direct-statement-entry.mjs](../src/rom/basic-direct-statement-entry.mjs) | 32 случая WebMSX: граница BIOS ISFLIO и выбор прямого ввода/ошибки файла. |
+| `46B8–46BF` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | 240 случаев WebMSX: числовые токены, копирование DAC и возврат BASIC-указателя. Конверсия номера строки $3236 остаётся границей. |
+| `4C73–4C92` | [basic-expression-operator-classify.mjs](../src/rom/basic-expression-operator-classify.mjs) | 512 случаев WebMSX: классификация всех байтов операторов для числового и строкового типа. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
 | `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 100 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |

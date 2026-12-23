@@ -1,3 +1,5 @@
+import { resolveBasicNumericFactor } from './basic-numeric-factor.mjs';
+import { classifyBasicExpressionOperator } from './basic-expression-operator-classify.mjs';
 import { beginBasicExpressionFactor } from './basic-expression-factor-start.mjs';
 import { beginBasicExpression } from './basic-expression-start.mjs';
 import { getBasicCharacter } from './get-basic-character.mjs';
@@ -44,4 +46,12 @@ export function dispatchBasicDirectToExpression(memory, registers, options = {})
 export function dispatchBasicDirectToFactor(memory, registers, options = {}) {
   const s=dispatchBasicDirectToExpression(memory,registers,options);
   return s.pc===0x4dc7?beginBasicExpressionFactor(memory,s,options):s;
+}
+
+// Resolve a numeric factor and classify the following operator.
+export function dispatchBasicDirectNumericExpression(memory, registers, options = {}) {
+  let s=dispatchBasicDirectToFactor(memory,registers,options);
+  if(s.pc===0x46b8)s=resolveBasicNumericFactor(memory,s,options);
+  if(s.pc===0x4c73)s=classifyBasicExpressionOperator(memory,s);
+  return s;
 }
