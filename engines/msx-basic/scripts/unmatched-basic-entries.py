@@ -15,6 +15,9 @@ for i, line in enumerate(asm):
     if m:
         labels[m.group(1)] = i
 
+js_sources = {str(p.relative_to(root)): p.read_text().splitlines()
+              for p in sorted((root / 'src').rglob('*.mjs'))}
+
 crosswalk = (root / 'docs/research/candidate-label-crosswalk.md').read_text().splitlines()
 entries = []
 for line in crosswalk:
@@ -28,7 +31,7 @@ if len(entries) != 50:
     raise SystemExit(f'Expected 50 uncatalogued labels, got {len(entries)}; reassess scope')
 
 writer = csv.writer(sys.stdout, lineterminator='\n')
-writer.writerow(['адрес','источник','первый_блок_переходы','ссылки_по_имени_в_листинге','javascript','webmsx','открытая_задача','остаток'])
+writer.writerow(['адрес','источник','первый_блок_переходы','ссылки_по_имени_в_листинге','упоминания_адреса_js','javascript','webmsx','открытая_задача','остаток'])
 for label, url in entries:
     index = labels[label]
     block = [asm[index].split(':', 1)[1]]
@@ -52,6 +55,12 @@ for label, url in entries:
             if re.search(r'(?<![A-Za-z0-9_])' + re.escape(label) + r'(?![A-Za-z0-9_])', code, re.I):
                 refs.append(f'{name}:{number} {code}')
     addr = int(label[1:], 16)
+    js_refs = []
+    js_pattern = re.compile(r'(?i)0x0*' + label[1:] + r'(?![0-9a-f])')
+    for path, lines in js_sources.items():
+        for number, line in enumerate(lines, 1):
+            if js_pattern.search(line):
+                js_refs.append(f'{path}:{number}')
     if addr <= 0x2bdf:
         task = 3452 if addr == 0x2bdf else 3449
     elif addr <= 0x2ce1:
@@ -63,6 +72,7 @@ for label, url in entries:
     web = ('Выборочные прямые 0/1/−1 и вход из подготовленной строки: sin-webmsx-trace.md' if label == 'C29AC' else 'Не установлено')
     writer.writerow([f'${addr:04X}',url, '; '.join(transfers) or 'В первом блоке не найдено; продолжение не проверено',
         '; '.join(refs) or 'По имени не найдено; числовые и косвенные ссылки не исключены',
+        '; '.join(js_refs) or 'Шестнадцатеричное упоминание не найдено; другие формы и семантические аналоги не исключены',
         'Не найдена зарегистрированная адресная связь; семантическая реализация не исключена',web,
         f'http://localhost:8080/work_packages/{task}; http://localhost:8080/work_packages/3446',
         'Установить границы и остальные вызовы, найти JS и проверки либо зафиксировать отсутствующее; сравнить поведение и ошибки с WebMSX'])
