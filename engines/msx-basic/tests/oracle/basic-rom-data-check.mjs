@@ -12,6 +12,8 @@ assert.deepEqual(rom.subarray(0x4b3a, 0x4b4d), Buffer.from('?Redo from start\r\n
 assert.deepEqual(rom.subarray(0x4c2f, 0x4c40), Buffer.from('?Extra ignored\r\n\0', 'ascii'));
 assert.deepEqual(rom.subarray(0x7ed8, 0x7f27), Buffer.from('MSX  system\0version 1.0\r\n\0MSX BASIC \0Copyright 1983 by Microsoft\r\n\0 Bytes free\0', 'ascii'));
 assert.deepEqual(rom.subarray(0x7fde, 0x8000), Buffer.alloc(0x22));
+const syntaxOperands = new Map([[0x4c60,0xef],[0x4c63,0x28],[0x4e43,0x28],[0x4e57,0x29],[0x4e8b,0x29],[0x4f0f,0x2c],[0x5013,0xef],[0x503d,0x2c],[0x5064,0x28],[0x50a0,0x2c],[0x50a6,0x2c],[0x50f2,0x29],[0x51a2,0xde],[0x5428,0x2c]]);
+for (const [address, operand] of syntaxOperands) assert.deepEqual(rom.subarray(address-1,address+1),Buffer.from([0xcf,operand]));
 const targets = [0x5db1, 0x5db4, 0x5db9, 0x5dbc, 0x5dd8, 0x5dca, 0x5dc6, 0x5dd1, 0x5dc3, 0x5e4e, 0x5e46, 0x5e42, 0x5782, 0x5e87, 0x5e59];
 const entries = [...'UDLRMEFGHABNXCS'].flatMap((character, i) => [character.charCodeAt(0) | ('MBNX'.includes(character) ? 0 : 0x80), targets[i] & 0xff, targets[i] >> 8]);
 assert.deepEqual(rom.subarray(0x5d83, 0x5db1), Buffer.from([...entries, 0]));

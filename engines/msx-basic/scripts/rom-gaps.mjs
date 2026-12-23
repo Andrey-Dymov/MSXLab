@@ -30,6 +30,13 @@ if (process.argv.includes('--unclassified')) {
         if (!covered[address - 0x4000]) { covered[address - 0x4000] = 1; knownData++; }
       }
     }
+    const singles = column.replace(/[\dA-F]{4}\s*[–-]\s*[\dA-F]{4}/gi, '');
+    for (const match of singles.matchAll(/(?<![\dA-F])([\dA-F]{4})(?![\dA-F])/gi)) {
+      const address = parseInt(match[1], 16);
+      if (address >= 0x4000 && address <= 0x7fff && !covered[address - 0x4000]) {
+        covered[address - 0x4000] = 1; knownData++;
+      }
+    }
   }
 }
 const hex=n=>n.toString(16).toUpperCase().padStart(4,'0');
