@@ -16,6 +16,6 @@ export function stepBasicWidth(memory, registers) {
     s.f=cp(s.a,41);if(!(s.f&1)){s.pc=0x475a;return s;}
     s.a=read(0xf3b0);s.f=cp(s.a,s.de&255);if(s.f&0x40){s.pc=pop();return s;}s.a=12;push(0x51ea);s.pc=0x0018;return s;}
   if(s.pc===0x51ea){s.a=s.de&255;write(0xf3b0,s.a);s.a=read(0xfcb0);const old=s.a;s.a=(old-1)&255;s.f=(s.f&1)|(s.a&0xa8)|(s.a===0?0x40:0)|((old&15)===0?0x10:0)|(old===0x80?4:0)|2;s.a=s.de&255;write((s.f&0x40)?0xf3af:0xf3ae,s.a);s.a=12;push(0x5200);s.pc=0x0018;return s;}
-  if(s.pc===0x5200){s.a=s.de&255;do{[s.a,s.f]=sub(s.a,14);}while(!(s.f&1));[s.a,s.f]=add(s.a,28);s.a^=255;s.f=(s.f&0xc5)|(s.a&0x28)|0x12;const old=s.a;s.a=(old+1)&255;s.f=(s.f&1)|(s.a&0xa8)|(s.a===0?0x40:0)|((old&15)===15?0x10:0)|(old===0x7f?4:0);[s.a,s.f]=add(s.a,s.de&255);write(0xf3b2,s.a);s.pc=pop();return s;}
+  if(s.pc===0x5200||s.pc===0x5201){if(s.pc===0x5200)s.a=s.de&255;do{[s.a,s.f]=sub(s.a,14);}while(!(s.f&1));[s.a,s.f]=add(s.a,28);s.a^=255;s.f=(s.f&0xc5)|(s.a&0x28)|0x12;const old=s.a;s.a=(old+1)&255;s.f=(s.f&1)|(s.a&0xa8)|(s.a===0?0x40:0)|((old&15)===15?0x10:0)|(old===0x7f?4:0);[s.a,s.f]=add(s.a,s.de&255);write(0xf3b2,s.a);s.pc=pop();return s;}
   throw new RangeError('Unsupported WIDTH entry');
 }
