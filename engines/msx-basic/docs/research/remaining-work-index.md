@@ -396,3 +396,51 @@
 | `$5BBD–$5C05`, цикл CIRCLE | [basic-graphics-circle-loop.mjs](../../src/rom/basic-graphics-circle-loop.mjs), 192 этапа | Реальный вывод, дуги, ошибки, IRQ и VRAM: [#3475](http://localhost:8080/work_packages/3475) |
 
 Наличие перенесённых частей отрисовки не подтверждает полноту LINE, PAINT или CIRCLE: проверки видеоопераций использовали границы и заглушки.
+
+## Сверка CIRCLE, DRAW и DIM `$5C00–$5EFF`
+
+Сопоставлены реестры и аудиты [CIRCLE](accept-5b0b.md), [DRAW](accept-5d6e.md), [его таблицы](accept-5d83.md), [команд DRAW](accept-5db1.md) и [DIM](accept-5e9a.md). Проверки ранее выполнены выборочно; сейчас не перезапускались.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$5BBD–$5C05`, цикл CIRCLE | [basic-graphics-circle-loop.mjs](../../src/rom/basic-graphics-circle-loop.mjs), 192 этапа и 48 следующих точек | Сравнение и вывод за границами: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5C06–$5C47`, точки CIRCLE | [basic-graphics-circle-points.mjs](../../src/rom/basic-graphics-circle-points.mjs), 144 этапа | Реальная постановка точек: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5C48–$5C6F`, дуга | [basic-graphics-circle-arc.mjs](../../src/rom/basic-graphics-circle-arc.mjs), 96 этапов и 288 перекрытий стека | DCOMPR за границей: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5C70–$5CCC`, вывод CIRCLE | [basic-graphics-circle-render.mjs](../../src/rom/basic-graphics-circle-render.mjs), 360 этапов | SCALXY/MAPXYC/SETC, VDP и VRAM: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5CCD–$5CEA`, позиция | [basic-graphics-circle-position.mjs](../../src/rom/basic-graphics-circle-position.mjs), 48 этапов | Рисование линии за границей: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5CEB–$5D16`, масштаб | [basic-graphics-circle-scale.mjs](../../src/rom/basic-graphics-circle-scale.mjs), 120 этапов | Умножение, значения и перекрытия памяти: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5D17–$5D6D`, аргументы CIRCLE | [basic-graphics-circle-argument.mjs](../../src/rom/basic-graphics-circle-argument.mjs), 420 случаев | Арифметика и полная команда: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5D6E–$5D82`, `$5DB1–$5DD7`, направление DRAW | [basic-graphics-draw-direction.mjs](../../src/rom/basic-graphics-draw-direction.mjs), 384 этапа и 96 связанных проверок входа | Разбор после границы, ошибка и графика: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5D83–$5DB0`, таблица DRAW | [basic-draw-command-data.mjs](../../src/rom/basic-draw-command-data.mjs), 62 проверки поиска и адресов; данные, не процедура | Полное выполнение команд отдельно: [#3445](http://localhost:8080/work_packages/3445) |
+| `$5DD8–$5DFE`, координаты DRAW | [basic-graphics-draw-coordinate.mjs](../../src/rom/basic-graphics-draw-coordinate.mjs), 192 случая | Вычисление аргументов и ошибки за границей: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5DFF–$5E41`, движение DRAW | [basic-graphics-draw-move.mjs](../../src/rom/basic-graphics-draw-move.mjs), 352 этапа и 64 связанных | Реальное рисование и IRQ: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5E42–$5E65`, `$5E87–$5E99`, параметры DRAW | [basic-graphics-draw-options.mjs](../../src/rom/basic-graphics-draw-options.mjs), 288 этапов; перекрывающиеся входы [draw-flags.mjs](../../src/rom/draw-flags.mjs) и [flag-tails.mjs](../../src/rom/flag-tails.mjs) проверялись отдельно | SETATR, SCALXY, выражение, ошибка и слоты: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5E66–$5E86`, масштаб DRAW | [basic-graphics-draw-scale.mjs](../../src/rom/basic-graphics-draw-scale.mjs), 128 этапов и 80 связанных случаев | Графика и IRQ: [#3475](http://localhost:8080/work_packages/3475) |
+| `$5E9A–$5EA8`, вход DIM | [basic-dim-entry.mjs](../../src/rom/basic-dim-entry.mjs), 96 этапов; `$5EA4` — также вход поиска | Полная цепочка DIM: [#3447](http://localhost:8080/work_packages/3447) |
+| `$5EA4–$5EC4`, имя переменной | [basic-variable-name-scan.mjs](../../src/rom/basic-variable-name-scan.mjs), 81 связанный случай | H_PTRG и поиск переменной: [#3447](http://localhost:8080/work_packages/3447) |
+| `$5EC5–$5F07`, тип переменной | [basic-variable-type-select.mjs](../../src/rom/basic-variable-type-select.mjs), 512 этапов и 81 связанный случай | Полный поиск и нестандартные символы: [#3447](http://localhost:8080/work_packages/3447) |
+
+Отдельные проверки не подтверждают полную отрисовку, VRAM, прерывания и ошибки; DIM и поиск массивов продолжаются за пределами этого диапазона.
+
+## Сверка переменных, массивов и PRINT USING `$5F00–$61FF`
+
+Сопоставлены реестры и аудиты [переменных](accept-5e9a.md), [массивов](accept-6000.md), [PRINT USING](accept-6100.md). Проверки ранее выполнены выборочно; сейчас не перезапускались.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$5EC5–$5F07`, тип переменной | [basic-variable-type-select.mjs](../../src/rom/basic-variable-type-select.mjs), 512 этапов и 81 связанный случай | Полный поиск и нестандартные символы: [#3447](http://localhost:8080/work_packages/3447) |
+| `$5F08–$5F5C`, поиск | [basic-variable-search.mjs](../../src/rom/basic-variable-search.mjs), 30 случаев, 15 связанных, 180 перекрытий | Циклические таблицы, IRQ и слоты: [#3447](http://localhost:8080/work_packages/3447) |
+| `$5F5D–$5FB9`, результат поиска | [basic-variable-search-result.mjs](../../src/rom/basic-variable-search-result.mjs), 96 этапов и связанные случаи | Нехватка памяти и ошибки: [#3447](http://localhost:8080/work_packages/3447) |
+| `$5FBA–$5FE7`, индекс массива | [basic-array-subscript.mjs](../../src/rom/basic-array-subscript.mjs), 160 этапов | Измерения, вычисление операндов, ошибки: [#3447](http://localhost:8080/work_packages/3447) |
+| `$5FE8–$6022`, поиск массива | [basic-array-search.mjs](../../src/rom/basic-array-search.mjs), 192 этапа и связанный поиск | Структуры и ошибки: [#3447](http://localhost:8080/work_packages/3447) |
+| `$6023–$6063`, создание массива | [basic-array-create.mjs](../../src/rom/basic-array-create.mjs), 192 этапа и связанный сценарий | Умножение, очистка, нехватка памяти и перекрытия: [#3447](http://localhost:8080/work_packages/3447) |
+| `$6064–$6081`, `$60AD–$60B0`, очистка массива | [basic-array-clear.mjs](../../src/rom/basic-array-clear.mjs), 128 случаев; [restore-temp2.mjs](../../src/rom/restore-temp2.mjs), 20 случаев | Границы памяти и стека, DCOMPR, слоты: [#3447](http://localhost:8080/work_packages/3447) |
+| `$6082–$60AC`, индекс | [basic-array-index.mjs](../../src/rom/basic-array-index.mjs), 224 случая, связанная цепочка и 128 перекрытий стека | Умножение, DCOMPR и ошибки: [#3447](http://localhost:8080/work_packages/3447) |
+| `$60B1–$60DB`, начало PRINT USING | [basic-print-using-start.mjs](../../src/rom/basic-print-using-start.mjs), 224 случая | Выражение и вывод за границами: [#3456](http://localhost:8080/work_packages/3456) |
+| `$60DC–$612C`, сканирование формата | [basic-print-using-scan.mjs](../../src/rom/basic-print-using-scan.mjs), 320 этапов | Полное форматирование и вывод: [#3456](http://localhost:8080/work_packages/3456) |
+| `$612D–$6172`, числовой формат | [basic-print-using-numeric-scan.mjs](../../src/rom/basic-print-using-numeric-scan.mjs), 320 этапов и 480 граничных сравнений | Полные значения и ошибки: [#3456](http://localhost:8080/work_packages/3456) |
+| `$6173–$6191`, экспонента | [basic-print-using-exponent.mjs](../../src/rom/basic-print-using-exponent.mjs), 56 случаев; входы могут пересекать инструкции | Границы и полный вывод: [#3456](http://localhost:8080/work_packages/3456) |
+| `$6192–$61CB`, число | [basic-print-using-number.mjs](../../src/rom/basic-print-using-number.mjs), 140 сравнений | Вызываемые процедуры и ошибки за границами: [#3456](http://localhost:8080/work_packages/3456) |
+| `$61CC–$6208`, завершение | [basic-print-using-finish.mjs](../../src/rom/basic-print-using-finish.mjs), 308 сравнений | Реальный вывод и освобождение строки: [#3456](http://localhost:8080/work_packages/3456) |
+
+Подготовленные регистры и RAM в поэтапных проверках не подтверждают полные многомерные массивы, крайние форматы, настоящие устройства или обработку ошибок.
