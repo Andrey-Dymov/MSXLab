@@ -504,7 +504,7 @@
 | `587B–5882` | [negate-hl.mjs](../src/rom/negate-hl.mjs) | 6144 комбинации HL/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
 | `588E–5897` | [exchange-graphics-y.mjs](../src/rom/exchange-graphics-y.mjs) | 120 сочетаний DE/GYPOS/F, регистры и RAM. Перекрытие стека с GYPOS проверено локально. |
 | `589B–58A6` | [exchange-graphics-x.mjs](../src/rom/exchange-graphics-x.mjs) | 120 сочетаний BC/GXPOS/F и [60 перекрытий GXPOS со стеком](../tests/oracle/exchange-graphics-x-alias-check.mjs) сверены с WebMSX: регистры, стек и RAM; IRQ и иные слоты отдельно. |
-| `59B4–59BB` | [shift-de-right.mjs](../src/rom/shift-de-right.mjs) | 6144 комбинации D/E/F, регистры и RAM. Для E проверены 6 значений. |
+| `59B4–59BB` | [shift-de-right.mjs](../src/rom/shift-de-right.mjs) | WebMSX: все 65 536 значений DE и регистры при F = E; дополнительно 6144 комбинации D/E/F с проверкой RAM. Прерывания не проверены. |
 | `5E3D–5E41` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, регистры, стек и изменения всей RAM $C000–$FFFF; IRQ и иные слоты отдельно. |
 | `5E42–5E45, 5E48–5E4D` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5E46–5E4D` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
