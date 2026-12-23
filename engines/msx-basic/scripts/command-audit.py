@@ -45,7 +45,12 @@ for line, cells in table(root / 'docs/research/remaining-work-index.md'):
 writer = csv.writer(sys.stdout, lineterminator='\n')
 writer.writerow(['keyword', 'group', 'rom_handler', 'candidate_js', 'js_address_mentioned', 'registry_evidence', 'candidate_tasks', 'status'])
 for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
-    if len(cells) != 5 or cells[2] not in ('оператор', 'функция'):
+    if len(cells) != 5:
+        continue
+    if cells[2] == 'другая запись':
+        writer.writerow([cells[0].strip('`'), 'другая запись', 'Не установлен', '', 'Нет кандидата JS', '', '3443', 'Токен есть в ROM; роль, обработчик и проверка требуют классификации'])
+        continue
+    if cells[2] not in ('оператор', 'функция'):
         continue
     match = re.fullmatch(r'`\$([0-9A-F]{4})`', cells[4])
     if not match:
