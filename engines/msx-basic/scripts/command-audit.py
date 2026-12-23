@@ -113,7 +113,7 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
         tasks.add('3473')
     if not tasks and keyword in {'ASC','CHR$','LEN','SPACE$'}:
         tasks.add('3451')
-    if not tasks and keyword in {'CINT','CSNG','CDBL'}:
+    if keyword in {'CINT','CSNG','CDBL'}:
         tasks.add('3450')
     if not tasks and keyword == 'COLOR':
         tasks.add('3473')
