@@ -31,11 +31,11 @@ try {
     for(let address=0x4173;address<=0x41b3;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
     for (const entry of [0x4173,0x417c,0x4181,0x4184,0x4187,0x41a3,0x41ab]) for (const byte of [0,0x20,0x2a,49,57,65]) for (const de of [0,0x1234]) for (const flags of [0,0x55,0xaa,0xff]) {
-      const stack=0xf000;bus.write(stack,0x78);bus.write(stack+1,0x56);bus.write(stack+2,0xa5);bus.write(stack+3,0x3c);bus.write(0xff48,0xc9);bus.write(0xff20,0xc9);
+      const stack=0xf000;bus.write(stack,0x78);bus.write(stack+1,0x56);bus.write(stack+2,0xa5);bus.write(stack+3,0x3c);bus.write(0xff48,0xc9);bus.write(0xff20,0xc9);bus.write(0xff25,0xc9);bus.write(0xff2a,0xc9);
       bus.write(0xe0ff,65);bus.write(0xe100,byte);bus.write(0xe101,byte);bus.write(0xe102,65);bus.write(0xf6aa,byte);bus.write(0xf6af,0xa5);bus.write(0xf6b0,0xa5);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=${entry}; SP=${stack}; HL=0xe100; B=0x12; C=0x34; DE=${de}; IX=0x9abc; IY=0xdef0; A=0x55; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
-      const stops=[0x4134,0x014a,0x4055,0x4326,0xff11,0x41b4,0x6d48];
+      const stops=[0x4134,0x014a,0x4055,0x43a2,0x43a3,0x441d,0x44eb,0xff11,0x41b4,0x6d48];
       let cycles=0;while(!(stops.includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
       if(cycles>=100000)throw new Error('Routine timeout');
       const changes=[];for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
@@ -44,7 +44,7 @@ try {
     return results;
   }, {expected:Array.from(rom)});
   for (const row of rows) {
-    const memory=new Memory();memory.buffer(0xc000,0x4000).set(row.before);
+    const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
     const actual=stepBasicMainLoopLine(memory,{pc:row.entry,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:row.inputDE,sp:0xf000});
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`entry ${row.entry}, byte ${row.byte}, de ${row.inputDE}, flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
