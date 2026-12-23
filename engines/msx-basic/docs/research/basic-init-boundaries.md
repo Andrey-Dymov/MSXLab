@@ -13,3 +13,5 @@
 [Продолжение после реального `INIFNK`](../../tests/oracle/basic-boot-inifnk-to-dcompr-check.mjs): три варианта совпали до `DCOMPR` по регистрам и 32 КБ RAM. Эффекты `INIFNK` воспроизводятся по состоянию WebMSX: самостоятельной реализации BIOS здесь нет.
 
 [Продолжение до `INIT32`](../../tests/oracle/basic-boot-initio-to-init32-check.mjs): три варианта совпали после реальных `INIFNK`, `DCOMPR` и `INITIO`; регистры и RAM этих BIOS-вызовов воспроизводятся по состоянию WebMSX, аппаратные эффекты не сравниваются.
+
+[Продолжение до первого `OUTDO`](../../tests/oracle/basic-boot-clrspr-to-outdo-check.mjs): три варианта совпали после реальных `INIFNK`, `DCOMPR`, `INITIO`, `INIT32` и `CLRSPR`. В JS воспроизводятся состояния BIOS WebMSX; VDP, PSG и эффекты портов не сравниваются.
