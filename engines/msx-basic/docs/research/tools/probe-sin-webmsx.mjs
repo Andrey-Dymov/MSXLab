@@ -4,6 +4,9 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 const { MSX_BASIC_ROM_PATH: romPath, MSX_BASIC_WEBMSX_PATH: enginePath, MSX_BASIC_PLAYWRIGHT_PATH: playwrightPath, MSX_BASIC_CHROME_PATH: chromePath, MSX_BASIC_TEST_DISK_PATH: diskPath } = process.env;
+const traceValue = process.env.MSX_BASIC_TRACE_VALUE || '1';
+const inputs = {'0':[0,0,0,0,0,0,0,0,0], '1':[0x41,0x10,0,0,0,0,0,0,0], '-1':[0xc1,0x10,0,0,0,0,0,0,0]};
+if (!(traceValue in inputs)) throw new Error('MSX_BASIC_TRACE_VALUE must be 0, 1 or -1');
 if (![romPath, enginePath, playwrightPath, chromePath, diskPath].every(Boolean)) throw new Error('Set ROM, WebMSX, Playwright and Chrome paths');
 const rom = await readFile(romPath);
 if (rom.length !== 32768 || createHash('sha1').update(rom).digest('hex') !== 'e998f0c441f4f1800ef44e42cd1659150206cf79') throw new Error('Unexpected ROM');
@@ -20,12 +23,12 @@ try {
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => { const m=window.WMSX?.room?.machine; if(!m?.powerIsOn)return false; const s=String.fromCharCode(...m.eval('vdp').eval('Array.from(vram.slice(0,16384))')); return s.includes('DONE')&&s.includes('Ok'); }, {timeout:60000});
-  const result = await page.evaluate(({expected}) => {
+  const result = await page.evaluate(({expected, input}) => {
     const machine=WMSX.room.machine; machine.userPause(true,false);
     const cpu=machine.eval('cpu'), bus=machine.eval('bus');
     for(let i=0x268c;i<0x3fff;i++) if(bus.read(i)!==expected[i]) throw new Error(`ROM differs at ${i.toString(16)}`);
     const sentinel=0xc123, stack=0xeff0, dac=0xf7f6;
-    for(const [i,v] of [0x41,0x10,0,0,0,0,0,0,0].entries())bus.write(dac+i,v);
+    for(const [i,v] of input.entries())bus.write(dac+i,v);
     bus.write(0xf663,4);bus.write(stack,sentinel&255);bus.write(stack+1,sentinel>>>8);
     cpu.reset();cpu.eval(`PC=0x29ac; SP=${stack}; HL=0xe100; A=0; F=0; IFF1=0; ackINT=false; T=-1;`);
     let clocks=0, prev=null, events=[], visited=new Set();
@@ -40,9 +43,14 @@ try {
       cpu.busClockPulsesZ80(1);
     }
     return {returned:cpu.eval('PC')===sentinel,pc:cpu.eval('PC'),clocks,dac:Array.from({length:9},(_,i)=>bus.read(dac+i)),events};
-  },{expected:Array.from(rom)});
+  },{expected:Array.from(rom), input:inputs[traceValue]});
   assert.equal(result.returned, true, 'SIN did not return to the prepared caller');
-  assert.deepEqual(result.dac, [0x40,0x84,0x14,0x70,0x98,0x48,0x07,0x92,0x90], 'Unexpected SIN(1) DAC');
-  console.log(JSON.stringify(result,null,2));
+  if (traceValue === '1') assert.deepEqual(result.dac, [0x40,0x84,0x14,0x70,0x98,0x48,0x07,0x92,0x90], 'Unexpected SIN(1) DAC');
+  if (traceValue === '-1') {
+    assert.deepEqual(result.dac, [0xc0,0x84,0x14,0x70,0x98,0x48,0x07,0x92,0x90], 'Unexpected SIN(-1) DAC');
+    assert.ok(result.events.includes('29b6→2c80'), 'Missing negative-input branch');
+  }
+  if (traceValue === '0') assert.equal(result.dac[0], 0, 'Unexpected SIN(0) exponent');
+  console.log(JSON.stringify({input:traceValue,...result},null,2));
 
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
