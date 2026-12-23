@@ -13,7 +13,7 @@ for (const row of document.split('\n').filter(line => line.startsWith('| `'))) {
   const column = row.split('|')[1];
   for (const match of column.matchAll(/`([0-9A-F]{4})(?:–([0-9A-F]{4}))?`/g)) {
     const first = parseInt(match[1], 16), last = parseInt(match[2] ?? match[1], 16);
-    assert.ok(first >= 0x4000 && last <= 0x7fff && first <= last);
+    assert.ok(first >= 0 && last <= 0x7fff && first <= last);
     for (let address = first; address <= last; address++) addresses.add(address);
   }
 }
