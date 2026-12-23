@@ -6,7 +6,7 @@
 
 Исследованные таблицы и константы перечислены отдельно в [реестре данных](rom-data.md), без добавления к проценту перенесённых процедур.
 
-Список диапазонов вне реестра выводит `node scripts/rom-gaps.mjs`. В нём могут быть код, данные и уже выполненная, но не внесённая в реестр работа; он не определяет, что именно осталось реализовать. Команда `node scripts/rom-gaps.mjs --unclassified` отдельно исключает диапазоны из реестра данных, не засчитывая их как код.
+Список диапазонов вне реестра выводит `node scripts/rom-gaps.mjs`. В нём могут быть код, данные и уже выполненная, но не внесённая в реестр работа; он не определяет, что именно осталось реализовать. Команда `node scripts/rom-gaps.mjs --unclassified` отдельно исключает диапазоны из реестра данных и [машинных границ](rom-machine-code.md), не засчитывая их как перенесённые процедуры.
 
 Для предварительной разметки листинга предназначен [rom-source-map.mjs](../scripts/rom-source-map.mjs). Он проверяет мнемоники, длины между метками и разрешимые операнды и буквальные данные. Неразрешённые выражения и несовпадения остаются неизвестными, а директивы могут включать код и параметры. Классификация не является доказательством переноса и не используется как процент готовности.
 
@@ -48,13 +48,14 @@
 | `7DBE–7E19` | [basic-extension-boot-finish.mjs](../src/rom/basic-extension-boot-finish.mjs) | 240 сравнений завершения поиска и запуска расширений с WebMSX: регистры и RAM до вызываемых процедур; реальный ROM расширения отдельно не проверен. |
 | `7D75–7DBD` | [basic-init-extension-scan.mjs](../src/rom/basic-init-extension-scan.mjs) | 264 сравнения поиска расширений с WebMSX: регистры, IX/IY, IFF1 и RAM до вызываемых процедур; IFF2 и работа слотов отдельно не проверены. |
 | `7E4B–7E6A` | [basic-max-files.mjs](../src/rom/basic-max-files.mjs) | 98 сравнений MAX FILES с WebMSX до вызываемых процедур; фактическое закрытие и выделение каналов не проверено. |
-| `3FE2–4000` | [basic-find-for-frame.mjs](../src/rom/basic-find-for-frame.mjs) | 120 сравнений поиска FOR в стеке с WebMSX: DCOMPR остаётся внешней границей; $4000 — операнд перехода. |
+| `3FE2–4000` | [basic-find-for-frame.mjs](../src/rom/basic-find-for-frame.mjs) | 120 сравнений поиска FOR и восемь [проверок указателя](../tests/oracle/basic-for-frame-pointer-boundary-check.mjs) с WebMSX: DCOMPR остаётся границей; $4000 — операнд перехода. |
 | `4016–4038` | [basic-out-wait.mjs](../src/rom/basic-out-wait.mjs) | 432 сравнения OUT/WAIT и 48 [связанных случаев](../tests/oracle/basic-out-port-flow-check.mjs) после вычисления аргументов; обращения к портам перехвачены. Разбор аргументов, CKCNTC и реальные устройства остаются границами. |
 | `4BAA–4C2E` | [basic-input-assignment.mjs](../src/rom/basic-input-assignment.mjs) | 352 сравнения этапов INPUT/READ с WebMSX; ввод, преобразование и присваивание остаются границами. |
 | `4B6C–4BA9` | [basic-input-start.mjs](../src/rom/basic-input-start.mjs) | 360 сравнений начала INPUT/READ с WebMSX; ввод, присваивание и разбор приглашения остаются границами. |
 | `4039–406E` | [basic-program-end-error-entry.mjs](../src/rom/basic-program-end-error-entry.mjs) | 576 сравнений завершения программы и входов ошибок с WebMSX; H_PRGE, END и обработка ошибок остаются границами. |
-| `49E5–4A23` | [basic-if.mjs](../src/rom/basic-if.mjs) | 210 сравнений IF и начала LPRINT с WebMSX; вычисление, поиск ELSE и вывод остаются границами. |
+| `49E5–4A23` | [basic-if.mjs](../src/rom/basic-if.mjs) | 210 сравнений IF и начала LPRINT и 14 [связанных случаев](../tests/oracle/basic-if-branch-flow-check.mjs) после вычисления условия; поиск ELSE и вывод остаются границами. |
 | `4C40–4C5E` | [basic-read-scan.mjs](../src/rom/basic-read-scan.mjs) | 120 сравнений поиска DATA и 30 [связанных случаев](../tests/oracle/basic-read-scan-flow-check.mjs) обработки заголовка и символа; полный READ не проверен. |
+| `6A9E–6AA9, 6BDA–6BE6, 6CEA–6CF2` | [basic-channel-extra.mjs](../src/rom/basic-channel-extra.mjs) | 210 сравнений вспомогательных этапов каналов с WebMSX; разбор, поиск буфера и очистка остаются границами. |
 | `6D55–6D78` | [basic-channel-redirection.mjs](../src/rom/basic-channel-redirection.mjs) | 216 сравнений выбора режима канала с WebMSX; разбор и фактическое переключение остаются границами. |
 | `49AA–49E4` | [basic-error-auto.mjs](../src/rom/basic-error-auto.mjs) | 480 сравнений ERROR/AUTO с WebMSX; разбор чисел и обработка ошибок остаются границами. |
 | `6787–67C6` | [basic-string-concat.mjs](../src/rom/basic-string-concat.mjs) | 432 сравнения этапов сложения строк и 48 [связанных случаев](../tests/oracle/basic-string-concat-copy-flow-check.mjs) копирования по дескриптору с WebMSX; вычисление, выделение и освобождение остаются границами. |

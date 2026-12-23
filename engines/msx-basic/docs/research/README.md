@@ -27,3 +27,6 @@ python3 -B -m unittest discover -s engines/msx-basic/docs/research/tools -p 'tes
 Для `tools/compare_webmsx.cjs`, `tools/verify_basic_boot.cjs`, `tools/probe_tokenizer.mjs`, `tools/probe_double_sub_zero.mjs`, `tools/probe_double_dac_zero.mjs`, `tools/probe_string_descriptor.mjs` нужны локальные пути в переменных `MSX_BASIC_ROM_PATH`, `MSX_BASIC_WEBMSX_PATH`, `MSX_BASIC_PLAYWRIGHT_PATH`, `MSX_BASIC_CHROME_PATH`. Сценарии загрузки и выполнения также используют `MSX_BASIC_TEST_DISK_PATH`, указывающий на `STARS.DSK`. Сценарии работают с изолированной копией машины и читают носитель в память. `verify_basic_boot.cjs` не требует отдельный путь ROM, поскольку запускает встроенный ROM WebMSX.
 
 Исходные PAL ROM, WebMSX, аннотированные листинги и тестовый диск в Git не включены. Конкретные пути и контрольные суммы указаны в [описании эталона](3435-reference.md) и [ТЗ](../SPEC.md). Исследовательские тесты с реальными файлами требуют наличия локальных материалов.
+
+- [Начальный образ рабочей области $7F27–$7FB6](rom-workarea-image.md): код, данные и копирование в RAM.
+- [Сопоставление с Microsoft BASIC 6502 и C-портом](microsoft-6502-comparison.md): отличия и сценарии проверки MSX.
