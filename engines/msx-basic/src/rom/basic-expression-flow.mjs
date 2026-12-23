@@ -1,5 +1,12 @@
 import { stepBasicOnError } from './basic-on-error.mjs';
 import { dispatchBasicPrintValue } from './basic-print-value-dispatch.mjs';
+import { startBasicInitialization } from './basic-initialize-start.mjs';
+import { initializeBasicDefaultTypes } from './basic-default-variable-types.mjs';
+import { initializeBasicRandom } from './basic-random-initialize.mjs';
+import { initializeBasicMemory } from './basic-initialize-memory.mjs';
+import { prepareBasicInitializationStack } from './basic-initialize-stack-entry.mjs';
+import { resetBasicStack } from './reset-basic-stack.mjs';
+import { closeBasicChannel } from './close-basic-channel.mjs';
 import { stepBasicLetString } from './basic-let-string.mjs';
 import { beginBasicPrint } from './basic-print-start.mjs';
 import { stepBasicSmallEntries } from './basic-small-entries.mjs';
@@ -323,7 +330,7 @@ import { selectBasicExpressionPrecedence } from './basic-expression-precedence.m
 import { saveBasicExpressionOperand } from './basic-expression-operand-save.mjs';
 // Connect transferred expression stages; arithmetic execution remains a boundary.
 export function continueBasicExpression(memory, registers, options = {}) {
-  let s={...registers};const hooks=new Map([[0xff43,[options.onStatementDispatchHook,0x4649]],[0xff84,[options.onWidthHook,0x51cf]],[0xfef8,[options.onProgramEndHook,0x403c]],[0xff4d,[options.onReturnHook,0x4824]],[0xff3e,[options.onNextStatementHook,0x4604]],[0xff39,[options.onSingleForHook,0x45d4]],[0xffc0,[options.onScreenHook,0x79cf]],[0xfdea,[options.onOnGoHook,0x7813]],[0xffc5,[options.onPlayHook,0x73e8]],[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
+  let s={...registers};const hooks=new Map([[0xfecb,[options.onRunClearHook,0x629d]],[0xfed0,[options.onClearHook,0x62a4]],[0xfed5,[options.onDefaultTypesHook,0x62b2]],[0xff43,[options.onStatementDispatchHook,0x4649]],[0xff84,[options.onWidthHook,0x51cf]],[0xfef8,[options.onProgramEndHook,0x403c]],[0xff4d,[options.onReturnHook,0x4824]],[0xff3e,[options.onNextStatementHook,0x4604]],[0xff39,[options.onSingleForHook,0x45d4]],[0xffc0,[options.onScreenHook,0x79cf]],[0xfdea,[options.onOnGoHook,0x7813]],[0xffc5,[options.onPlayHook,0x73e8]],[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
   for(let i=0;i<65536;i++){
     if(options.stopAt?.includes(s.pc))return s;
     if(hooks.has(s.pc)){const [callback,ret]=hooks.get(s.pc);if(callback)callback(memory,s);else if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;if(s.pc!==ret)throw new Error('Expression hook changed return address');continue;}
@@ -554,6 +561,13 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x47cf,0x47e7,0x47e8,0x47eb,0x4800,0x4806,0x480a,0x480d,0x4819,0x481c].includes(s.pc))s=stepBasicGosubGoto(memory,s);
     else if([0x4821,0x4824,0x482c,0x4831,0x4845,0x4850,0x485a].includes(s.pc))s=stepBasicReturn(memory,s);
     else if([0x4039,0x403c,0x404f,0x4055,0x4058,0x405b,0x405e,0x4061,0x4064,0x4067,0x406a,0x406d].includes(s.pc))s=stepBasicProgramEndErrorEntry(memory,s);
+    else if([0x629a,0x629d,0x62a1,0x62a4,0x62a7].includes(s.pc))s=startBasicInitialization(memory,s);
+    else if([0x62aa,0x62b2].includes(s.pc))s=initializeBasicDefaultTypes(memory,s);
+    else if(s.pc===0x2c24)s=initializeBasicRandom(memory,s);
+    else if(s.pc===0x62ba)s=initializeBasicMemory(memory,s);
+    else if([0x62db,0x62e5].includes(s.pc))s=prepareBasicInitializationStack(memory,s);
+    else if(s.pc===0x6b24)s=closeBasicChannel(memory,s);
+    else if([0x62f0,0x62fd,0x6300].includes(s.pc)){if(s.pc===0x62f0&&!options.onStackHook&&memory.read(0xfeda)!==0xc9)return s;if(s.pc!==0x6300&&!options.onFinishInputHook&&memory.read(0xff5c)!==0xc9)return s;s=resetBasicStack(memory,s,options);}
     else if([0x3fe2,0x3fe6,0x3ff9].includes(s.pc))s=stepBasicFindForFrame(memory,s);
     else if([0x4640,0x4646,0x4649].includes(s.pc)){if(s.pc===0x4640&&!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=dispatchBasicStatement(memory,s,options);}
     else if([0x4601,0x4604,0x460b,0x4612,0x4620,0x4638,0x463b,0x463e,0x463f].includes(s.pc))s=stepBasicNextStatement(memory,s);
