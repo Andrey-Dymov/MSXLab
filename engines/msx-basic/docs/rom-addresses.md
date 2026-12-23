@@ -166,7 +166,7 @@
 | `513F–5179` | [basic-fn-call-finish.mjs](../src/rom/basic-fn-call-finish.mjs) | 240 случаев WebMSX: проверка результата FN и восстановление кадра, регистры и 16 КБ RAM. Четыре сквозных вызова FNA(X)=X проверены с WebMSX. |
 | `4C5F, 4C61` | [basic-parenthesized-expression.mjs](../src/rom/basic-parenthesized-expression.mjs) | 24 случая WebMSX: вход выражения после =; $4C60 — параметр проверки, $4C62–$4C63 используются также альтернативным входом. |
 | `3058–305C` | [basic-string-type-check.mjs](../src/rom/basic-string-type-check.mjs) | 512 случаев WebMSX: проверка типа строки; три сквозных строковых FN проверены отдельно. |
-| `5229–524C, 526D–5283` | [basic-list-start.mjs](../src/rom/basic-list-start.mjs), [basic-list-output.mjs](../src/rom/basic-list-output.mjs) | 72 + 72 случая WebMSX: начало LIST/LLIST, выбор строки и вывод до BIOS; полное перечисление ещё не соединено. |
+| `5229–524C, 526D–5283` | [basic-list-start.mjs](../src/rom/basic-list-start.mjs), [basic-list-output.mjs](../src/rom/basic-list-output.mjs) | 72 + 72 случая отдельных этапов; 230 случаев вывода декодированной строки и перевода строки с тестовыми обработчиками BIOS. Полное перечисление строк ещё не завершено. |
 | `524D–526C` | [basic-list-line.mjs](../src/rom/basic-list-line.mjs) | 140 случаев WebMSX: сравнение номера строки, стек и подготовка вывода; полное перечисление ещё не проверено. |
 | `5284–52CD` | [basic-list-decode-text.mjs](../src/rom/basic-list-decode-text.mjs) | 180 случаев WebMSX: текст LIST, кавычки, разделители и переходы к токенам; остальные ветви декодера ещё не перенесены. |
 | `371A–3751` | [basic-radix-format.mjs](../src/rom/basic-radix-format.mjs) | 240 случаев WebMSX: вывод двоичного, восьмеричного и шестнадцатеричного числа; входное преобразование DAC остаётся отдельной процедурой. |
@@ -195,6 +195,7 @@
 | `5305–530B, 5300–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5517–5554` | [basic-line-number-to-pointer.mjs](../src/rom/basic-line-number-to-pointer.mjs) | 160 случаев этапов и 12 сквозных случаев WebMSX: номера строк, поиск и ERROR GOTO 0; сообщение об отсутствующей строке проверено по этапам. |
 | `5555–5559, 556A–5582` | [basic-line-pointer-replace.mjs](../src/rom/basic-line-pointer-replace.mjs) | 72 случая отдельных этапов и 9 сквозных случаев WebMSX: замена указателей на номера строк. |
+| `7367–7373` | [basic-character-output.mjs](../src/rom/basic-character-output.mjs) | 96 случаев WebMSX: вывод символа и обработка перевода строки до BIOS. |
 | `5583–558B` | [store-token.mjs](../src/rom/store-token.mjs) | Часть 2048 случаев совместного теста с $5597, регистры, стек и RAM. |
 | `5597–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | Часть 2048 случаев совместного теста с $5583, все флаги WebMSX, регистры и RAM. Физические варианты Z80 для F3/F5 не проверены. |
 | `55A3–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | 1024 случая, A/F, регистры и RAM. |

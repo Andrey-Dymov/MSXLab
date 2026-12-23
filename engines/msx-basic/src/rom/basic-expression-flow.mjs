@@ -33,6 +33,8 @@ import { findBasicProgramLine } from './basic-program-line-search.mjs';
 import { finalizeBasicProgramLine } from './basic-program-line-finalize.mjs';
 import { beginBasicMessageOutput } from './basic-message-output.mjs';
 import { stepBasicStringOutput } from './basic-string-output.mjs';
+import { outputBasicCharacter } from './basic-character-output.mjs';
+import { stepBasicNewlineOutput } from './basic-newline-output.mjs';
 import { resetBasicOutputPosition } from './reset-basic-output-position.mjs';
 import { prepareBasicLinePointers } from './basic-line-pointer-prepare.mjs';
 import { scanBasicLinePointers } from './basic-line-pointer-scan.mjs';
@@ -109,7 +111,7 @@ import { selectBasicExpressionPrecedence } from './basic-expression-precedence.m
 import { saveBasicExpressionOperand } from './basic-expression-operand-save.mjs';
 // Connect transferred expression stages; arithmetic execution remains a boundary.
 export function continueBasicExpression(memory, registers, options = {}) {
-  let s={...registers};const hooks=new Map([[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
+  let s={...registers};const hooks=new Map([[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
   for(let i=0;i<65536;i++){
     if(options.stopAt?.includes(s.pc))return s;
     if(hooks.has(s.pc)){const [callback,ret]=hooks.get(s.pc);if(callback)callback(memory,s);else if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;if(s.pc!==ret)throw new Error('Expression hook changed return address');continue;}
@@ -148,6 +150,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x4ff4||s.pc===0x5007)s=selectBasicUsrNumber(memory,s,options);
     else if([0x5439,0x5442,0x5445,0x5449,0x5452,0x545c].includes(s.pc))s=stepBasicAddressConversion(memory,s);
     else if([0x5361,0x5363,0x5369].includes(s.pc))s=beginBasicListNumber(memory,s);
+    else if([0x7367,0x7368,0x736e,0x7371].includes(s.pc))s=outputBasicCharacter(memory,s);
+    else if([0x7328,0x732b,0x732e].includes(s.pc))s=stepBasicNewlineOutput(memory,s);
     else if(s.pc===0x6678)s=beginBasicMessageOutput(memory,s,options);
     else if([0x6681,0x6682,0x6686,0x668b].includes(s.pc))s=stepBasicStringOutput(memory,s);
     else if([0x7331,0x7334].includes(s.pc))s=resetBasicOutputPosition(memory,s);
