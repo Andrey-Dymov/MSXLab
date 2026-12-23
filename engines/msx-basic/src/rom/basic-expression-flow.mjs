@@ -51,6 +51,7 @@ import { parseBasicRenumArguments } from './basic-renum-arguments.mjs';
 import { selectBasicRenumRange } from './basic-renum-range.mjs';
 import { stepBasicRenumRewrite } from './basic-renum-rewrite.mjs';
 import { scanBasicCallName } from './basic-call-name.mjs';
+import { stepBasicCallHandler } from './basic-call-handler.mjs';
 import { collectBasicLineNumber } from './collect-basic-line-number.mjs';
 import { decodeBasicListText } from './basic-list-decode-text.mjs';
 import { stepBasicListLine } from './basic-list-line.mjs';
@@ -170,6 +171,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6681,0x6682,0x6686,0x668b].includes(s.pc))s=stepBasicStringOutput(memory,s);
     else if([0x7331,0x7334].includes(s.pc))s=resetBasicOutputPosition(memory,s);
     else if([0x4237,0x423a,0x4247,0x424a].includes(s.pc))s=finalizeBasicProgramLine(memory,s,options);
+    else if([0x55db,0x55e1,0x55e8,0x55f0,0x55f3].includes(s.pc))s=stepBasicCallHandler(memory,s);
     else if([0x55a7,0x55a8,0x55ad,0x55be,0x55c3,0x55d0,0x55d1,0x55d5].includes(s.pc))s=scanBasicCallName(memory,s);
     else if([0x54af,0x54bd,0x54c4,0x54ce,0x54d2,0x54d5].includes(s.pc))s=stepBasicRenumRewrite(memory,s);
     else if([0x5496,0x549a,0x54a0].includes(s.pc))s=selectBasicRenumRange(memory,s);
