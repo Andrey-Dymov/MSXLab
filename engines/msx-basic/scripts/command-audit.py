@@ -43,7 +43,7 @@ for line, cells in table(root / 'docs/research/remaining-work-index.md'):
     remaining.append((addresses(cells[0]), set(file_re.findall(' '.join(cells))), set(task_re.findall(' '.join(cells)))))
 
 writer = csv.writer(sys.stdout, lineterminator='\n')
-writer.writerow(['keyword', 'group', 'rom_handler', 'candidate_js', 'registry_evidence', 'candidate_tasks', 'status'])
+writer.writerow(['keyword', 'group', 'rom_handler', 'candidate_js', 'js_address_mentioned', 'registry_evidence', 'candidate_tasks', 'status'])
 for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     if len(cells) != 5 or cells[2] not in ('оператор', 'функция'):
         continue
@@ -63,8 +63,16 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
         tasks.add('3486')
     if not tasks and keyword == 'CLS':
         tasks.add('3473')
+    literals = []
+    for name in sorted(names):
+        for folder in ('src/rom', 'src/core'):
+            path = root / folder / name
+            if path.exists() and re.search(r'(?i)0x0*' + f'{address:04x}' + r'(?![0-9a-f])', path.read_text()):
+                literals.append(name)
+    # Textual presence may be a comment, operand, or unreachable branch.
+    literal_evidence = ', '.join(literals) if literals else ('Не найдено текстом' if names else 'Нет кандидата JS')
     evidence = ' / '.join(f'rom-addresses.md:{line}: {text}' for line, _, text in matches)
     status = ('Кандидат по адресу; вход и проверка всей команды не подтверждены' if names else
               'Адрес BIOS; связать с реализацией и проверкой' if address < 0x268c else
               'Не установлено; проверить семантическую реализацию и тесты')
-    writer.writerow([keyword, group, f'${address:04X}', ', '.join(sorted(names)), evidence, ', '.join(sorted(tasks, key=int)), status])
+    writer.writerow([keyword, group, f'${address:04X}', ', '.join(sorted(names)), literal_evidence, evidence, ', '.join(sorted(tasks, key=int)), status])
