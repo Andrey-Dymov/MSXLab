@@ -1,3 +1,4 @@
+import { skipBasicStatement } from './skip-basic-statement.mjs';
 import { stepBasicForStart } from './basic-for-start.mjs';
 import { stepBasicForFrame } from './basic-for-frame.mjs';
 import { stepBasicForDouble } from './basic-for-double.mjs';
@@ -330,7 +331,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x625e)s=checkBasicStackWords(memory,s);
     else if(s.pc===0x6267||s.pc===0x6268)s=checkBasicMemorySpace(memory,s);
     else if(s.pc===0x517a||s.pc===0x5187)s=dispatchBasicTypeConversion(memory,s);
-    else if([0x489e,0x48a1,0x48ab,0x48de,0x48e1].includes(s.pc))s=stepBasicLetAssignment(memory,s);
+    else if([0x4880,0x4883,0x4885,0x4891,0x4892,0x4893,0x489e,0x48a1,0x48ab,0x48de,0x48e1].includes(s.pc))s=stepBasicLetAssignment(memory,s);
     else if([0x5189,0x518e,0x5193].includes(s.pc))s=stepBasicCopyAndDirectCheck(memory,s);
     else if([0x513f,0x5141,0x5153,0x5156,0x516a].includes(s.pc))s=finishBasicFnCall(memory,s);
     else if([0x50e9,0x50ed,0x50f3,0x50f4,0x50f5,0x5103,0x5113,0x5128].includes(s.pc))s=stepBasicFnCallFrame(memory,s);
@@ -514,6 +515,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x485b,0x485d,0x4861].includes(s.pc)){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=skipBasicStatement(memory,s,{entry:s.pc,onCharacterHook:options.onCharacterHook});}
     else if([0x4524,0x452c,0x4531,0x4538,0x453b,0x454a].includes(s.pc))s=stepBasicForStart(memory,s);
     else if([0x4554,0x4555,0x455b,0x4567,0x4568,0x456f,0x4579,0x4583,0x4589].includes(s.pc))s=stepBasicForFrame(memory,s);
     else if([0x458b,0x458e,0x4598,0x45a4,0x45a7,0x45ab,0x45ae,0x45b2,0x45be].includes(s.pc))s=stepBasicForDouble(memory,s);
