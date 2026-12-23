@@ -18,7 +18,7 @@ try {
   const machine=WMSX.room.machine;machine.userPause(true,false);const cpu=machine.eval('cpu'),bus=machine.eval('bus');
   for(let i=0x4601;i<=0x4665;i++)if(bus.read(i)!==expected[i])throw new Error('Different mapped ROM');
   const rows=[];
-  for(const first of [1])for(const second of [1])for(const explicitLet of [false]){
+  for(const first of [1,2,9])for(const second of [1])for(const explicitLet of [false]){
    const word=(p,v)=>{bus.write(p,v);bus.write(p+1,v>>>8)};for(const hook of [0xff3e,0xff43,0xff48,0xff66,0xff6b,0xff70,0xffa2,0xff52,0xff9d,0xfee9,0xfecb,0xfed0,0xfed5,0xfeda,0xff5c,0xfef8])bus.write(hook,0xc9);
    bus.write(0xf3b0,40);bus.write(0xf678,0x7a);bus.write(0xf679,0xf6);bus.write(0xf69b,0);bus.write(0xf69c,0xe0);bus.write(0xf87c,1);bus.write(0xf662,1);bus.write(0xf6a5,0);bus.write(0xf7b7,0);bus.write(0xfbd8,0);bus.write(0xf7c4,0);
    word(0xf6c2,0xe200);word(0xf6c4,0xe200);word(0xf6c6,0xe210);for(let i=0;i<26;i++)bus.write(0xf6ca+i,2);for(let i=0;i<24;i++)bus.write(0xe200+i,0xa0+i);
