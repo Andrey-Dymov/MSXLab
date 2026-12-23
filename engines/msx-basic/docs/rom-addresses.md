@@ -79,7 +79,7 @@
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
 | `53E2–5404` | [basic-delete-start.mjs](../src/rom/basic-delete-start.mjs) | 72 случая этапов и 30 сквозных случаев WebMSX до сообщения или ошибки; полное удаление ещё не проверено. |
 | `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 140 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |
-| `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; переход к началу преобразования подключён; обработка токенов ещё не завершена. |
+| `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; преобразование указателей в номера строк соединено; обратное преобразование ещё не завершено. |
 | `54F1–5516` | [basic-line-pointer-scan.mjs](../src/rom/basic-line-pointer-scan.mjs) | 112 случаев WebMSX: режим преобразования и начало обхода строк до обработки токена или системного хука. |
 | `629A–62B9` | [basic-initialize-start.mjs](../src/rom/basic-initialize-start.mjs), [basic-default-variable-types.mjs](../src/rom/basic-default-variable-types.mjs) | 48 + 24 случая WebMSX для начала инициализации и таблицы типов; дальнейшая инициализация остаётся открытой. |
 | `636E–6388` | [basic-trap-clear.mjs](../src/rom/basic-trap-clear.mjs) | Очистка проверена в составе 48 случаев инициализации WebMSX. |
@@ -193,6 +193,7 @@
 | `52FB–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5300–5304` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
 | `5305–530B, 5300–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
+| `5555–5559, 556A–5582` | [basic-line-pointer-replace.mjs](../src/rom/basic-line-pointer-replace.mjs) | 72 случая отдельных этапов и 9 сквозных случаев WebMSX: замена указателей на номера строк. |
 | `5583–558B` | [store-token.mjs](../src/rom/store-token.mjs) | Часть 2048 случаев совместного теста с $5597, регистры, стек и RAM. |
 | `5597–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | Часть 2048 случаев совместного теста с $5583, все флаги WebMSX, регистры и RAM. Физические варианты Z80 для F3/F5 не проверены. |
 | `55A3–55A6` | [value-type.mjs](../src/rom/value-type.mjs) | 1024 случая, A/F, регистры и RAM. |

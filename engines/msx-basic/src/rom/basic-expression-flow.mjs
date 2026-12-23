@@ -32,6 +32,8 @@ import { beginBasicDelete } from './basic-delete-start.mjs';
 import { findBasicProgramLine } from './basic-program-line-search.mjs';
 import { prepareBasicLinePointers } from './basic-line-pointer-prepare.mjs';
 import { scanBasicLinePointers } from './basic-line-pointer-scan.mjs';
+import { replaceBasicLinePointer } from './basic-line-pointer-replace.mjs';
+import { storeToken } from './store-token.mjs';
 import { prepareBasicLineRange } from './basic-line-range.mjs';
 import { collectBasicLineNumber } from './collect-basic-line-number.mjs';
 import { decodeBasicListText } from './basic-list-decode-text.mjs';
@@ -142,6 +144,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x5361,0x5363,0x5369].includes(s.pc))s=beginBasicListNumber(memory,s);
     else if([0x4279,0x4283,0x4288,0x428e,0x4291,0x4293].includes(s.pc))s=prepareBasicLineRange(memory,s);
     else if([0x475f,0x4769,0x476a,0x4771].includes(s.pc)){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=collectBasicLineNumber(memory,s,options);}
+    else if([0x5555,0x5556,0x5558,0x556a,0x5572,0x557c].includes(s.pc))s=replaceBasicLinePointer(memory,s);
+    else if(s.pc===0x5583){const t=storeToken(memory,{...s,b:s.bc>>>8,c:s.bc&255});s={...s,a:t.a,f:t.f,hl:t.hl,sp:t.sp,pc:t.pc};}
     else if([0x54f1,0x54f6,0x54f7,0x54f8,0x54ff,0x5508,0x5509].includes(s.pc))s=scanBasicLinePointers(memory,s);
     else if(s.pc===0x54ea)s=prepareBasicLinePointers(memory,s);
     else if([0x4295,0x4298].includes(s.pc))s=findBasicProgramLine(memory,s);
