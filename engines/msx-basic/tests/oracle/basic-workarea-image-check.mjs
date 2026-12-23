@@ -1,0 +1,24 @@
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+import { Memory } from '../../src/core/memory.mjs';
+import { stepBasicInitSystemVariables } from '../../src/rom/basic-init-system-variables.mjs';
+
+const path = process.env.MSX_BASIC_ROM_PATH;
+if (!path) throw new Error('Set MSX_BASIC_ROM_PATH to the MSX1 PAL BIOS ROM');
+const rom = await readFile(path);
+assert.equal(createHash('sha1').update(rom).digest('hex'), 'e998f0c441f4f1800ef44e42cd1659150206cf79');
+const image = rom.subarray(0x7f27, 0x7fb7);
+assert.equal(image.length, 0x90);
+assert.equal(image.subarray(0,0x1a).toString('hex'), 'd3a85e1803d3a8737ad3a8c9d3a808cd98f308f1d3a808c9dde9');
+assert.deepEqual(image.subarray(0x1a,0x2e), Buffer.from('5a47'.repeat(10), 'hex'));
+assert.equal(image.subarray(0x6c,0x72).toString('hex'), 'c30000c30000');
+assert.equal(image[0x8f], 0x3a);
+const memory = new Memory();
+memory.buffer(0, 0x8000).set(rom);
+const result = stepBasicInitSystemVariables(memory, {pc:0x7c8f, hl:0xc001, sp:0xf000, bc:0, de:0, a:0, f:0});
+assert.deepEqual(memory.buffer(0xf380,0x90), Uint8Array.from(image));
+assert.equal(result.pc, 0x003e);
+assert.equal(result.sp, 0xeffe);
+assert.deepEqual([memory.read(0xeffe),memory.read(0xefff)],[0xa0,0x7c]);
+console.log('MSX1 PAL workarea image: 144 bytes and JS initialization matched');
