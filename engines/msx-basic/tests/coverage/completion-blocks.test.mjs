@@ -14,3 +14,11 @@ test('плановые блоки непересекающиеся и покры
   }
   assert.equal(total,70);
 });
+
+test('сводка подробного разбора учитывает только существующие документы', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const output = execFileSync(process.execPath, [new URL('../../scripts/completion-progress.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  assert.match(output, /Плановых блоков: 70;/);
+  assert.match(output, /подробный разбор: \d+; без подробного разбора: \d+; полная приёмка: \d+/);
+  assert.match(output, /не процент реализованных процедур/);
+});
