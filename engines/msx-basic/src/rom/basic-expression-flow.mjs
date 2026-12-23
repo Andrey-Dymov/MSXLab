@@ -1,3 +1,5 @@
+import { stepBasicDecimalDivideTrial } from './basic-decimal-divide-trial.mjs';
+import { beginBasicDecimalDivideLoop } from './basic-decimal-divide-loop-start.mjs';
 import { prepareBasicDecimalDivideMantissa } from './basic-decimal-divide-mantissa.mjs';
 import { beginBasicDecimalDivide } from './basic-decimal-divide-start.mjs';
 import { zeroBasicDecimal } from './basic-decimal-zero.mjs';
@@ -373,6 +375,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x288a)s=doubleBasicDecimalMantissa(memory,s);
     else if(s.pc===0x280c)s=prepareBasicDecimalMultiplyMantissa(memory,s);
     else if(s.pc===0x2e7d)s=zeroBasicDecimal(memory,s);
+    else if([0x290a,0x2921].includes(s.pc))s=stepBasicDecimalDivideTrial(memory,s);
+    else if([0x28f4,0x28f6,0x2904].includes(s.pc))s=beginBasicDecimalDivideLoop(memory,s);
     else if(s.pc===0x28c9)s=prepareBasicDecimalDivideMantissa(memory,s);
     else if(s.pc===0x289f)s=beginBasicDecimalDivide(memory,s);
     else if(s.pc===0x27e6)s=beginBasicDecimalMultiply(memory,s);
