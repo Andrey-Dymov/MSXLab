@@ -16,6 +16,7 @@ import { beginBasicNumberDigit } from './basic-number-digit-start.mjs';
 import { beginBasicNumberParsing } from './basic-number-parser-start.mjs';
 import { processBasicNumericToken } from './basic-numeric-token.mjs';
 import { processBasicTokenizerLineNumber } from './basic-tokenizer-line-number.mjs';
+import { processBasicUnrecognizedToken } from './basic-unrecognized-token.mjs';
 import { processBasicSpecialCharacter } from './basic-special-character-token.mjs';
 import { classifyBasicRadixPrefix } from './basic-radix-prefix.mjs';
 // Compose translated tokenizer stages; stops at unported statement/number
@@ -51,6 +52,8 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0x4457||s.pc===0x445d)s=processBasicNumericToken(memory,s);
     else if([0x441d,0x442c,0x443a,0x4449,0x444b,0x4450].includes(s.pc))s=processBasicTokenizerLineNumber(memory,s,options);
     else if([0x44a2,0x44fa,0x4509].includes(s.pc))s=processBasicSpecialCharacter(memory,s,options);
+    else if(s.pc===0x44eb||s.pc===0x44ee)s=processBasicUnrecognizedToken(memory,s);
+    else if(s.pc===0xff34){if(!hook(0xff34,options.onUnrecognizedTokenHook,0x44ee))return s;}
     else if(s.pc===0x44b4)s=classifyBasicRadixPrefix(memory,s,options);
     else return s;
   }

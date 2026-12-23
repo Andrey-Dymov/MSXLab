@@ -46,6 +46,7 @@
 | `4457–44A1` | [basic-numeric-token.mjs](../src/rom/basic-numeric-token.mjs) | 432 случая WebMSX: упаковка целых и вещественных чисел, граница буфера. Начало разбора $3299 перенесено; его последующие ветви ещё открыты. |
 | `44A2–44B3, 44FA–4513` | [basic-special-character-token.mjs](../src/rom/basic-special-character-token.mjs) | 512 случаев WebMSX: все байты в двух режимах. Таблица символов читается из ROM. |
 | `44B4–44D1` | [basic-radix-prefix.mjs](../src/rom/basic-radix-prefix.mjs) | В составе 92 случаев WebMSX: проверка &H/&O до преобразования значения. |
+| `44EB–44F9` | [basic-unrecognized-token.mjs](../src/rom/basic-unrecognized-token.mjs) | 512 случаев WebMSX: неизвестное слово и преобразование символа при штатном H_NOTR. |
 | `44E0–44EA` | [basic-token-buffer-write.mjs](../src/rom/basic-token-buffer-write.mjs) | 80 случаев WebMSX, включая переполнение буфера; регистры и вся RAM. Крайние адресные перекрытия не проверены. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
