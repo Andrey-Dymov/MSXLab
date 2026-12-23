@@ -30,7 +30,7 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for(let address=0x1470;address<=0x1489;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
-    for (const entry of [0x0150,0x0153]) for (const byte of [0,1,2,3]) for(const c of [0,1,15,127,255]) for(const flags of [0,0x55,0xaa,0xff]) {
+    for (const entry of [0x0150,0x0153,0x1477]) for (const byte of [0,1,2,3]) for(const c of [0,1,15,127,255]) for(const flags of [0,0x55,0xaa,0xff]) {
       const next=flags===0?0x4c:0x58,stack=0xf000,hl=0xe100;bus.write(0xff48,0xc9);bus.write(hl,byte);bus.write(hl+1,next);
       bus.write(0xfb38,byte);bus.write(stack,0x23);bus.write(stack+1,0xc1); const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=${entry}; SP=${stack}; HL=${hl|c}; B=0x12; C=${c}; DE=0xe200; IX=0x9abc; IY=0xdef0; A=${byte}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
@@ -50,5 +50,5 @@ try {
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
   }
-  console.log(`PAL BIOS GETVCP/GETVC2 $0150/$0153: ${rows.length} cases matched, registers and 16 KiB RAM; voice indexes, offsets and flags`);
+  console.log(`PAL BIOS GETVCP/GETVC2/internal $0150/$0153/$1477: ${rows.length} cases matched, registers and 16 KiB RAM; voice indexes, offsets and flags`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
