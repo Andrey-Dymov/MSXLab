@@ -22,6 +22,7 @@
 
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
+| `73E5–7412` | [basic-play-start.mjs](../src/rom/basic-play-start.mjs) | 144 сравнения этапов подготовки PLAY с WebMSX; полная цепочка и звуковой процессор остаются непроверенными. |
 | `34A1–34D5, 34EF–34F6, 368E–36DA, 370A–370F, 3752–375E` | [basic-number-format-digits.mjs](../src/rom/basic-number-format-digits.mjs) | Формирование цифр и разделителя; отдельные и 68 связанных проверок WebMSX. Ноль дополнительно проверен в [отдельной ветви](../src/rom/basic-number-format-zero.mjs); экспоненциальная запись остаётся открытой. |
 | `314A–3166` | [basic-unsigned-multiply.mjs](../src/rom/basic-unsigned-multiply.mjs) | 192 сравнения с WebMSX: беззнаковое умножение и переполнение; регистры и вся RAM. |
 | `2EC1–2ECB` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | 1024 случая для пары $2EC1/$2ECC, регистры и RAM. Все 32-битные входы не исчерпаны. |
