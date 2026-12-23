@@ -1,3 +1,4 @@
+import { stepBasicKeyList } from './basic-key-list.mjs';
 import { stepBasicEventHandlerAddress } from './basic-event-handler-address.mjs';
 import { stepBasicTrapStatements } from './basic-trap-statements.mjs';
 import { stepBasicKeyTraps } from './basic-key-traps.mjs';
@@ -475,6 +476,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x786c,0x7871,0x7877,0x7879,0x787e,0x7889,0x788e,0x7891,0x7899,0x789b,0x789c,0x789e,0x78a1].includes(s.pc))s=stepBasicKeyList(memory,s);
     else if([0x785c,0x786b].includes(s.pc))s=stepBasicEventHandlerAddress(memory,s);
     else if([0x77a5,0x77ab,0x77b1,0x77b3,0x77b5,0x77b7,0x77b9,0x77bf,0x77c4,0x77c6,0x77cf,0x77d2].includes(s.pc))s=stepBasicTrapStatements(memory,s);
     else if([0x77d4,0x77d7,0x77e2,0x77e5,0x77e8,0x77f8,0x77fe].includes(s.pc))s=stepBasicKeyTraps(memory,s);
