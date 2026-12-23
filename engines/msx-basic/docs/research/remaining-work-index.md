@@ -95,7 +95,7 @@
 | `$4173–$41B3`, подготовка строки | [basic-main-loop-line.mjs](../../src/rom/basic-main-loop-line.mjs), [basic-input-line-flow.mjs](../../src/rom/basic-input-line-flow.mjs); 336 этапов и 48 связанных случаев | Все ветви токенизации и реальные источники ввода: [#3457](http://localhost:8080/work_packages/3457), [#3462](http://localhost:8080/work_packages/3462) |
 | `$41B4–$41DD`, подготовка изменения программы | [basic-program-line-prepare.mjs](../../src/rom/basic-program-line-prepare.mjs); 240 случаев | Переполнение и состояние памяти: [#3459](http://localhost:8080/work_packages/3459) |
 | `$41DE–$41F9`, выбор изменения строки | [basic-program-line-decision.mjs](../../src/rom/basic-program-line-decision.mjs); 160 отдельных и 240 связанных случаев | Повреждённые списки и ошибки: [#3459](http://localhost:8080/work_packages/3459) |
-| `$41FA–$4217`, редактирование | [basic-program-line-edit.mjs](../../src/rom/basic-program-line-edit.mjs); 480 случаев до `$6250` | Полный цикл и память: [#3459](http://localhost:8080/work_packages/3459) |
+| `$41FA–$4217`, редактирование | [basic-program-line-edit.mjs](../../src/rom/basic-program-line-edit.mjs); выборка 480 случаев от `$41B4` до нескольких границ, включая `$6250`; сколько случаев дошло до этого входа, не указано | Полный цикл и память: [#3459](http://localhost:8080/work_packages/3459) |
 
 ## Сверка READ и выражений `$4C00–$4CFF`
 
@@ -139,7 +139,7 @@
 
 | Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
 |---|---|---|
-| `$41FA–$4217`, редактирование | [basic-program-line-edit.mjs](../../src/rom/basic-program-line-edit.mjs), 480 случаев до `$6250` | Повреждённые ссылки, адреса и хуки: [#3459](http://localhost:8080/work_packages/3459) |
+| `$41FA–$4217`, редактирование | [basic-program-line-edit.mjs](../../src/rom/basic-program-line-edit.mjs), выборка 480 случаев от `$41B4` до нескольких границ, включая `$6250`; сколько случаев дошло до этого входа, не указано | Повреждённые ссылки, адреса и хуки: [#3459](http://localhost:8080/work_packages/3459) |
 | `$4218–$4236`, вставка | [basic-program-line-insert.mjs](../../src/rom/basic-program-line-insert.mjs), 120 случаев и связная вставка/замена | Границы памяти и ошибки: [#3459](http://localhost:8080/work_packages/3459) |
 | `$4237–$4252`, завершение | [basic-program-line-finalize.mjs](../../src/rom/basic-program-line-finalize.mjs), 96 случаев | H_FINI/H_FINE и инициализация: [#3459](http://localhost:8080/work_packages/3459) |
 | `$4253–$4278`, связи строк | [basic-program-line-relink.mjs](../../src/rom/basic-program-line-relink.mjs), 48 случаев | Повреждённые программы и границы: [#3459](http://localhost:8080/work_packages/3459) |
