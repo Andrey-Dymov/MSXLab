@@ -149,6 +149,7 @@
 | `6246–624F` | [basic-print-using-sign.mjs](../src/rom/basic-print-using-sign.mjs) | 56 сравнений с WebMSX: вывод знака и восстановление регистров; BIOS-вывод остаётся границей. |
 | `65C8–65F4` | [basic-string-compare.mjs](../src/rom/basic-string-compare.mjs) | 112 сравнений с WebMSX: сравнение строк и подготовка дескрипторов; регистры и вся RAM. Освобождение строк проверяется отдельно. |
 | `65F5–6610` | [basic-string-number-entry.mjs](../src/rom/basic-string-number-entry.mjs) | 280 проверок отдельных этапов WebMSX; 84 связанные проверки OCT$, HEX$, BIN$ до возврата: разные целые числа, содержимое строк, регистры и RAM. STR$ также проверен до возврата на 68 целых числах; дробные значения ещё требуют связанной проверки. |
+| `67FF–6824` | [basic-string-character.mjs](../src/rom/basic-string-character.mjs) | 252 проверки отдельных этапов LEN, ASC, CHR$ с WebMSX: регистры и RAM до внешних вызовов; полная цепочка ещё требует проверки. |
 | `6825–6828` | [basic-expression-flow.mjs](../src/rom/basic-expression-flow.mjs) | Завершение временного дескриптора: 84 связанных случая OCT$, HEX$, BIN$ сверены с WebMSX до возврата. |
 | `6557–65B5` | [basic-next-value.mjs](../src/rom/basic-next-value.mjs) | 420 сравнений с WebMSX: числовые ветви NEXT и проверка завершения; регистры и вся RAM. Арифметические процедуры проверяются отдельно. |
 | `6527–6556, 65B6–65C7` | [basic-next-start.mjs](../src/rom/basic-next-start.mjs) | 252 сравнения с WebMSX: поиск FOR, выбор типа и переход NEXT; регистры и вся RAM. Арифметика цикла остаётся границей. |
