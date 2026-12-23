@@ -37,6 +37,12 @@ for folder in ('src', 'tests/oracle'):
         files[str(p.relative_to(root))] = p.read_text()
 # Individually inspected tests; all other entries remain unclassified.
 confirmed = {
+    'CHSNS': ('tests/oracle/basic-inkey-runtime-bios-check.mjs: 18 общих случаев перехода INKEY$ до CHSNS/CHGET; BIOS клавиатуры не исполняется', 'http://localhost:8080/work_packages/3491'),
+    'CHGET': ('tests/oracle/basic-inkey-runtime-bios-check.mjs: 18 общих случаев перехода INKEY$ до CHSNS/CHGET; BIOS клавиатуры не исполняется', 'http://localhost:8080/work_packages/3491'),
+    'GTSTCK': ('tests/oracle/basic-stick-trig-runtime-bios-check.mjs: 24 общих случая до GTSTCK/GTTRIG; BIOS и джойстик не исполняются', 'http://localhost:8080/work_packages/3495'),
+    'GTTRIG': ('tests/oracle/basic-stick-trig-runtime-bios-check.mjs: 24 общих случая до GTSTCK/GTTRIG; BIOS и джойстик не исполняются', 'http://localhost:8080/work_packages/3495'),
+    'INITIO': ('src/core/bios-initio.mjs; tests/oracle/bios-initio-complete-check.mjs: 18 случаев до возврата, RAM и порты; ввод R14 воспроизведён, время устройств не проверено', 'http://localhost:8080/work_packages/3439; http://localhost:8080/work_packages/3489'),
+    'GICINI': ('src/core/bios-initio-music-clear.mjs; tests/oracle/bios-initio-music-clear-check.mjs: 24 случая тела $04BD–$04D2, без прерываний и I/O; вектор $0090 отдельно не запускается', 'http://localhost:8080/work_packages/3439; http://localhost:8080/work_packages/3489'),
     'CHPUT': ('tests/oracle/bios-chput-entry-contract-check.mjs: оригинал до H.CHPU, 72 случая; JS не сравнивается', 'http://localhost:8080/work_packages/3439'),
     'RDVRM': ('src/core/bios-vram.mjs; tests/oracle/bios-vram-check.mjs: общие случаи RDVRM/WRTVRM, RAM, регистры, порты и VRAM; IRQ и тайминг отдельно', 'http://localhost:8080/work_packages/3475; http://localhost:8080/work_packages/3479'),
     'WRTVRM': ('src/core/bios-vram.mjs; tests/oracle/bios-vram-check.mjs: общие случаи RDVRM/WRTVRM, RAM, регистры, порты и VRAM; IRQ и тайминг отдельно', 'http://localhost:8080/work_packages/3475; http://localhost:8080/work_packages/3479'),
