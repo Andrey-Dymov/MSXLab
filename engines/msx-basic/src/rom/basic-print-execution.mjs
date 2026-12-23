@@ -1,0 +1,30 @@
+import { dispatchBasicDirectToOutputBios } from './basic-direct-dispatch-flow.mjs';
+import { checkBasicPrintLineFit } from './basic-print-line-fit.mjs';
+import { beginBasicPrintTextOutput } from './basic-print-text-output.mjs';
+import { setupBasicStringOutput } from './setup-basic-string-output.mjs';
+import { stepBasicStringOutput } from './basic-string-output.mjs';
+import { continueBasicPrintAfterOutput } from './basic-print-after-output.mjs';
+import { beginBasicPrint } from './basic-print-start.mjs';
+import { stepBasicNewlineOutput } from './basic-newline-output.mjs';
+import { resetBasicOutputPosition } from './reset-basic-output-position.mjs';
+
+// Run transferred BASIC routines until a BIOS/hook call or unported entry.
+// The caller executes the machine-owned call and passes its resulting state back.
+export function runBasicPrintExecution(memory, registers, options = {}) {
+  let s={...registers};
+  for(let i=0;i<1024;i++) {
+    switch(s.pc) {
+      case 0x6d4b: s=dispatchBasicDirectToOutputBios(memory,s,options); break;
+      case 0x4a64: case 0x4a86: s=checkBasicPrintLineFit(memory,s); break;
+      case 0x4a89: s=beginBasicPrintTextOutput(memory,s,options); break;
+      case 0x667b: s=setupBasicStringOutput(memory,s,options); break;
+      case 0x6681: case 0x6682: case 0x6686: case 0x668b: s=stepBasicStringOutput(memory,s); break;
+      case 0x4a8c: case 0x4a8d: case 0x4a90: s=continueBasicPrintAfterOutput(memory,s); break;
+      case 0x4a29: s=beginBasicPrint(memory,s,options); break;
+      case 0x7328: case 0x732b: case 0x732e: s=stepBasicNewlineOutput(memory,s); break;
+      case 0x7331: case 0x7334: s=resetBasicOutputPosition(memory,s); break;
+      default: return s;
+    }
+  }
+  throw new Error('BASIC PRINT execution exceeded stage limit');
+}
