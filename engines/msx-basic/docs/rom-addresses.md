@@ -145,6 +145,7 @@
 | `5EC5–5F07` | [basic-variable-type-select.mjs](../src/rom/basic-variable-type-select.mjs) | 512 случаев WebMSX: суффиксы, типы по умолчанию и выбор режима поиска; 81 связанный случай разбора имени. Поиск остаётся границей. |
 | `5F08–5F5C` | [basic-variable-search.mjs](../src/rom/basic-variable-search.mjs) | 30 случаев WebMSX: поиск локальных и обычных имён, включая отсутствие; 15 связанных случаев с чтением имени и типа. Обработка результата остаётся границей. |
 | `6246–624F` | [basic-print-using-sign.mjs](../src/rom/basic-print-using-sign.mjs) | 56 сравнений с WebMSX: вывод знака и восстановление регистров; BIOS-вывод остаётся границей. |
+| `6389–63A5, 63A8–63C8` | [basic-trap-dispatch.mjs](../src/rom/basic-trap-dispatch.mjs) | 280 сравнений с WebMSX: поиск ожидающего события и переход к обработчику; регистры и вся RAM. |
 | `631B–636D` | [basic-trap-control.mjs](../src/rom/basic-trap-control.mjs) | 320 сравнений с WebMSX: включение, остановка и подтверждение событий; регистры, IFF1 и вся RAM. IFF2 отдельно не сравнивался. |
 | `6286–6299` | [basic-new.mjs](../src/rom/basic-new.mjs) | 84 сравнения с WebMSX: очистка текста программы NEW; регистры и вся RAM. Дальнейшая инициализация вызывается отдельно. |
 | `6275–6285` | [basic-memory-error.mjs](../src/rom/basic-memory-error.mjs) | 56 сравнений с WebMSX: подготовка ошибки нехватки памяти и стек; восстановление ссылок остаётся границей. |

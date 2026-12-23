@@ -1,3 +1,4 @@
+import { stepBasicTrapDispatch } from './basic-trap-dispatch.mjs';
 import { controlBasicTrap } from './basic-trap-control.mjs';
 import { stepBasicNew } from './basic-new.mjs';
 import { traceOff } from './trace-off.mjs';
@@ -377,6 +378,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6275,0x6278].includes(s.pc))s=stepBasicMemoryError(memory,s);
     else if([0x6286,0x6287,0x628d].includes(s.pc))s=stepBasicNew(memory,s);
     else if([0x631b,0x632b,0x6331,0x633e,0x634e,0x634f,0x6358,0x6362].includes(s.pc))s=controlBasicTrap(memory,s);
+    else if([0x6389,0x639c,0x63a1,0x63a8,0x63b9,0x63bc,0x63c1].includes(s.pc))s=stepBasicTrapDispatch(memory,s);
     else if(s.pc===0x6439){Object.assign(s,traceOff(memory));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x314a)s=multiplyBasicUnsigned(memory,s);
     else if([0x5ea4,0x5ea9,0x5eac].includes(s.pc))s=scanBasicVariableName(memory,s,options);
