@@ -1,4 +1,6 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { getBasicNumberSign } from './basic-number-sign.mjs';
+import { stepBasicAddressConversion } from './basic-address-conversion.mjs';
 import { stepBasicPeekPoke } from './basic-peek-poke.mjs';
 import { stepBasicFunctionTableDispatch } from './basic-function-table-dispatch.mjs';
 import { stepBasicTableJumpOrSign } from './basic-table-jump-sign.mjs';
@@ -63,7 +65,7 @@ import { selectBasicExpressionPrecedence } from './basic-expression-precedence.m
 import { saveBasicExpressionOperand } from './basic-expression-operand-save.mjs';
 // Connect transferred expression stages; arithmetic execution remains a boundary.
 export function continueBasicExpression(memory, registers, options = {}) {
-  let s={...registers};const hooks=new Map([[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]]]);
+  let s={...registers};const hooks=new Map([[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
   for(let i=0;i<65536;i++){
     if(hooks.has(s.pc)){const [callback,ret]=hooks.get(s.pc);if(callback)callback(memory,s);else if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;if(s.pc!==ret)throw new Error('Expression hook changed return address');continue;}
     if([0x4c64,0x4c65,0x4c67,0x4c6d,0x4c70].includes(s.pc))s=beginBasicExpression(memory,s);
@@ -80,6 +82,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if(s.pc===0x2e71||s.pc===0x2ea1)s=getBasicNumberSign(memory,s);
+    else if([0x5439,0x5442,0x5445,0x5449,0x5452,0x545c].includes(s.pc))s=stepBasicAddressConversion(memory,s);
     else if([0x541c,0x541f,0x5423,0x5426,0x5429,0x542c,0x542f,0x5432,0x5436].includes(s.pc))s=stepBasicPeekPoke(memory,s);
     else if([0x4efc,0x4f0e,0x4f10,0x4f13,0x4f1d,0x4f21,0x4f24,0x4f2a,0x4f2f,0x4f36,0x4f37,0x4f3b].includes(s.pc))s=stepBasicFunctionTableDispatch(memory,s,options);
     else if(s.pc===0x4f41)s=stepBasicTableJumpOrSign(memory,s);
