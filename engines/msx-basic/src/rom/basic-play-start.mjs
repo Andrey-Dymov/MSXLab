@@ -1,4 +1,4 @@
-// BASIC $73E5–$748D: PLAY setup and musical string preparation.
+// BASIC $73E5–$74D5: PLAY setup and musical string preparation.
 export function stepBasicPlayStart(memory, registers) {
   const s={...registers},read=p=>memory.read(p&65535),write=(p,v)=>memory.write(p&65535,v&255);
   const push=v=>{s.sp=(s.sp-1)&65535;write(s.sp,v>>>8);s.sp=(s.sp-1)&65535;write(s.sp,v);};
@@ -28,6 +28,13 @@ export function stepBasicPlayStart(memory, registers) {
     case 0x745c:s.a=read(s.hl);s.f=logic(s.a);if(!s.a){s.pc=0x74d6;break;}write(0xfb3b,s.a);s.hl=(s.hl+1)&65535;s.de=(s.de&0xff00)|read(s.hl);s.hl=(s.hl+1)&65535;s.de=(read(s.hl)<<8)|(s.de&255);s.hl=(s.hl+1)&65535;write(0xfb3c,s.de);write(0xfb3d,s.de>>>8);s.de=(s.de&0xff00)|read(s.hl);s.hl=(s.hl+1)&65535;s.de=(read(s.hl)<<8)|(s.de&255);s.hl=(s.hl+1)&65535;push(s.hl);s.hl=(s.hl&0xff00)|0x24;call(0x0153,0x7477);break;
     case 0x7477:push(s.hl);s.hl=(read(0xfb36)|(read(0xfb37)<<8));s.hl=(s.hl-1)&65535;s.bc=pop();s.iff1=false;s.iff2=false;call(0x6253,0x7481);break;
     case 0x7481:s.de=pop();s.hl=s.bc;s.sp=s.hl;s.iff1=true;s.iff2=true;s.a=255;write(0xf958,s.a);s.pc=0x56a2;break;
+    case 0x748e:s.a=read(0xfb3b);s.f=logic(s.a);s.pc=s.a?0x7497:0x7494;break;
+    case 0x7494:call(0x7507,0x7497);break;
+    case 0x7497:s.a=read(0xfb38);call(0x0150,0x749d);break;
+    case 0x749d:{s.a=read(0xfb3b);write(s.hl,s.a);s.hl=(s.hl+1)&65535;s.de=read(0xfb3c)|(read(0xfb3d)<<8);write(s.hl,s.de);s.hl=(s.hl+1)&65535;write(s.hl,s.de>>>8);s.hl=s.sp;s.de=s.hl;s.hl=read(0xfb36)|(read(0xfb37)<<8);s.iff1=false;s.iff2=false;s.sp=s.hl;s.bc=pop();s.bc=pop();s.bc=pop();push(s.hl);s.f=logic(s.a);const a=s.hl,b=s.de,d=a-b,v=d&65535;s.f=((v>>>8)&0xa8)|(v===0?0x40:0)|(((a^b^d)&0x1000)?0x10:0)|(((a^b)&(a^v)&0x8000)?4:0)|2|(d<0?1:0);s.hl=v;if(!v){s.pc=0x74d4;break;}s.a=0xf0&(s.hl&255);s.f=logic(s.a)|0x10;s.a|=s.hl>>>8;s.f=logic(s.a);if(s.a){s.pc=0x475a;break;}s.hl=(s.hl&0xff00)|0x24;call(0x0153,0x74c8);break;}
+    case 0x74c8:s.bc=(pop()-1)&65535;call(0x6253,0x74cd);break;
+    case 0x74cd:s.hl=pop();s.hl=(s.hl-1)&65535;write(s.hl,s.bc>>>8);s.hl=(s.hl-1)&65535;write(s.hl,s.bc);s.pc=0x74d6;break;
+    case 0x74d4:s.bc=pop();s.bc=pop();s.pc=0x74d6;break;
     default:throw new RangeError('Unsupported BASIC PLAY start entry');
   }
   return s;
