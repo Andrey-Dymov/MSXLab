@@ -1,7 +1,8 @@
 import { getBasicCharacter } from './get-basic-character.mjs';
 import { trimBasicLineEnd } from './trim-basic-line-end.mjs';
-// BASIC $4173–$41B3. Parsing the line number, encoding the line, BIOS and
-// H_DIRD are separate operations; resume at their instruction return addresses.
+import { collectBasicLineNumber } from './collect-basic-line-number.mjs';
+// BASIC $4173–$41B3. Line-number parsing is translated; line encoding, BIOS
+// and H_DIRD remain separate operations with resumable return addresses.
 export function stepBasicMainLoopLine(memory, registers, { onCharacterHook } = {}) {
   const s={...registers};
   for(const [name,max] of [['pc',65535],['sp',65535],['hl',65535],['bc',65535],['de',65535],['a',255],['f',255]])if(!Number.isInteger(s[name])||s[name]<0||s[name]>max)throw new RangeError(`${name} out of range`);
@@ -17,7 +18,8 @@ export function stepBasicMainLoopLine(memory, registers, { onCharacterHook } = {
     if(s.pc!==0x4174)throw new Error('CHRGTR changed return address');
     const old=(s.a+1)&255;s.f=(s.f&1)|(s.a&0xa8)|(s.a===0?0x40:0)|((old&15)===0?0x10:0)|(old===0x80?4:0)|2;
     if(s.a===0){s.pc=0x4134;return s;}
-    push((s.a<<8)|s.f);push(0x417c);s.pc=0x4769;return s;
+    push((s.a<<8)|s.f);push(0x417c);s.pc=0x4769;Object.assign(s,collectBasicLineNumber(memory,s,{onCharacterHook}));
+    if(s.pc!==0x417c)throw new Error('Line number parser changed return address');
   }
   if(s.pc===0x417c){if(s.f&1){push(0x4181);s.pc=0x014a;return s;}s.pc=0x4184;}
   if(s.pc===0x4181){if(s.f&0x40){s.pc=0x4055;return s;}s.pc=0x4184;}

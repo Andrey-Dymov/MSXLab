@@ -25,7 +25,7 @@
 | `4110–411E` | [basic-error-print.mjs](../src/rom/basic-error-print.mjs) | 64 случая WebMSX: регистры и вся RAM. Остановка перед OUTDO, печатью сообщения/номера строки или входом в главный цикл. |
 | `411E–4133` | [basic-prompt.mjs](../src/rom/basic-prompt.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM до системных вызовов или диспетчера устройства; $6D7B подключён. |
 | `4134–4172` | [basic-main-loop-entry.mjs](../src/rom/basic-main-loop-entry.mjs) | 72 случая WebMSX: прямой режим, авто-нумерация и выбор ввода; регистры и вся RAM. Остановка перед системными вызовами и следующим этапом разбора. |
-| `4173–41B3` | [basic-main-loop-line.mjs](../src/rom/basic-main-loop-line.mjs) | 224 случая WebMSX: пустая/непустая строка и ветви прямого ввода, регистры и вся RAM. Разбор номера $4769, токенизатор $42B2 и внешние вызовы — границы. |
+| `4173–41B3` | [basic-main-loop-line.mjs](../src/rom/basic-main-loop-line.mjs) | 336 случаев WebMSX: пустая/непустая строка, разбор номера и ветви прямого ввода, регистры и вся RAM. Токенизатор $42B2 и внешние вызовы — границы. |
 | `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
@@ -38,6 +38,7 @@
 | `46E8–4717` | [numeric-constant-dispatch.mjs](../src/rom/numeric-constant-dispatch.mjs) | 1280 случаев в WebMSX до перехода на $3236/$2F08; выполнение этих вызываемых процедур в проверку не входит. |
 | `485B–487A` | [skip-basic-statement.mjs](../src/rom/skip-basic-statement.mjs) | 108 случаев, регистры и RAM в WebMSX. Вход $485A и произвольный H_CHRG пока не проверены. |
 | `4AFF–4B0D` | [restore-screen-output.mjs](../src/rom/restore-screen-output.mjs) | 36 случаев WebMSX: регистры и вся RAM при штатном H_FINP; нестандартный хук и перекрытие стека требуют проверки. |
+| `475F–479D` | [collect-basic-line-number.mjs](../src/rom/collect-basic-line-number.mjs) | 224 случая WebMSX для четырёх входов: десятичные номера, переполнение, точка и закодированные токены; регистры и вся RAM. Нестандартные хуки и крайние перекрытия не проверены. |
 | `4FB3–4FB6` | [equivalence-byte.mjs](../src/rom/equivalence-byte.mjs) | 8192 H/D/F, регистры и RAM. |
 | `4FB7–4FC0` | [implication-word.mjs](../src/rom/implication-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F, регистры и RAM. Полный диапазон BC не проверен. |
