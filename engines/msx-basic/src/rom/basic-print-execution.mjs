@@ -1,3 +1,7 @@
+import { continueBasicExpression } from './basic-expression-flow.mjs';
+import { dispatchBasicPrintValue } from './basic-print-value-dispatch.mjs';
+import { prepareBasicNumberFormat } from './basic-number-format-flow.mjs';
+import { prepareBasicPrintOutput } from './basic-print-output-flow.mjs';
 import { dispatchBasicDirectToOutputBios } from './basic-direct-dispatch-flow.mjs';
 import { checkBasicPrintLineFit } from './basic-print-line-fit.mjs';
 import { beginBasicPrintTextOutput } from './basic-print-text-output.mjs';
@@ -18,6 +22,10 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
     if(options.stopAt?.includes(s.pc)) return s;
     switch(s.pc) {
       case 0x6d4b: s=dispatchBasicDirectToOutputBios(memory,s,options); break;
+      case 0x4c64: s=continueBasicExpression(memory,s,options); break;
+      case 0x4a4e: s=dispatchBasicPrintValue(memory,s); break;
+      case 0x3425: s=prepareBasicNumberFormat(memory,s,options); break;
+      case 0x4a55: s=prepareBasicPrintOutput(memory,s,options); break;
       case 0x4a64: case 0x4a86: s=checkBasicPrintLineFit(memory,s); break;
       case 0x4a89: s=beginBasicPrintTextOutput(memory,s,options); break;
       case 0x667b: s=setupBasicStringOutput(memory,s,options); break;
