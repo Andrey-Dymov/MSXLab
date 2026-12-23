@@ -50,6 +50,7 @@
 | `4218–4236` | [basic-program-line-insert.mjs](../src/rom/basic-program-line-insert.mjs) | 120 случаев WebMSX: заголовок, номер и копирование токенов. Связанная вставка/замена — 480 случаев. |
 | `4237–4252` | [basic-program-line-finalize.mjs](../src/rom/basic-program-line-finalize.mjs) | 96 случаев WebMSX: связи строк, хуки и сохранение файлового канала; инициализация вызывается отдельно. |
 | `4253–4278` | [basic-program-line-relink.mjs](../src/rom/basic-program-line-relink.mjs) | 48 случаев WebMSX: восстановление связей пустых и нескольких строк, включая числовые токены. |
+| `4279–4294` | [basic-line-range.mjs](../src/rom/basic-line-range.mjs) | 72 случая WebMSX для отдельных этапов и 30 сквозных случаев разбора диапазона и поиска строк. |
 | `4295–42B1` | [basic-program-line-search.mjs](../src/rom/basic-program-line-search.mjs) | 96 случаев WebMSX: поиск существующих и отсутствующих строк, границы номеров. Связанная подготовка и поиск — 240 случаев. |
 | `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
 | `42B2–42D8` | [basic-tokenizer-boundaries.mjs](../src/rom/basic-tokenizer-boundaries.mjs) | 96 случаев WebMSX: четыре входа, инициализация, пустой ввод и завершение; регистры и вся RAM. Нестандартный H_CRUN и перекрытия ещё не проверены. |
