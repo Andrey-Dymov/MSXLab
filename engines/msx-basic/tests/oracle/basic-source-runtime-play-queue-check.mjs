@@ -1,3 +1,4 @@
+import { stepBiosPlayVoiceTick } from '../../src/core/bios-play-voice-tick.mjs';
 import { startBiosMusic } from '../../src/core/bios-start-music.mjs';
 import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import { stepBiosPlayQueue } from '../../src/core/bios-play-queue.mjs';
@@ -50,7 +51,13 @@ try {
    const dispatchRegs=regs(),dispatchRAM=snapshot();let stubs=0,printed=[],events=[];cycles=0;
    while(cycles++<1000000){if(cpu.eval('T')<=0){const pc=cpu.eval('PC'),sp=cpu.eval('SP'),ret=readword(sp);if(([0x0099,0x0150,0x0153,0x00f6,0x00f9].includes(pc)||(pc===0x0020&&ret===0x76e7))){
 const entry=regs(),entryRAM=snapshot();let n=0;do{cpu.busClockPulsesZ80(1);}while(!(cpu.eval('PC')===ret&&cpu.eval('T')<=0)&&n++<1000000);if(n>=1000000)throw Error(`BIOS timeout at ${pc.toString(16)}`);events.push({entry,entryRAM,exit:regs(),exitRAM:snapshot()});continue;}if(pc===0x7304&&ret===0x6417)break;if(pc===0x0018||pc===0x014a){if(pc===0x0018)printed.push(cpu.eval('A'));cpu.eval(`PC=${ret}; SP=${(sp+2)&65535}; ${pc===0x014a?'A=0; F=0x44;':''} T=-1;`);continue;}if(pc===0x00ba){cpu.eval(`PC=${ret}; SP=${(sp+2)&65535}; T=-1;`);stubs++;continue;}if([0x4055,0x406f,0x6275].includes(pc))throw Error(`BASIC error ${lines.join(" | ")} at ${pc.toString(16)}`);}cpu.busClockPulsesZ80(1);}if(cycles>=1000000)throw Error(`RUN timeout ${lines.join(" | ")} pc=${cpu.eval('PC').toString(16)}`);
-   results.push({lines,inputs,expectedValue,flags,before,varBase,beforeRun,biosEntry,biosEntryRAM,dispatchRegs,dispatchRAM,afterRun:snapshot(),runRegs:regs(),stubs,printed,events});
+   const afterRun=snapshot(),runRegs=regs(),ticks=[];
+   for(let channel=0;channel<3;channel++){
+     word(0xf000,0xc123);const beforeTick=snapshot();cpu.reset();cpu.eval(`PC=0x113b; SP=0xf000; HL=0xe100; B=0x12; C=0x34; DE=0xe200; A=${channel}; F=0; IFF1=0; ackINT=false; T=-1;`);
+     let n=0;while(!([0x114a,0xc123].includes(cpu.eval('PC'))&&cpu.eval('T')<=0)&&n++<100000)cpu.busClockPulsesZ80(1);if(n>=100000)throw Error('voice tick timeout');
+     ticks.push({channel,beforeTick,afterTick:snapshot(),regs:regs()});
+   }
+   results.push({lines,inputs,expectedValue,flags,before,varBase,beforeRun,biosEntry,biosEntryRAM,dispatchRegs,dispatchRAM,afterRun,runRegs,stubs,printed,events,ticks});
   }return results;
  },{expected:Array.from(rom)});
  for(const row of rows){const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
@@ -77,6 +84,7 @@ const entry=regs(),entryRAM=snapshot();let n=0;do{cpu.busClockPulsesZ80(1);}whil
   assert.equal(state.pc,0x7304);
   assert.ok(row.events.some(e=>e.entry.pc===0x0099),'STRTMS was called');
   assert.ok(row.events.some(e=>e.entry.pc===0x00f9&&e.entryRAM.slice(0x3975,0x3af5).some((b,i)=>b!==e.exitRAM[0x3975+i])), 'native PUTQ must change a synthetic voice queue');assert.equal(stubs,row.stubs);assert.deepEqual(printed,row.printed);assert.equal(printed.length,0);delete state.iff1;delete state.iff2;assert.deepEqual(state,row.runRegs,`${row.lines.join(" | ")}: RUN regs`);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(row.afterRun),`${row.lines.join(" | ")}: RUN RAM`);
+  for(const tick of row.ticks){memory.write(0xf000,0x23);memory.write(0xf001,0xc1);assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(tick.beforeTick),'voice tick initial RAM');const start=0xfb41+tick.channel*37;assert.equal(memory.read(start)|(memory.read(start+1)<<8),1);const actual=stepBiosPlayVoiceTick(memory,{pc:0x113b,sp:0xf000,hl:0xe100,bc:0x1234,de:0xe200,a:tick.channel,f:0});assert.equal(actual.pc,0x114a);assert.deepEqual(actual,tick.regs,'voice tick regs');assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(tick.afterTick),'voice tick RAM');}
  }
- console.log(`ROM BASIC source runtime API: source PLAY → text RUN → initialized music state: ${rows.length} cases matched, registers and 16 KiB RAM; ISFLIO/ISCNTC stubbed; synthetic queue setup; GETVCP/GETVC2/LFTQ/PUTQ/DCOMPR/STRTMS modeled in JS; stops before output cleanup, no timer or audio`);
+ console.log(`ROM BASIC source runtime API: source PLAY → text RUN → initialized music and one voice tick: ${rows.length} cases matched, registers and 16 KiB RAM; ISFLIO/ISCNTC stubbed; synthetic queue setup; GETVCP/GETVC2/LFTQ/PUTQ/DCOMPR/STRTMS modeled in JS; stops at expired voice counter; no interrupt cadence or audio`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
