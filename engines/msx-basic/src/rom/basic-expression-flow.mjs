@@ -1,3 +1,4 @@
+import { stepBasicTapeProgramRead } from './basic-tape-program-read.mjs';
 import { stepBasicTapeHeader } from './basic-tape-header.mjs';
 import { stepBasicTapeSearch } from './basic-tape-search.mjs';
 import { stepBasicTapeFilename } from './basic-tape-filename.mjs';
@@ -454,6 +455,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x68e3,0x68e6].includes(s.pc))s=stepBasicStringSliceArguments(memory,s);
     else if([0xfeb2,0xfeb7,0xfebc].includes(s.pc)){if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x4ea9){Object.assign(s,uppercaseAsciiAt(memory,s.hl));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
+    else if([0x715d,0x7160,0x7163,0x7165,0x7168,0x716c].includes(s.pc))s=stepBasicTapeProgramRead(memory,s);
     else if([0x710d,0x7118,0x711d,0x7120,0x7125,0x7128,0x712a,0x712d,0x7134,0x7139,0x713e,0x7142,0x7146,0x714a,0x714f,0x7150,0x7154,0x7157].includes(s.pc))s=stepBasicTapeHeader(memory,s);
     else if([0x70b8,0x70bb,0x70bd,0x70c0,0x70cb,0x70ce,0x70d8,0x70e2,0x70e7,0x70ef,0x70f5,0x70fc].includes(s.pc))s=stepBasicTapeSearch(memory,s);
     else if([0x708c,0x708e,0x7098,0x709b,0x709f,0x70a7,0x70b0,0x70b1,0x70b6].includes(s.pc))s=stepBasicTapeFilename(memory,s);
