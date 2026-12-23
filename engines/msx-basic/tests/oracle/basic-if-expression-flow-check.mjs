@@ -29,7 +29,7 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for (let address=0x49e5; address<=0x4a23; address++) if(bus.read(address)!==expected[address]) throw new Error('Different mapped ROM');
     const results=[];
-    for (const expression of [[0x11],[0x12],[0x1b],[0x0f,0],[0x0f,42],[0x12,0xf1,0x12],[0x11,0xf1,0x11]]) for (const flags of [0,0x40]) {
+    for (const expression of [[0x11],[0x12],[0x1b],[0x0f,0],[0x0f,42],[0x12,0xf1,0x12],[0x11,0xf1,0x11],[0x12,0xf2,0x12],[0x13,0xf2,0x12],[0x12,0xf2,0x13]]) for (const flags of [0,0x40]) {
       const entry=0x49e5, value=expression[0], active=0, stack=0xf000;
       bus.write(stack,0x23);bus.write(stack+1,0xc1);
       for(const hook of [0xff48,0xff66,0xff6b,0xff70])bus.write(hook,0xc9);
@@ -50,7 +50,7 @@ try {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
     const input={pc:row.entry,a:row.value,f:row.flags,bc:0x4321,hl:0xe101,de:(row.active<<8)|row.value,sp:0xf000};
     const actual=continueBasicExpression(memory,input,{stopAt:[0x485b,0x4646,0x47e8,0xc123,0x6275,0x406f,0x4055]});
-    const isZero = row.expression[0]===0x11 || (row.expression[0]===0x0f && row.expression[1]===0);
+    const isZero = row.expression[0]===0x11 || (row.expression[0]===0x0f && row.expression[1]===0) || (row.expression[1]===0xf2 && row.expression[0]===row.expression[2]);
     assert.equal(actual.pc,isZero?0x485b:0x4646,`IF branch for ${row.expression}`);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:row.bc,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`entry ${row.entry.toString(16)}, value ${row.value}, active ${row.active}, flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
