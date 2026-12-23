@@ -1,11 +1,12 @@
 // Narrow test fixture for numbered PRINT/END programs, not a BASIC boot.
+import { executeBiosVram } from '../../src/core/bios-vram.mjs';
 import { getValueType } from '../../src/rom/value-type.mjs';
 import { Memory } from '../../src/core/memory.mjs';
 import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import { executeBiosPsgWrite } from '../../src/core/bios-psg-write.mjs';
 import { loadBasicSourceLine, runBasicSource } from '../../src/rom/basic-program-runtime.mjs';
 
-export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, installErrorHook = false, continueUnhandledErrors = false, psg } = {}) {
+export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, installErrorHook = false, continueUnhandledErrors = false, psg, vdp, stubScreen = false } = {}) {
   const memory = new Memory();
   memory.buffer(0, 0x8000).set(rom);
   memory.buffer(0xc000, 0x4000).fill(0);
@@ -16,6 +17,7 @@ export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefa
   if (initializeDefaultTypes) for (let i=0;i<26;i++) memory.write(0xf6ca+i,8);
   if (installErrorHook) memory.write(0xffb1,0xc9);
   if (continueUnhandledErrors) for(const hook of [0xfefd,0xff02,0xff07]) memory.write(hook,0xc9);
+  if (stubScreen) for(const hook of [0xffc0,0xff84,0xff75,0xff7a]) memory.write(hook,0xc9);
   const printed = [];
   let stubs = 0, comparisons = 0, typeCalls = 0;
   function input(text) {
@@ -30,6 +32,8 @@ export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefa
       else if(pc===0x014a) {s.a=0;s.f=0x44;}
       else if(pc===0x00ba) stubs++;
       else if(pc===0x00d2) {}
+      else if(pc===0x005f && stubScreen) {}
+      else if((pc===0x004a || pc===0x004d) && vdp) return executeBiosVram(memory,s,vdp);
       else if(pc===0x0028) { typeCalls++; Object.assign(s,getValueType(memory)); }
       else if(pc===0x0093 && psg) return executeBiosPsgWrite(memory,s,psg);
       else if(pc===0x0020) {
