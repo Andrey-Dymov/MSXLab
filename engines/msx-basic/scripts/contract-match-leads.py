@@ -28,8 +28,9 @@ for row in rows(inventory,5):
     starts,all_addresses=addresses(row[0]);candidates.append((starts,all_addresses,files(' '.join(row))))
 contract_docs=[(p, p.read_text().upper()) for p in (root/'docs/research').glob('contracts*.md')]
 audit_docs=[(p, p.read_text()) for p in (root/'docs/research').glob('accept-*.md')]
+remaining_rows=rows((root/'docs/research/remaining-work-index.md').read_text(), 3)
 writer=csv.writer(sys.stdout, lineterminator="\n")
-writer.writerow(['registry_range','registry_js','registry_evidence','address_only','candidate_contract_docs','candidate_audit_docs','matching_audit_rows','candidate_address_only_rows','meaning'])
+writer.writerow(['registry_range','registry_js','registry_evidence','address_only','candidate_contract_docs','candidate_audit_docs','matching_audit_rows','candidate_address_only_rows','candidate_work_packages','meaning'])
 for row in rows(registry,3):
     if '../src/' not in row[1]:continue
     starts,all_addresses=addresses(row[0]);js=files(' '.join(row))
@@ -53,4 +54,9 @@ for row in rows(registry,3):
                 if not re.match(r'^\|\s*[`$]',line):continue
                 cells=line.split('|')[1:-1]
                 if cells and addresses(cells[0])[1] & all_addresses:address_rows.append(f'{doc.name}:{lineno}')
-    writer.writerow([row[0].strip(),', '.join(sorted(js)),row[2].strip(),category,', '.join(mentions),', '.join(audits),', '.join(sorted(set(audit_rows))),', '.join(sorted(set(address_rows))),'Filename+address and address-only matches are candidates; review entry, branches, result and contract'])
+    work_packages=set()
+    for match in remaining_rows:
+        _,match_addresses=addresses(match[0])
+        if not (match_addresses & all_addresses and files(' '.join(match)) & js):continue
+        work_packages.update(re.findall(r'work_packages/(\d+)', ' '.join(match)))
+    writer.writerow([row[0].strip(),', '.join(sorted(js)),row[2].strip(),category,', '.join(mentions),', '.join(audits),', '.join(sorted(set(audit_rows))),', '.join(sorted(set(address_rows))),', '.join(sorted(work_packages, key=int)),'Candidates only: review entry, branches, result, contract and work package'])
