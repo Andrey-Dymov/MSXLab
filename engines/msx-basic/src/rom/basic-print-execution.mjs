@@ -1,3 +1,6 @@
+import { beginBasicStringGarbageCollection } from './basic-string-gc-start.mjs';
+import { scanBasicGcVariables } from './basic-string-gc-variables.mjs';
+import { inspectBasicGcDescriptor } from './basic-string-gc-descriptor.mjs';
 import { stepBasicStringCopyAllocation } from './basic-string-copy-allocation.mjs';
 import { allocateBasicStringSpace } from './basic-string-allocate.mjs';
 import { copyBasicStringBytes } from './basic-string-copy-bytes.mjs';
@@ -43,6 +46,9 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x51c9: case 0x51cc: case 0x51cf: case 0x51ea: case 0x5200: s=stepBasicWidth(memory,s); break;
       case 0x520e: case 0x520f: case 0x5212: case 0x5216: case 0x521b: case 0x521c: case 0x521f: case 0x5222: s=stepBasicByteOperand(memory,s,options); break;
       case 0x6611: case 0x6617: case 0x661e: case 0x6623: case 0x6625: case 0x6627: s=stepBasicStringCopyAllocation(memory,s); break;
+      case 0x66b6: case 0x66b9: case 0x66c7: s=beginBasicStringGarbageCollection(memory,s); break;
+      case 0x66e1: case 0x66f3: case 0x66f4: s=scanBasicGcVariables(memory,s,options); break;
+      case 0x6742: case 0x6743: s=inspectBasicGcDescriptor(memory,s); break;
       case 0x668e: case 0x6690: s=allocateBasicStringSpace(memory,s); break;
       case 0x662a: s={...s,...makeTemporaryStringDescriptor(memory,s)}; break;
       case 0x67c7: case 0x67c8: s=copyBasicStringBytes(memory,s); break;
