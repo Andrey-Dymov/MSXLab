@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { Memory } from '../../src/core/memory.mjs';
-import { installBasicRenumMessage } from '../../src/rom/basic-renum-message-data.mjs';
+import { createBasicSlotEnvironment } from '../../src/core/basic-slot-environment.mjs';
 import { continueBasicExpression } from '../../src/rom/basic-expression-flow.mjs';
 
 for (const name of ['MSX_BASIC_ROM_PATH', 'MSX_BASIC_WEBMSX_PATH', 'MSX_BASIC_PLAYWRIGHT_PATH', 'MSX_BASIC_CHROME_PATH']) if (!process.env[name]) throw new Error(`Missing ${name}`);
@@ -49,13 +49,20 @@ try {
   for(const row of rows){const ram=Uint8Array.from(row.before);for(const change of row.changes)ram[change.address-0xc000]=change.value;const pos=0xe005+(row.target===0?1:0)-0xc000;assert.equal(ram[pos],0x0e);assert.equal(ram[pos+1]|(ram[pos+2]<<8),row.target===300?30:row.target);}
   for(const row of rows)assert.equal(String.fromCharCode(...row.emitted),`Undefined line ${row.target} in 10`);
   for (const row of rows) {
-    const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0x555a,16).fill(0);installBasicRenumMessage(memory);memory.buffer(0xc000,0x4000).set(row.before);
+    // The host configures a fixed ROM slot and separate RAM, as it would at
+    // startup. The translated bytes come from the slot environment rather than
+    // modifying the underlying read-only ROM image.
+    const backing = Buffer.from(rom); backing.fill(0, 0x555a, 0x556a);
+    const basicRom = { read: address => backing[address] ?? 0xff, write() {} };
+    const ram = new Memory(); ram.buffer(0xc000,0x4000).set(row.before);
+    const memory = createBasicSlotEnvironment({ slots: [basicRom, ram, null, null], basicRomSlot: 0, selection: 0x50 }).memory;
+    assert.equal(backing[0x555a], 0);
     let actual=continueBasicExpression(memory,{pc:0x5468,a:row.input[0]??0,f:row.input.length?row.flags:(row.flags|0x40),bc:0x1234,hl:0xe100,de:0x5678,sp:0xf000});
     const emitted=[];for(let i=0;i<1000&&[0x0018,0x014a,0x00ba].includes(actual.pc);i++){if(actual.pc===0x0018)emitted.push(actual.a);else if(actual.pc===0x014a){actual.a=0;actual.f=0x44;}actual.pc=memory.read(actual.sp)|(memory.read(actual.sp+1)<<8);actual.sp=(actual.sp+2)&65535;actual=continueBasicExpression(memory,actual);}assert.deepEqual(emitted,row.emitted);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`lines ${row.lines}, input ${row.input}, flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
-    assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
+    assert.deepEqual(ram.buffer(0xc000,0x4000),expected,'RAM mismatch');
   }
-  console.log(`ROM RENUM missing reference flow: ${rows.length} cases matched, registers and 16 KiB RAM; JS message data without ROM at $555A; unchanged GOTO target`);
+  console.log(`ROM RENUM missing reference flow: ${rows.length} cases matched, registers and 16 KiB RAM; slot-configured message data without ROM bytes at $555A; unchanged GOTO target`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
