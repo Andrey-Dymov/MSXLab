@@ -160,6 +160,7 @@
 | `5069–509F, 50A1–50A5, 50A7–50A8` | [basic-fn-call-arguments.mjs](../src/rom/basic-fn-call-arguments.mjs) | 160 случаев WebMSX: параметры FN, проверка типов и стек до вызываемых процедур; $50A0/$50A6 — параметры проверки запятой. |
 | `50A9–50E8` | [basic-fn-parameter-bind.mjs](../src/rom/basic-fn-parameter-bind.mjs) | 240 случаев WebMSX: установка параметров FN, стек и проверка размера до вызываемых процедур. |
 | `50E9–50F1, 50F3–513E` | [basic-fn-call-frame.mjs](../src/rom/basic-fn-call-frame.mjs) | 160 случаев WebMSX: кадр вызова FN, сохранение параметров и подготовка выражения; $50F2 — параметр проверки скобки. |
+| `513F–5179` | [basic-fn-call-finish.mjs](../src/rom/basic-fn-call-finish.mjs) | 240 случаев WebMSX: проверка результата FN и восстановление кадра, регистры и 16 КБ RAM. Полный FN остаётся не проверен. |
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |

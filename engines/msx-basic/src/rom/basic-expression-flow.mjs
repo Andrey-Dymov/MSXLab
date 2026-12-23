@@ -4,6 +4,7 @@ import { getBasicNumberSign } from './basic-number-sign.mjs';
 import { getBasicCharacter } from './get-basic-character.mjs';
 import { beginBasicFnName } from './basic-fn-name-start.mjs';
 import { stepBasicCopyAndDirectCheck } from './basic-memory-copy-and-direct-check.mjs';
+import { finishBasicFnCall } from './basic-fn-call-finish.mjs';
 import { stepBasicFnCallFrame } from './basic-fn-call-frame.mjs';
 import { bindBasicFnParameter } from './basic-fn-parameter-bind.mjs';
 import { stepBasicFnArguments } from './basic-fn-call-arguments.mjs';
@@ -101,6 +102,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x0010){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=getBasicCharacter(memory,s,{...options,advance:true});}
     else if(s.pc===0x51a1||s.pc===0x51a3)s=beginBasicFnName(memory,s);
     else if(s.pc===0x5193)s=stepBasicCopyAndDirectCheck(memory,s);
+    else if([0x513f,0x5141,0x5153,0x5156,0x516a].includes(s.pc))s=finishBasicFnCall(memory,s);
     else if([0x50e9,0x50ed,0x50f3,0x50f4,0x50f5,0x5103,0x5113,0x5128].includes(s.pc))s=stepBasicFnCallFrame(memory,s);
     else if([0x50a9,0x50ad,0x50bb,0x50e1].includes(s.pc))s=bindBasicFnParameter(memory,s);
     else if([0x5069,0x5071,0x507b,0x5086,0x508b,0x5093,0x50a1,0x50a7].includes(s.pc))s=stepBasicFnArguments(memory,s);
