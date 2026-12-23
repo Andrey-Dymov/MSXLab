@@ -33,21 +33,22 @@ try {
       const stack=0xf000; bus.write(stack,0x23); bus.write(stack+1,0xc1); bus.write(stack+2,0x78); bus.write(stack+3,0x56); bus.write(0xf6bb,active); bus.write(0xf41c,value); bus.write(0xf41d,value); bus.write(0xf6a3,0x67); bus.write(0xf6a4,0x89);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset(); cpu.eval(`PC=${entry}; SP=${stack}; HL=0xe100; B=0x43; C=0x21; DE=${value}; A=${value}; F=${flags}; IX=0x9abc; IY=0xdef0; IFF1=1; ackINT=false; T=-1;`);
-      const originalInput=bus.input, originalOutput=bus.output; const writes=[];
-      bus.input=port=>value; bus.output=(port,byte)=>writes.push([port,byte]);
+      const originalInput=bus.input, originalOutput=bus.output; const writes=[], reads=[];
+      bus.input=port=>{reads.push(port);return value;}; bus.output=(port,byte)=>writes.push([port,byte]);
       const stops=[0xc123];
       let cycles=0; while(!(stops.includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000) cpu.busClockPulsesZ80(1);
       if(cycles>=100000) throw new Error(`timeout ${entry.toString(16)} pc=${cpu.eval('PC').toString(16)}`);
       bus.input=originalInput; bus.output=originalOutput;
       const changes=[]; for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i); if(value!==before[i])changes.push({address:0xc000+i,value});}
-      results.push({entry,value,flags,active,before,changes,writes,a:cpu.eval('A'),f:cpu.eval('F'),bc:(cpu.eval('B')<<8)|cpu.eval('C'),hl:cpu.eval('HL'),de:cpu.eval('DE'),sp:cpu.eval('SP'),pc:cpu.eval('PC'),ix:cpu.eval('IX'),iy:cpu.eval('IY')});
+      results.push({entry,value,flags,active,before,changes,writes,reads,a:cpu.eval('A'),f:cpu.eval('F'),bc:(cpu.eval('B')<<8)|cpu.eval('C'),hl:cpu.eval('HL'),de:cpu.eval('DE'),sp:cpu.eval('SP'),pc:cpu.eval('PC'),ix:cpu.eval('IX'),iy:cpu.eval('IY')});
     }
     return results;
   }, {expected:Array.from(rom)});
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
     const input={pc:row.entry,a:row.value,f:row.flags,bc:0x4321,hl:0xe100,de:row.value,sp:0xf000};
-    const writes=[]; const actual=continueBasicExpression(memory,input,{portIO:{input:()=>row.value,output:(port,value)=>writes.push([port,value])},stopAt:[0xc123]});
+    const writes=[], reads=[]; const actual=continueBasicExpression(memory,input,{portIO:{input:port=>{reads.push(port);return row.value;},output:(port,value)=>writes.push([port,value])},stopAt:[0xc123]});
+    assert.deepEqual(reads,row.reads);assert.deepEqual(reads,[0xe100]);
     assert.equal(memory.read(0xf663),2);assert.equal(memory.read(0xf7f8),row.value);assert.equal(memory.read(0xf7f9),0);
     assert.deepEqual(writes,row.writes,`I/O mismatch entry ${row.entry.toString(16)}`);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:row.bc,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`entry ${row.entry.toString(16)}, value ${row.value}, active ${row.active}, flags ${row.flags}`);
