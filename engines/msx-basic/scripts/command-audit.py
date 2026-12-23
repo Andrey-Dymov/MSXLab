@@ -71,10 +71,11 @@ for line, cells in table(root / 'docs/rom-addresses.md'):
     registry.append((line, addresses(cells[0]), set(file_re.findall(cells[1])), cells[2]))
 remaining = []
 for line, cells in table(root / 'docs/research/remaining-work-index.md'):
-    remaining.append((addresses(cells[0]), set(file_re.findall(' '.join(cells))), set(task_re.findall(' '.join(cells)))))
+    remaining.append((line, addresses(cells[0]), set(file_re.findall(' '.join(cells))),
+                      set(task_re.findall(' '.join(cells))), cells[-1]))
 
 writer = csv.writer(sys.stdout, lineterminator='\n')
-writer.writerow(['keyword', 'group', 'rom_handler', 'candidate_js', 'js_address_mentioned', 'registry_evidence', 'candidate_tasks', 'status'])
+writer.writerow(['keyword', 'group', 'rom_handler', 'candidate_js', 'js_address_mentioned', 'registry_evidence', 'candidate_tasks', 'status', 'related_open_work'])
 for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     if len(cells) != 5:
         continue
@@ -87,7 +88,7 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
                           if target is not None else 'Точный вход не установлен')
         if target is not None:
             evidence += '; tests/oracle/basic-system-function-dispatch-check.mjs (512 токенов)'
-        writer.writerow([keyword, group, entry, files, entry_evidence, evidence, task, status])
+        writer.writerow([keyword, group, entry, files, entry_evidence, evidence, task, status, 'См. ограничение в статусе; связь с задачей требует уточнения'])
         continue
     if cells[2] not in ('оператор', 'функция'):
         continue
@@ -97,7 +98,7 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     keyword, group, address = cells[0].strip('`'), cells[2], int(match[1], 16)
     matches = [(line, files, evidence) for line, span, files, evidence in registry if address in span]
     names = set().union(*(files for _, files, _ in matches)) if matches else set()
-    tasks = set().union(*(ids for span, files, ids in remaining if address in span and names & files)) if names else set()
+    tasks = set().union(*(ids for _, span, files, ids, _ in remaining if address in span and names & files)) if names else set()
     # These are explicit plan-level task candidates, not proof of implementation.
     if not tasks and keyword in {'ABS','ATN','COS','EXP','FIX','INT','LOG','SGN','SQR','SIN','TAN'}:
         tasks.add('3449')
@@ -186,4 +187,14 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
         status = 'Семантический обработчик и выборочный oracle; полная трассировка не подтверждена'
     elif keyword == 'CDBL' and 'basic-numeric-conversion-bridge.mjs' in names:
         status = 'Вход выбора преобразования и этапный oracle; полное преобразование не подтверждено'
-    writer.writerow([keyword, group, f'${address:04X}', ', '.join(sorted(names)), literal_evidence, evidence, ', '.join(sorted(tasks, key=int)), status])
+    # This is related work for the overlapping section, not automatically a
+    # proven limitation of this exact keyword or one of its entry points.
+    work = [f'remaining-work-index.md:{line}: {detail}'
+            for line, span, files, ids, detail in remaining
+            if address in span and names & files and tasks & ids]
+    if keyword == 'LINE':
+        work.append('remaining-work-index.md:378: графическое рисование отдельно; #3482, #3475')
+    elif keyword == 'READ':
+        work.append('remaining-work-index.md:256: устройства, другие форматы и дескрипторы; #3467, #3477')
+    related_work = ' / '.join(work) if work else 'Не сопоставлено; уточнить по существующей задаче'
+    writer.writerow([keyword, group, f'${address:04X}', ', '.join(sorted(names)), literal_evidence, evidence, ', '.join(sorted(tasks, key=int)), status, related_work])
