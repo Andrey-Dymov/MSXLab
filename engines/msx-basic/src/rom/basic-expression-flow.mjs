@@ -1,3 +1,7 @@
+import { stepBasicPrompt } from './basic-prompt.mjs';
+import { findBasicErrorMessage } from './find-basic-error-message.mjs';
+import { prepareBasicErrorDisplay } from './basic-error-display-prepare.mjs';
+import { stepBasicErrorPrint } from './basic-error-print.mjs';
 import { finishBasicDecimalDivideDigit } from './basic-decimal-divide-digit-finish.mjs';
 import { prepareBasicDecimalDivideDigit } from './basic-decimal-divide-digit-setup.mjs';
 import { stepBasicDecimalDivideTrial } from './basic-decimal-divide-trial.mjs';
@@ -419,7 +423,12 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x3441)s=continueBasicNumberFormat(memory,s);
     else if([0x7367,0x7368,0x736e,0x7371].includes(s.pc))s=outputBasicCharacter(memory,s);
     else if(s.pc===0x7304)s=beginEndPrinterOutput(memory,s);
-    else if(s.pc===0x7323)s=prepareBasicErrorOutput(memory,s);
+    else if([0x40d3,0x40d9,0x40df,0x7323].includes(s.pc))s=prepareBasicErrorOutput(memory,s);
+    else if([0x411f,0x4122,0x4125,0x4128,0x412b,0x412e].includes(s.pc))s=stepBasicPrompt(memory,s,options);
+    else if([0xfefd,0xff02,0xff07].includes(s.pc)){if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
+    else if(s.pc===0x40f1)s=findBasicErrorMessage(memory,s,options);
+    else if([0x4100,0x4104].includes(s.pc))s=prepareBasicErrorDisplay(memory,s);
+    else if([0x4110,0x4113,0x4116,0x411d].includes(s.pc))s=stepBasicErrorPrint(memory,s);
     else if([0x7328,0x732b,0x732e].includes(s.pc))s=stepBasicNewlineOutput(memory,s);
     else if(s.pc===0x6678)s=beginBasicMessageOutput(memory,s,options);
     else if([0x6681,0x6682,0x6686,0x668b].includes(s.pc))s=stepBasicStringOutput(memory,s);

@@ -5,7 +5,7 @@ import { executeDcompr } from '../../src/core/bios-dcompr.mjs';
 import { executeBiosPsgWrite } from '../../src/core/bios-psg-write.mjs';
 import { loadBasicSourceLine, runBasicSource } from '../../src/rom/basic-program-runtime.mjs';
 
-export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, installErrorHook = false, psg } = {}) {
+export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefaultTypes = false, installErrorHook = false, continueUnhandledErrors = false, psg } = {}) {
   const memory = new Memory();
   memory.buffer(0, 0x8000).set(rom);
   memory.buffer(0xc000, 0x4000).fill(0);
@@ -15,6 +15,7 @@ export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefa
   memory.write(0xf3b0,40);memory.write(0xf678,0x7a);memory.write(0xf679,0xf6);memory.write(0xf69b,0);memory.write(0xf69c,0xe0);memory.write(0xf6aa,0);memory.write(0xf6a9,0);word(0xf6af,0xa5a5);memory.write(0xf415,0);memory.write(0xf87c,1);memory.write(0xf85f,0);word(0xf674,0xee00);word(0xf672,0xed00);word(0xf676,0xe200);word(0xe200,0);word(0xf6c2,0xe202);
   if (initializeDefaultTypes) for (let i=0;i<26;i++) memory.write(0xf6ca+i,8);
   if (installErrorHook) memory.write(0xffb1,0xc9);
+  if (continueUnhandledErrors) for(const hook of [0xfefd,0xff02,0xff07]) memory.write(hook,0xc9);
   const printed = [];
   let stubs = 0, comparisons = 0, typeCalls = 0;
   function input(text) {
@@ -24,10 +25,11 @@ export function createSyntheticBasicEnvironment(rom, { flags = 0, initializeDefa
   function run() {
     printed.length = 0; stubs = 0; comparisons = 0; typeCalls = 0;
     memory.write(0xf662,1);memory.write(0xf6a5,0);memory.write(0xf7b7,0);memory.write(0xfbd8,0);memory.write(0xf7c4,0);word(0xf000,0x4601);
-    const state=runBasicSource(memory,{a:0x55,f:0,bc:0x1234,de:0xe400,sp:0xf000},{bufferAddress:0xe100,onBios(pc,s) {
+    const state=runBasicSource(memory,{a:0x55,f:0,bc:0x1234,de:0xe400,sp:0xf000},{bufferAddress:0xe100,continueUnhandledErrors,onBios(pc,s) {
       if(pc===0x0018) printed.push(s.a);
       else if(pc===0x014a) {s.a=0;s.f=0x44;}
       else if(pc===0x00ba) stubs++;
+      else if(pc===0x00d2) {}
       else if(pc===0x0028) { typeCalls++; Object.assign(s,getValueType(memory)); }
       else if(pc===0x0093 && psg) return executeBiosPsgWrite(memory,s,psg);
       else if(pc===0x0020) {
