@@ -1,3 +1,4 @@
+import { stepBasicTapeSave } from './basic-tape-save.mjs';
 import { stepBasicDeviceDispatch } from './basic-device-dispatch.mjs';
 import { uppercaseAsciiAt } from './uppercase.mjs';
 import { stepBasicDeviceNameMatch } from './basic-device-name-match.mjs';
@@ -448,6 +449,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x68e3,0x68e6].includes(s.pc))s=stepBasicStringSliceArguments(memory,s);
     else if([0xfeb2,0xfeb7,0xfebc].includes(s.pc)){if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x4ea9){Object.assign(s,uppercaseAsciiAt(memory,s.hl));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
+    else if([0x6fb7,0x6fba,0x6fbc,0x6fc0,0x6fc3,0x6fc9,0x6fd5,0x6fd7,0x6fdc,0x6fe0,0x6fe5,0x6fec,0x6ff2,0x6ff4,0x6ff8,0x6ff9,0x6ffe,0x7001,0x7003,0x7007,0x700b,0x700e,0x7012].includes(s.pc))s=stepBasicTapeSave(memory,s);
     else if([0x6f8f,0x6f92].includes(s.pc))s=stepBasicDeviceDispatch(memory,s);
     else if([0x6f4a,0x6f4d,0x6f59,0x6f63,0x6f67].includes(s.pc))s=stepBasicDeviceNameMatch(memory,s);
     else if([0x6f15,0x6f18,0x6f24,0x6f2e,0x6f36,0x6f37,0x6f3a,0x6f3d].includes(s.pc))s=stepBasicDeviceNameStart(memory,s);
