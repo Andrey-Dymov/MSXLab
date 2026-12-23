@@ -31,6 +31,9 @@
 | `78D7–78FF` | [basic-key-assignment.mjs](../src/rom/basic-key-assignment.mjs) | 240 сравнений записи строк функциональных клавиш с WebMSX: регистры и RAM до BIOS и обработки ошибок. |
 | `7980–79CB` | [basic-color-statement.mjs](../src/rom/basic-color-statement.mjs) | 180 сравнений этапов COLOR и два [связанных случая с реальным BIOS](../tests/oracle/basic-screen-color-real-bios-check.mjs); VRAM отдельно не сравнена. |
 | `79CC–7A2C` | [basic-screen.mjs](../src/rom/basic-screen.mjs) | 396 сравнений этапов SCREEN и четыре [связанных случая с реальным BIOS](../tests/oracle/basic-screen-color-real-bios-check.mjs); VRAM отдельно не сравнена. |
+| `7AAF–7AF8` | [basic-put-sprite-start.mjs](../src/rom/basic-put-sprite-start.mjs) | 312 сравнений подготовки PUT SPRITE с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
+| `7A48–7A83` | [basic-sprite-pattern-statement.mjs](../src/rom/basic-sprite-pattern-statement.mjs) | 336 сравнений оператора SPRITE$ с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
+| `7A84–7AAE` | [basic-sprite-function.mjs](../src/rom/basic-sprite-function.mjs) | 480 сравнений SPRITE$ с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
 | `7A2D–7A47` | [basic-tape-speed.mjs](../src/rom/basic-tape-speed.mjs) | 80 сравнений выбора скорости кассеты с WebMSX; неопределённые флаги физических Z80 отдельно не проверены. |
 | `795A–7965, 7969–797F` | [basic-pad-pdl.mjs](../src/rom/basic-pad-pdl.mjs) | 480 сравнений PAD/PDL с WebMSX: регистры и RAM до BIOS GTPAD/GTPDL; реальные устройства отдельно не проверены. |
 | `7900–791A` | [basic-time-csrlin.mjs](../src/rom/basic-time-csrlin.mjs) | 144 сравнения чтения и записи TIME и CSRLIN с WebMSX: регистры и RAM до вызываемых процедур; течение времени отдельно не проверено. |
