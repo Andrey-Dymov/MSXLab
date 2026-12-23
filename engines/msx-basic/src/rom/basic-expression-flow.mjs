@@ -1,3 +1,6 @@
+import { stepBasicByteArgumentBound } from './basic-byte-argument-bound.mjs';
+import { stepBasicExtensionHooks } from './basic-extension-hooks.mjs';
+import { stepBasicInitStart } from './basic-init-start.mjs';
 import { stepBasicPutSpriteTail } from './basic-put-sprite-tail.mjs';
 import { stepBasicVdpAccess } from './basic-vdp-access.mjs';
 import { stepBasicBaseStatement } from './basic-base-statement.mjs';
@@ -493,6 +496,9 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x7c08,0x7c0b,0x7c0e,0x7c14].includes(s.pc))s=stepBasicByteArgumentBound(memory,s);
+    else if((s.pc>=0x7c16&&s.pc<=0x7c70&&(s.pc-0x7c16)%5===0)||(s.pc>=0x7c19&&s.pc<0x7c70&&(s.pc-0x7c19)%5===0)||s.pc===0x7c73)s=stepBasicExtensionHooks(memory,s);
+    else if(s.pc===0x7c76)s=stepBasicInitStart(memory,s);
     else if([0x7af9,0x7afb,0x7b02,0x7b0e,0x7b14,0x7b1a,0x7b1d,0x7b1f,0x7b22,0x7b25,0x7b2f,0x7b35].includes(s.pc))s=stepBasicPutSpriteTail(memory,s);
     else if([0x7b37,0x7b3c,0x7b3f,0x7b42,0x7b47,0x7b48,0x7b4d,0x7b58].includes(s.pc))s=stepBasicVdpAccess(memory,s);
     else if([0x7b5a,0x7b5f,0x7b64,0x7b67,0x7b6c,0x7b7e,0x7b8b,0x7b97,0x7b99].includes(s.pc))s=stepBasicBaseStatement(memory,s);
