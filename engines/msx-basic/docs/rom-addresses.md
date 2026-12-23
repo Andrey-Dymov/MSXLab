@@ -34,7 +34,7 @@
 | `7AF9–7B36` | [basic-put-sprite-tail.mjs](../src/rom/basic-put-sprite-tail.mjs) | 288 сравнений завершения PUT SPRITE с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
 | `7B37–7B59` | [basic-vdp-access.mjs](../src/rom/basic-vdp-access.mjs) | 384 сравнения VDP с WebMSX: регистры и RAM до BIOS; аппаратный VDP отдельно не проверен. |
 | `7B5A–7BA2` | [basic-base-statement.mjs](../src/rom/basic-base-statement.mjs) | 252 сравнения BASE с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
-| `7BCB–7C07` | [basic-vram-access.mjs](../src/rom/basic-vram-access.mjs) | 320 сравнений BASE/VPOKE/VPEEK с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
+| `7BCB–7C07` | [basic-vram-access.mjs](../src/rom/basic-vram-access.mjs) | 320 сравнений этапов BASE/VPOKE/VPEEK и три [связанных случая VPOKE с BIOS WebMSX](../tests/oracle/basic-vpoke-real-bios-check.mjs); VRAM отдельно не сравнена. |
 | `7AAF–7AF8` | [basic-put-sprite-start.mjs](../src/rom/basic-put-sprite-start.mjs) | 312 сравнений подготовки PUT SPRITE с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
 | `7A48–7A83` | [basic-sprite-pattern-statement.mjs](../src/rom/basic-sprite-pattern-statement.mjs) | 336 сравнений оператора SPRITE$ с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
 | `7A84–7AAE` | [basic-sprite-function.mjs](../src/rom/basic-sprite-function.mjs) | 480 сравнений SPRITE$ с WebMSX: регистры и RAM до вызываемых процедур; VRAM отдельно не проверена. |
