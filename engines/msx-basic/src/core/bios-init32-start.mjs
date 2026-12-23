@@ -19,10 +19,17 @@ export function beginBiosInit32ToEi(memory, registers, vdp) {
 // use beginBiosInit32ToEi and hand control to an interrupt-aware scheduler.
 export function beginBiosInit32(memory, registers, vdp) {
   let s = beginBiosInit32ToEi(memory, registers, vdp);
+  s.iff1=true;s.iff2=true;s.pc=0x0589;s=finishBiosScreenRegisterWrite(memory,s);
+  return resumeBiosInit32AfterBlank(memory,s);
+}
+
+// $053B–$0563: continue after the blanking routine has returned. This can
+// follow a real IRQ once its handler has restored the interrupted state.
+export function resumeBiosInit32AfterBlank(memory, registers) {
+  let s={...registers};if(s.pc!==0x053b)throw new RangeError('Expected INIT32 after blanking');
   const read = p => memory.read(p & 0xffff), write = (p,v) => memory.write(p & 0xffff,v & 255);
   const word = p => read(p) | (read(p+1) << 8), setWord = (p,v) => { write(p,v);write(p+1,v>>>8); };
   const push = value => { s.sp = (s.sp - 1) & 0xffff; write(s.sp,value>>>8); s.sp = (s.sp - 1) & 0xffff; write(s.sp,value); };
-  s.iff1=true;s.iff2=true;s.pc=0x0589;s=finishBiosScreenRegisterWrite(memory,s);
   if(s.pc!==0x053b)throw new Error('Screen blanking return changed');
   s.a=1;write(0xfcaf,s.a);write(0xfcb0,s.a);s.a=read(0xf3af);write(0xf3b0,s.a);
   s.hl=word(0xf3bd);setWord(0xf922,s.hl);s.hl=word(0xf3c1);setWord(0xf924,s.hl);
