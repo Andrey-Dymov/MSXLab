@@ -357,7 +357,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
     else if(s.pc===0x3058)s=checkBasicStringType(memory,s);
     else if([0x3053,0x2fbd,0x3752,0x2fc0].includes(s.pc))s=stepBasicDoubleToSingle(memory,s);
-    else if(s.pc===0x2e71||s.pc===0x2ea1)s=getBasicNumberSign(memory,s);
+    else if(s.pc===0x2e71||s.pc===0x2ea1||s.pc===0x2eab)s=getBasicNumberSign(memory,s);
     else if([0x4fd5,0x4fd8,0x4fdc,0x4fee].includes(s.pc))s=stepBasicUsrCall(memory,s);
     else if(s.pc===0x466a)s=getBasicCharacter(memory,s,options);
     else if(s.pc===0x4666){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=getBasicCharacter(memory,s,{...options,advance:true});}
@@ -591,7 +591,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x4524,0x452c,0x4531,0x4538,0x453b,0x454a].includes(s.pc))s=stepBasicForStart(memory,s);
     else if([0x4554,0x4555,0x455b,0x4567,0x4568,0x456f,0x4579,0x4583,0x4589].includes(s.pc))s=stepBasicForFrame(memory,s);
     else if([0x458b,0x458e,0x4598,0x45a4,0x45a7,0x45ab,0x45ae,0x45b2,0x45be].includes(s.pc))s=stepBasicForDouble(memory,s);
-    else if([0x45c2,0x45c5,0x45c8,0x45d4,0x45de,0x45e2,0x45e5,0x45e8,0x45e9,0x45ef,0x45f6].includes(s.pc))s=stepBasicForSingleFinish(memory,s);
+    else if([0x45c2,0x45c5,0x45c8,0x45d4,0x45de,0x45e2,0x45e5,0x45e8,0x45e9,0x45ef,0x45f6,0x45fd].includes(s.pc))s=stepBasicForSingleFinish(memory,s);
     else if([0x73b7,0x73c2,0x73c5,0x73c6,0x73ca,0x73cd,0x73d5,0x73d8,0x73e1].includes(s.pc))s=stepBasicMotorSound(memory,s);
     else if([0x4001,0x4004,0x4006,0x44de,0x487b].includes(s.pc)) {
       const previous=s.pc;s=stepBasicSmallEntries(memory,s,options.portIO);

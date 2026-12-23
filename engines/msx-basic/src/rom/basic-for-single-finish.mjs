@@ -17,7 +17,8 @@ export function stepBasicForSingleFinish(memory, registers) {
     case 0x45e8:s.hl=pop();s.pc=0x45e9;break;
     case 0x45e9:push(s.de);for(let i=0;i<5;i++)push(s.bc);s.pc=0x45ef;break;
     case 0x45ef:s.f=logic(s.a);if(!s.a)s.a=2;s.bc=(s.bc&0xff00)|s.a;call(0x0028,0x45f6);break;
-    case 0x45f6:s.bc=(s.a<<8)|(s.bc&255);push(s.bc);push(s.hl);s.hl=read(0xf6a7)|(read(0xf6a8)<<8);{const v=read(s.sp)|(read(s.sp+1)<<8);write(s.sp,s.hl);write(s.sp+1,s.hl>>>8);s.hl=v;}s.bc=0x8200|(s.bc&255);push(s.bc);s.sp=(s.sp+1)&65535;s.pc=0x4601;break;
+    case 0x45f6:s.bc=(s.a<<8)|(s.bc&255);push(s.bc);push(s.hl);s.hl=read(0xf6a7)|(read(0xf6a8)<<8);{const v=read(s.sp)|(read(s.sp+1)<<8);write(s.sp,s.hl);write(s.sp+1,s.hl>>>8);s.hl=v;} // fall through to shared loop-frame tail
+    case 0x45fd:s.bc=0x8200|(s.bc&255);push(s.bc);s.sp=(s.sp+1)&65535;s.pc=0x4601;break;
     default:throw new RangeError('Unsupported BASIC FOR single branch entry');
   }
   return s;
