@@ -30,13 +30,13 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for(let address=0x42b2;address<=0x4325;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
-    const samples=['PRINT','PRINT "a+b"','REM hello','DATA 1,2','DATA 1,2:PRINT "Y"','? "x"','PRINT ABS','print sin','GOTO 100','GOSUB 200','PRINT "A"+"B"'].map(t=>Array.from(t,c=>c.charCodeAt(0)));
+    const samples=['PRINT','PRINT "a+b"','REM hello','DATA 1,2','DATA 1,2:PRINT "Y"','? "x"','PRINT ABS','print sin','GOTO 100','GOSUB 200','PRINT "A"+"B"','PRINT 1+1','PRINT 0,9,10,255,256,32767'].map(t=>Array.from(t,c=>c.charCodeAt(0)));
     for (const input of samples) for (const flags of [0,0x55,0xaa,0xff]) {
       const stack=0xf000,sentinel=0xc123;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(0xff48,0xc9);bus.write(0xff20,0xc9);bus.write(0xff25,0xc9);bus.write(0xff2a,0xc9);bus.write(0xff2f,0xc9);for(let i=0;i<input.length;i++)bus.write(0xe100+i,input[i]);bus.write(0xe100+input.length,0);
       bus.write(0xf665,0xa5);bus.write(0xf664,0x5a);for(let i=0;i<32;i++)bus.write(0xf41f+i,0xa5);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=0x42b2; SP=${stack}; HL=0xe100; B=0x12; C=0x34; DE=0xe200; IX=0x9abc; IY=0xdef0; A=0x55; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
-      let cycles=0;while(!([sentinel,0x43e0,0x44d2,0x33ce,0x33d1,0x3377,0x32b7,0x4eb8,0x44eb,0x406f].includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
+      let cycles=0;while(!([sentinel,0x43e0,0x44d2,0x33ce,0x33d1,0x3377,0x334f,0x3362,0x3370,0x3371,0x3322,0x2e86,0x3347,0x2fa2,0x4eb8,0x44eb,0x406f].includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<100000)cpu.busClockPulsesZ80(1);
       if(cycles>=100000)throw new Error('Routine timeout');
       const changes=[];for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
       results.push({input,flags,before,changes,a:cpu.eval('A'),f:cpu.eval('F'),hl:cpu.eval('HL'),de:cpu.eval('DE'),sp:cpu.eval('SP'),pc:cpu.eval('PC'),b:cpu.eval('B'),c:cpu.eval('C'),ix:cpu.eval('IX'),iy:cpu.eval('IY')});
@@ -52,5 +52,5 @@ try {
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
   }
-  console.log(`ROM complete tokenization without numeric conversion: ${rows.length} cases matched, registers and 16 KiB RAM; default H_CRUN; all cases returned; default hooks`);
+  console.log(`ROM complete tokenization of selected BASIC statements: ${rows.length} cases matched, registers and 16 KiB RAM; default H_CRUN; all cases returned; default hooks`);
 } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }

@@ -17,6 +17,8 @@
 | `2F99–2FA1, 3299–32B6` | [basic-number-parser-start.mjs](../src/rom/basic-number-parser-start.mjs) | 512 случаев WebMSX: инициализация FIN и выбор ветви; дальнейший разбор $3386/$32B7/$4EB8 ещё не перенесён. |
 | `33A9–33CD` | [basic-number-digit-integer.mjs](../src/rom/basic-number-digit-integer.mjs) | 144 случая WebMSX: определение типа и накопление цифры целого числа; ветви преобразования типов остаются открыты. |
 | `3386–33A8` | [basic-number-digit-start.mjs](../src/rom/basic-number-digit-start.mjs) | 216 случаев WebMSX: ведущие нули, подготовка цифры и переход к определению типа или преобразованию. |
+| `32B7–32D7, 32DD–32F8` | [basic-number-suffix-dispatch.mjs](../src/rom/basic-number-suffix-dispatch.mjs) | 512 случаев WebMSX: точки, суффиксы и показатель степени; дальнейшие ветви остаются открыты. |
+| `331E–3321, 3334–3346` | [basic-number-finish-integer.mjs](../src/rom/basic-number-finish-integer.mjs) | 42 случая WebMSX: завершение целого, границы отрицательного и других типов. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
 | `406F–409A, 409E–40A3` | [basic-error-entry.mjs](../src/rom/basic-error-entry.mjs) | 96 случаев WebMSX: регистры, IFF1 и вся RAM до $62F0. Проверен штатный H_ERRO; IFF2, нестандартный хук и перекрытия памяти требуют проверки. |
@@ -28,7 +30,7 @@
 | `4110–411E` | [basic-error-print.mjs](../src/rom/basic-error-print.mjs) | 64 случая WebMSX: регистры и вся RAM. Остановка перед OUTDO, печатью сообщения/номера строки или входом в главный цикл. |
 | `411E–4133` | [basic-prompt.mjs](../src/rom/basic-prompt.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM до системных вызовов или диспетчера устройства; $6D7B подключён. |
 | `4134–4172` | [basic-main-loop-entry.mjs](../src/rom/basic-main-loop-entry.mjs) | 72 случая WebMSX: прямой режим, авто-нумерация и выбор ввода; регистры и вся RAM. Остановка перед системными вызовами и следующим этапом разбора. |
-| `4173–41B3` | [basic-main-loop-line.mjs](../src/rom/basic-main-loop-line.mjs) | 336 случаев WebMSX: пустая/непустая строка, разбор номера и начальные этапы токенизации, регистры и вся RAM. Часть операторов и литералов токенизируется до H_DIRD; числовая ветвь и внешние вызовы — границы. |
+| `4173–41B3` | [basic-main-loop-line.mjs](../src/rom/basic-main-loop-line.mjs) | 336 случаев WebMSX: пустая/непустая строка, разбор номера и начальные этапы токенизации, регистры и вся RAM. Часть операторов и положительных целых токенизируется до H_DIRD; отрицательные, вещественные и внешние вызовы — границы. |
 | `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
 | `42B2–42D8` | [basic-tokenizer-boundaries.mjs](../src/rom/basic-tokenizer-boundaries.mjs) | 96 случаев WebMSX: четыре входа, инициализация, пустой ввод и завершение; регистры и вся RAM. Нестандартный H_CRUN и перекрытия ещё не проверены. |
 | `42D9–42E8` | [basic-tokenizer-classify.mjs](../src/rom/basic-tokenizer-classify.mjs) | 512 случаев WebMSX: все 256 байтов в обычном режиме и DATA; регистры и вся RAM. |

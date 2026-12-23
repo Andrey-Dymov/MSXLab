@@ -30,12 +30,12 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for(let address=0x4173;address<=0x41b3;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
-    for (const text of ['PRINT "A"','10 PRINT "X"','20 DATA 1,2','30 REM test','? "Hi"','PRINT','10 PRINT "a+b"','10 GOTO 100','PRINT "A"+"B"']) for (const flags of [0,0x55,0xaa,0xff]) {
+    for (const text of ['PRINT "A"','10 PRINT "X"','20 DATA 1,2','30 REM test','? "Hi"','PRINT','10 PRINT "a+b"','10 GOTO 100','PRINT "A"+"B"','PRINT 1+1','10 PRINT 1234']) for (const flags of [0,0x55,0xaa,0xff]) {
       const stack=0xf000;bus.write(stack,0x23);bus.write(stack+1,0xc1);for(const address of [0xff48,0xff20,0xff25,0xff2a,0xff2f])bus.write(address,0xc9);
       bus.write(0xe0ff,0);for(let i=0;i<text.length;i++)bus.write(0xe100+i,text.charCodeAt(i));bus.write(0xe100+text.length,0);bus.write(0xf6aa,0);bus.write(0xf6af,0xa5);bus.write(0xf6b0,0xa5);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=0x4173; SP=${stack}; HL=0xe0ff; B=0x12; C=0x34; DE=0x5678; IX=0x9abc; IY=0xdef0; A=0x55; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
-      const stops=[0xff11,0x4134,0x4055,0x43e0,0x44d2,0x33ce,0x33d1,0x3377,0x32b7,0x4eb8,0x44eb,0x406f];
+      const stops=[0xff11,0x4134,0x4055,0x43e0,0x44d2,0x33ce,0x33d1,0x3377,0x334f,0x3362,0x3370,0x3371,0x3322,0x2e86,0x3347,0x2fa2,0x4eb8,0x44eb,0x406f];
       let cycles=0;while(!(stops.includes(cpu.eval('PC')) && cpu.eval('T')<=0) && cycles++<1000000)cpu.busClockPulsesZ80(1);
       if(cycles>=1000000)throw new Error('Routine timeout');
       const changes=[];for(let i=0;i<before.length;i++){const value=bus.read(0xc000+i);if(value!==before[i])changes.push({address:0xc000+i,value});}
