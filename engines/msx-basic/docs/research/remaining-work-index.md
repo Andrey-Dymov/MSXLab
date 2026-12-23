@@ -615,7 +615,7 @@
 |---|---|---|
 | `$76EA–$7753`, очередь PLAY | [basic-play-parameters.mjs](../../src/rom/basic-play-parameters.mjs), формирование нот до BIOS | Реальная очередь, IRQ и звук; [#3483](http://localhost:8080/work_packages/3483) |
 | `$7754–$7757`, константа PAL | [Данные ROM](../rom-data.md), 12000 single | Данные, не процедура |
-| `$7758–$7765`, PUT/GET | [basic-put-get-entry.mjs](../../src/rom/basic-put-get-entry.mjs), 96 этапов | Файловые и графические вызовы |
+| `$7758–$7765`, PUT/GET | [basic-put-get-entry.mjs](../../src/rom/basic-put-get-entry.mjs), 96 этапов | Файловые и графические вызовы; ветвь SPRITE: [#3485](http://localhost:8080/work_packages/3485), файловая ветвь: [#3503](http://localhost:8080/work_packages/3503) |
 | `$7766–$77A4`, LOCATE | [basic-locate.mjs](../../src/rom/basic-locate.mjs), 270 этапов и 3 случая с BIOS POSIT | Третий аргумент, VRAM и положение курсора; [#3473](http://localhost:8080/work_packages/3473) |
 | `$77A5–$77D3`, команды ловушек | [basic-trap-statements.mjs](../../src/rom/basic-trap-statements.mjs), 144 этапа и 128 связанных | Реальные IRQ и устройства |
 | `$77D4–$780F`, клавиатурные ловушки | [basic-key-traps.mjs](../../src/rom/basic-key-traps.mjs), 231 этап | Реальная клавиатура и обработчики IRQ; [#3491](http://localhost:8080/work_packages/3491) |
@@ -629,9 +629,9 @@
 | `$7C08–$7C15`, байтовый аргумент | [basic-byte-argument-bound.mjs](../../src/rom/basic-byte-argument-bound.mjs), 288 сравнений и все пары байтов логической проверки | Выражение, ошибки и хуки |
 | `$7C16–$7C75`, хуки расширений | [basic-extension-hooks.mjs](../../src/rom/basic-extension-hooks.mjs), 152 этапа и 38 связанных сравнений с RET-хуками | Настоящие расширения, слоты и ошибки |
 | `$7C76–$7C8E`, начало инициализации | [basic-init-start.mjs](../../src/rom/basic-init-start.mjs), 24 этапа и 3 случая до INIT32 | Холодный запуск, отсутствие RAM и IRQ |
-| `$7C8F–$7C9F`, системные переменные | [basic-init-system-variables.mjs](../../src/rom/basic-init-system-variables.mjs), 48 этапов | Полноценные слоты и аппаратура |
-| `$7CA0–$7CCE`, переменные | [basic-init-variables.mjs](../../src/rom/basic-init-variables.mjs), 48 этапов | Выделение каналов и границы памяти |
-| `$7CCF–$7D13`, старт | [basic-init-startup.mjs](../../src/rom/basic-init-startup.mjs), 240 этапов | VDP/PSG, заставка, прерывания и холодный старт |
+| `$7C8F–$7C9F`, системные переменные | [basic-init-system-variables.mjs](../../src/rom/basic-init-system-variables.mjs), 48 этапов | Полноценные слоты и аппаратура; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
+| `$7CA0–$7CCE`, переменные | [basic-init-variables.mjs](../../src/rom/basic-init-variables.mjs), 48 этапов | Выделение каналов и границы памяти; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
+| `$7CCF–$7D13`, старт | [basic-init-startup.mjs](../../src/rom/basic-init-startup.mjs), 240 этапов | VDP/PSG, заставка, прерывания и холодный старт; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
 
 `$777B/$778C/$77B2/$77B4/$77B6/$77B8/$7840/$7842/$7844/$7846/$78D3/$7C0A/$7C13` — параметры SYNCHR, не процедуры.
 
@@ -641,13 +641,13 @@
 
 | Диапазон / роль | Перенос и свидетельство | Остаток |
 |---|---|---|
-| `$7CCF–$7D13`, начальный запуск | [basic-init-startup.mjs](../../src/rom/basic-init-startup.mjs), 240 этапов | Настоящие IRQ и полный BIOS |
-| `$7D14–$7D28`, продолжение загрузки | [basic-boot-resume.mjs](../../src/rom/basic-boot-resume.mjs), 96 этапов | Расширения и холодная загрузка |
-| `$7D29–$7D5C`, начальный экран | [basic-boot-display.mjs](../../src/rom/basic-boot-display.mjs), 288 этапов до границ | VDP, вывод и ошибки |
-| `$7D5D–$7D70`, поиск RAM | [basic-ram-probe.mjs](../../src/rom/basic-ram-probe.mjs), 96 сравнений и 96 связанных | Полный проход, все слоты и IRQ |
+| `$7CCF–$7D13`, начальный запуск | [basic-init-startup.mjs](../../src/rom/basic-init-startup.mjs), 240 этапов | Настоящие IRQ и полный BIOS; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
+| `$7D14–$7D28`, продолжение загрузки | [basic-boot-resume.mjs](../../src/rom/basic-boot-resume.mjs), 96 этапов | Расширения и холодная загрузка; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
+| `$7D29–$7D5C`, начальный экран | [basic-boot-display.mjs](../../src/rom/basic-boot-display.mjs), 288 этапов до границ | VDP, вывод и ошибки; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
+| `$7D5D–$7D70`, поиск RAM | [basic-ram-probe.mjs](../../src/rom/basic-ram-probe.mjs), 96 сравнений и 96 связанных | Полный проход, все слоты и IRQ; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
 | `$7D71–$7D74`, следующая страница | [ram-search-next-page.mjs](../../src/rom/ram-search-next-page.mjs), выборочные H/флаги | Холодный старт и граница слотов |
-| `$7D75–$7DBD`, поиск расширений | [basic-init-extension-scan.mjs](../../src/rom/basic-init-extension-scan.mjs), 264 этапа | Реальные ROM расширений, вторичные слоты, косвенные вызовы, IRQ |
-| `$7DBE–$7E19`, завершение расширений | [basic-extension-boot-finish.mjs](../../src/rom/basic-extension-boot-finish.mjs), 240 этапов | Расширения, слоты, IRQ и холодный старт |
+| `$7D75–$7DBD`, поиск расширений | [basic-init-extension-scan.mjs](../../src/rom/basic-init-extension-scan.mjs), 264 этапа | Реальные ROM расширений, вторичные слоты, косвенные вызовы, IRQ; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
+| `$7DBE–$7E19`, завершение расширений | [basic-extension-boot-finish.mjs](../../src/rom/basic-extension-boot-finish.mjs), 240 этапов | Расширения, слоты, IRQ и холодный старт; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), задача полной загрузки требует уточнения |
 | `$7E1A–$7E29`, чтение слота | [basic-expansion-slot-read.mjs](../../src/rom/basic-expansion-slot-read.mjs), 48 случаев до двух RDSLT | Реальные BIOS-чтения и переключения слотов; [#3439](http://localhost:8080/work_packages/3439) |
 | `$7E2A–$7E4A`, адрес слота | [basic-expansion-slot-address.mjs](../../src/rom/basic-expansion-slot-address.mjs), 112 сравнений и 48 связанных до RDSLT | Настоящие расширенные слоты; [#3439](http://localhost:8080/work_packages/3439) |
 | `$7E4B–$7E6A`, MAX FILES | [basic-max-files.mjs](../../src/rom/basic-max-files.mjs), 98 сравнений | Закрытие каналов и ошибки; [#3503](http://localhost:8080/work_packages/3503) |
