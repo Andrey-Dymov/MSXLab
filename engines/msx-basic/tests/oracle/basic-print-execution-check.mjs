@@ -48,13 +48,13 @@ try {
   }, {expected:Array.from(rom)});
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
-    let actual=runBasicPrintExecution(memory,{pc:0x6d4b,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe200,sp:0xf000});
+    let actual=runBasicPrintExecution(memory,{pc:0x6d4b,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe200,sp:0xf000},{stopAt:[0x4a2e]});
     const emitted=[];
     while([0x014a,0x0018,0xfee9].includes(actual.pc)){
       if(actual.pc===0x0018)emitted.push(actual.a);
       const bios=actual.pc;actual.pc=memory.read(actual.sp)|(memory.read(actual.sp+1)<<8);actual.sp=(actual.sp+2)&65535;
       if(bios===0x014a){actual.a=0;actual.f=0x44;}
-      actual=runBasicPrintExecution(memory,actual);
+      actual=runBasicPrintExecution(memory,actual,{stopAt:[0x4a2e]});
     }
     assert.deepEqual(emitted,row.emitted);if(row.input.length===5)assert.equal(String.fromCharCode(...emitted),' 2 \r\n');
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`input ${row.input}, flags ${row.flags}`);

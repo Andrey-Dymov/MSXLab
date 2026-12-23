@@ -6,6 +6,7 @@ import { stepBasicStringOutput } from './basic-string-output.mjs';
 import { continueBasicPrintAfterOutput } from './basic-print-after-output.mjs';
 import { beginBasicPrint } from './basic-print-start.mjs';
 import { stepBasicNewlineOutput } from './basic-newline-output.mjs';
+import { restoreScreenOutput } from './restore-screen-output.mjs';
 import { resetBasicOutputPosition } from './reset-basic-output-position.mjs';
 
 // Run transferred BASIC routines until a BIOS/hook call or unported entry.
@@ -13,6 +14,7 @@ import { resetBasicOutputPosition } from './reset-basic-output-position.mjs';
 export function runBasicPrintExecution(memory, registers, options = {}) {
   let s={...registers};
   for(let i=0;i<1024;i++) {
+    if(options.stopAt?.includes(s.pc)) return s;
     switch(s.pc) {
       case 0x6d4b: s=dispatchBasicDirectToOutputBios(memory,s,options); break;
       case 0x4a64: case 0x4a86: s=checkBasicPrintLineFit(memory,s); break;
@@ -20,7 +22,10 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x667b: s=setupBasicStringOutput(memory,s,options); break;
       case 0x6681: case 0x6682: case 0x6686: case 0x668b: s=stepBasicStringOutput(memory,s); break;
       case 0x4a8c: case 0x4a8d: case 0x4a90: s=continueBasicPrintAfterOutput(memory,s); break;
-      case 0x4a29: s=beginBasicPrint(memory,s,options); break;
+      case 0x4a29: case 0x4a2e: s=beginBasicPrint(memory,s,options); break;
+      case 0x4aff:
+        if(!options.onFinishInputHook && memory.read(0xff5c)!==0xc9) return s;
+        s=restoreScreenOutput(memory,s,options); break;
       case 0x7328: case 0x732b: case 0x732e: s=stepBasicNewlineOutput(memory,s); break;
       case 0x7331: case 0x7334: s=resetBasicOutputPosition(memory,s); break;
       default: return s;

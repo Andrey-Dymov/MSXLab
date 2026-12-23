@@ -54,14 +54,14 @@ try {
   for(const row of rows){
     const memory=new Memory();memory.buffer(0xc000,0x4000).set(row.before);
     memory.buffer(0,0x8000).set(rom);
-    let state=runBasicPrintExecution(memory,{pc:0x6d4b,a:0x55,f:0x40,bc:0x1234,hl:0xe100,de:0xe200,sp:0xf000});
+    let state=runBasicPrintExecution(memory,{pc:0x6d4b,a:0x55,f:0x40,bc:0x1234,hl:0xe100,de:0xe200,sp:0xf000},{stopAt:[0x4a2e]});
     const bytes=[];
     for(const event of row.events){
-      if(state.pc===0xfee9){state.pc=memory.read(state.sp)|(memory.read((state.sp+1)&65535)<<8);state.sp=(state.sp+2)&65535;state=runBasicPrintExecution(memory,state);}
+      if(state.pc===0xfee9){state.pc=memory.read(state.sp)|(memory.read((state.sp+1)&65535)<<8);state.sp=(state.sp+2)&65535;state=runBasicPrintExecution(memory,state,{stopAt:[0x4a2e]});}
       assert.deepEqual(state,event.entry,'BIOS entry register mismatch');
       assert.deepEqual(memory.buffer(0xc000,0x4000),Uint8Array.from(event.entryRAM),'BIOS entry RAM mismatch');
       if(state.pc===0x18)bytes.push(state.a);
-      memory.buffer(0xc000,0x4000).set(event.exitRAM);state=runBasicPrintExecution(memory,event.exit);
+      memory.buffer(0xc000,0x4000).set(event.exitRAM);state=runBasicPrintExecution(memory,event.exit,{stopAt:[0x4a2e]});
     }
     if(row.input.length===5)assert.equal(String.fromCharCode(...bytes),' 2 \r\n');
     assert.deepEqual(state,row.final,'final register mismatch');
