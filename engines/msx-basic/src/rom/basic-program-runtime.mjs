@@ -21,12 +21,12 @@ export function runBasicProgram(memory, initialState, { onBios, maxSteps = 10000
   let state = { ...initialState };
   const word = p => memory.read(p & 0xffff) | (memory.read((p + 1) & 0xffff) << 8);
   for (let i = 0; i < maxSteps; i++) {
-    state = continueBasicExpression(memory, state, { stopAt: [0x00ba, 0x0020, 0x0028, 0x0018, 0x014a, 0x00d2, 0x004a, 0x004d, 0x005f, 0x0093, 0x009c, 0x009f, 0x00d5, 0x00d8, 0x47b2, 0x4821, 0x4055, ...(word(0xf6b9) === 0 && !continueUnhandledErrors ? [0x406f] : []), ...(continueUnhandledErrors ? [0x4134] : []), 0x6275, 0x7304] });
+    state = continueBasicExpression(memory, state, { stopAt: [0x00ba, 0x0020, 0x0028, 0x0018, 0x014a, 0x00d2, 0x0047, 0x004a, 0x004d, 0x005f, 0x0093, 0x009c, 0x009f, 0x00d5, 0x00d8, 0x47b2, 0x4821, 0x4055, ...(word(0xf6b9) === 0 && !continueUnhandledErrors ? [0x406f] : []), ...(continueUnhandledErrors ? [0x4134] : []), 0x6275, 0x7304] });
     if (continueUnhandledErrors && [0x4134].includes(state.pc)) return state;
     if (state.pc === 0x7304 && word(state.sp) === 0x6417) return state;
     if (state.pc === 0x47b2) { state = stepBasicRunGosubStart(memory, state); continue; }
     if (state.pc === 0x4821) { state = stepBasicReturn(memory, state); continue; }
-    if (([0x00ba, 0x0020, 0x0028, 0x0018, 0x014a, 0x00d2, 0x004a, 0x004d, 0x005f, 0x0093, 0x009c, 0x009f, 0x00d5, 0x00d8].includes(state.pc)) && typeof onBios === 'function') {
+    if (([0x00ba, 0x0020, 0x0028, 0x0018, 0x014a, 0x00d2, 0x0047, 0x004a, 0x004d, 0x005f, 0x0093, 0x009c, 0x009f, 0x00d5, 0x00d8].includes(state.pc)) && typeof onBios === 'function') {
       const next = onBios(state.pc, { ...state }, memory);
       if (!next || next.pc === state.pc) throw new BasicRuntimeBoundaryError(state.pc, state);
       state = next;
