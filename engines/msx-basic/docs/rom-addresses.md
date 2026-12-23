@@ -146,6 +146,7 @@
 | `4F57–4F62, 2E9A–2EA0` | [basic-comparison-result.mjs](../src/rom/basic-comparison-result.mjs), [basic-comparison-integer.mjs](../src/rom/basic-comparison-integer.mjs) | 320 и 160 случаев WebMSX: преобразование сравнения в целое BASIC, регистры и 16 КБ RAM. Сквозная проверка сравнения остаётся. |
 | `4CE4–4CFC, 4D08–4D21` | [basic-comparison-operator-scan.mjs](../src/rom/basic-comparison-operator-scan.mjs), [basic-comparison-setup.mjs](../src/rom/basic-comparison-setup.mjs) | 140 и 60 случаев WebMSX: разбор сравнений, подготовка типов, регистры и 16 КБ RAM. 24 сквозных PRINT ERL со сравнениями <, =, >, <=, >=, <> совпали с WebMSX. |
 | `2F21–2F4C` | [basic-single-compare.mjs](../src/rom/basic-single-compare.mjs) | 384 случая WebMSX: сравнение single по знаку и значению, регистры и 16 КБ RAM. |
+| `2F4D–2F5B` | [basic-integer-compare.mjs](../src/rom/basic-integer-compare.mjs) | 200 случаев WebMSX: сравнение знаковых целых и границ; четыре сквозных PRINT целого сравнения. |
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |

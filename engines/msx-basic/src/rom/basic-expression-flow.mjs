@@ -1,4 +1,5 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { compareBasicIntegers } from './basic-integer-compare.mjs';
 import { compareBasicSingle } from './basic-single-compare.mjs';
 import { prepareBasicComparison } from './basic-comparison-setup.mjs';
 import { scanBasicComparisonOperator } from './basic-comparison-operator-scan.mjs';
@@ -73,6 +74,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if(s.pc===0x2f4d)s=compareBasicIntegers(memory,s);
     else if(s.pc===0x2f21)s=compareBasicSingle(memory,s);
     else if(s.pc===0x4d08)s=prepareBasicComparison(memory,s);
     else if(s.pc===0x4ce4||s.pc===0x4ce6)s=scanBasicComparisonOperator(memory,s,options);
