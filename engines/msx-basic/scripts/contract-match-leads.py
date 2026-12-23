@@ -26,8 +26,9 @@ def files(text):
 candidates=[]
 for row in rows(inventory,5):
     starts,all_addresses=addresses(row[0]);candidates.append((starts,all_addresses,files(' '.join(row))))
+contract_docs=[(p, p.read_text().upper()) for p in (root/'docs/research').glob('contracts*.md')]
 writer=csv.writer(sys.stdout, lineterminator="\n")
-writer.writerow(['registry_range','registry_js','address_only','meaning'])
+writer.writerow(['registry_range','registry_js','address_only','candidate_contract_docs','meaning'])
 for row in rows(registry,3):
     if '../src/' not in row[1]:continue
     starts,all_addresses=addresses(row[0]);js=files(' '.join(row))
@@ -36,4 +37,5 @@ for row in rows(registry,3):
     if any(starts & beginning for beginning,_,_ in candidates):category='same_start_different_filename'
     elif any(all_addresses & addrs for _,addrs,_ in candidates):category='different_start_address_overlap'
     else:category='no_address_overlap'
-    writer.writerow([row[0].strip(),', '.join(sorted(js)),category,'No same-file and overlapping-address row in inventory; unverified, not proof contract is absent'])
+    mentions=sorted(p.name for p,text in contract_docs if any(re.search(r'(?<![A-F0-9])'+f'{start:04X}'+r'(?![A-F0-9])',text) for start in starts))
+    writer.writerow([row[0].strip(),', '.join(sorted(js)),category,', '.join(mentions),'No same-file and overlapping-address row in inventory; document mentions are leads, not proof of contract'])
