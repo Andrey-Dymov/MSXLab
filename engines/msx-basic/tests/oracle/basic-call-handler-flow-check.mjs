@@ -45,7 +45,7 @@ try {
   assert.ok(rows.some(row=>row.calls>0&&row.pc===0x4055), "no rejected CALL");
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
-    let actual=continueBasicExpression(memory,{pc:row.entry,a:row.value,f:row.flags,bc:0x1234,hl:0xe100,de:0xe200,sp:0xf000,ix:0x9abc,iy:0xdef0});let reads=0,calls=0;for(let i=0;i<256&&[0x000c,0x001c].includes(actual.pc);i++){if(actual.pc===0x000c)actual.a=(reads++%2===0)?0x34:0x12;else{calls++;actual.f=(actual.f&0xfe)|row.carry;}actual.pc=memory.read(actual.sp)|(memory.read(actual.sp+1)<<8);actual.sp=(actual.sp+2)&65535;actual=continueBasicExpression(memory,actual);}assert.equal(reads,row.reads);assert.equal(calls,row.calls);
+    let actual=continueBasicExpression(memory,{pc:row.entry,a:row.value,f:row.flags,bc:0x1234,hl:0xe100,de:0xe200,sp:0xf000,ix:0x9abc,iy:0xdef0},{stopAt:[0x4055,0xc123]});let reads=0,calls=0;for(let i=0;i<256&&[0x000c,0x001c].includes(actual.pc);i++){if(actual.pc===0x000c)actual.a=(reads++%2===0)?0x34:0x12;else{calls++;actual.f=(actual.f&0xfe)|row.carry;}actual.pc=memory.read(actual.sp)|(memory.read(actual.sp+1)<<8);actual.sp=(actual.sp+2)&65535;actual=continueBasicExpression(memory,actual,{stopAt:[0x4055,0xc123]});}assert.equal(reads,row.reads);assert.equal(calls,row.calls);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc,ix:row.ix,iy:row.iy},`entry ${row.entry}, value ${row.value}, state ${row.state}, flags ${row.flags}`);
     const expected=Uint8Array.from(row.before);for(const change of row.changes)expected[change.address-0xc000]=change.value;
     assert.deepEqual(memory.buffer(0xc000,0x4000),expected,'RAM mismatch');
