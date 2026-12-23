@@ -55,7 +55,7 @@ export function dispatchBasicDirectToFactor(memory, registers, options = {}) {
 // Resolve a numeric factor and classify the following operator.
 export function dispatchBasicDirectNumericExpression(memory, registers, options = {}) {
   let s=dispatchBasicDirectToFactor(memory,registers,options);
-  if(s.pc===0xff70)s=continueBasicExpression(memory,s,options);
+  if(s.pc===0xff70||s.pc===0x4e9b)s=continueBasicExpression(memory,s,options);
   if(s.pc===0x46b8)s=resolveBasicNumericFactor(memory,s,options);
   if(s.pc===0x4c73)s=classifyBasicExpressionOperator(memory,s);
   return s;
