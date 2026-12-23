@@ -144,6 +144,7 @@
 | `5EA4–5EC4` | [basic-variable-name-scan.mjs](../src/rom/basic-variable-name-scan.mjs) | 81 случай WebMSX: граница H_PTRG, имя, цифры и неверные имена; определение типа соединено; поиск остаётся границей. |
 | `5EC5–5F07` | [basic-variable-type-select.mjs](../src/rom/basic-variable-type-select.mjs) | 512 случаев WebMSX: суффиксы, типы по умолчанию и выбор режима поиска; 81 связанный случай разбора имени. Поиск остаётся границей. |
 | `5F08–5F5C` | [basic-variable-search.mjs](../src/rom/basic-variable-search.mjs) | 30 случаев WebMSX: поиск локальных и обычных имён, включая отсутствие; 15 связанных случаев с чтением имени и типа. Обработка результата остаётся границей. |
+| `6192–61CB` | [basic-print-using-number.mjs](../src/rom/basic-print-using-number.mjs) | 140 сравнений с WebMSX: знак и подготовка числового значения; регистры и вся RAM. Преобразование в текст и вывод остаются границами. |
 | `6173–6191` | [basic-print-using-exponent.mjs](../src/rom/basic-print-using-exponent.mjs) | 56 сравнений с WebMSX: маркер экспоненциального формата, перекрывающиеся инструкции, регистры и вся RAM. |
 | `612D–6172` | [basic-print-using-numeric-scan.mjs](../src/rom/basic-print-using-numeric-scan.mjs) | 320 сравнений с WebMSX: число позиций, десятичные и денежные маркеры; регистры и вся RAM. Дальнейший разбор формата остаётся границей. |
 | `60DC–612C` | [basic-print-using-scan.mjs](../src/rom/basic-print-using-scan.mjs) | 320 сравнений с WebMSX: поиск строковых и числовых маркеров формата; регистры и вся RAM. Дальнейшее форматирование и вывод остаются границами. |
