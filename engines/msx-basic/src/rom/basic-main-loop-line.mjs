@@ -1,9 +1,11 @@
 import { getBasicCharacter } from './get-basic-character.mjs';
 import { trimBasicLineEnd } from './trim-basic-line-end.mjs';
 import { collectBasicLineNumber } from './collect-basic-line-number.mjs';
-// BASIC $4173–$41B3. Line-number parsing is translated; line encoding, BIOS
-// and H_DIRD remain separate operations with resumable return addresses.
-export function stepBasicMainLoopLine(memory, registers, { onCharacterHook } = {}) {
+import { tokenizeBasicLiteralFlow } from './basic-tokenizer-literal-flow.mjs';
+// BASIC $4173–$41B3. Line-number parsing and tokenizer literal stages are
+// translated; remaining tokenization, BIOS and H_DIRD are separate operations.
+export function stepBasicMainLoopLine(memory, registers, options = {}) {
+  const { onCharacterHook } = options;
   const s={...registers};
   for(const [name,max] of [['pc',65535],['sp',65535],['hl',65535],['bc',65535],['de',65535],['a',255],['f',255]])if(!Number.isInteger(s[name])||s[name]<0||s[name]>max)throw new RangeError(`${name} out of range`);
   const read=p=>memory.read(p&65535),write=(p,v)=>memory.write(p&65535,v&255);
@@ -29,7 +31,8 @@ export function stepBasicMainLoopLine(memory, registers, { onCharacterHook } = {
     if(s.a!==0){s.f=cp(s.a,0x2a);if(s.a===0x2a){const c=read(s.hl);s.f=cp(s.a,c);if(s.a===c)s.hl=(s.hl+1)&65535;}}
     s.a=(s.de>>>8)|(s.de&255);s.f=logical(s.a);
     if(s.a!==0){s.a=read(s.hl);s.f=cp(s.a,0x20);if(s.a===0x20)s.hl=(s.hl+1)&65535;}
-    push(s.de);push(0x41a3);s.pc=0x42b2;return s;
+    push(s.de);push(0x41a3);s.pc=0x42b2;Object.assign(s,tokenizeBasicLiteralFlow(memory,s,options));
+    if(s.pc!==0x41a3)return s;
   }
   if(s.pc===0x41a3){s.de=pop();const af=pop();s.a=af>>>8;s.f=af&255;setWord(0xf6af,s.hl);push(0x41ab);s.pc=0xff11;return s;}
   if(s.pc===0x41ab){if(s.f&1){s.pc=0x41b4;return s;}s.a=0;s.f=0x44;write(0xf6aa,0);s.pc=0x6d48;return s;}
