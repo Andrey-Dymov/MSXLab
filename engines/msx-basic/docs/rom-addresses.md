@@ -547,7 +547,7 @@
 | `7312–731B, 731F–7322` | [end-printer-output-resume.mjs](../src/rom/end-printer-output-resume.mjs) | 36 случаев WebMSX: регистры и вся RAM. Остановка перед BIOS LPTOUT либо обработчиком ошибки $73B2; адрес стека фиксирован. |
 | `7331–7346` | [reset-basic-output-position.mjs](../src/rom/reset-basic-output-position.mjs) | 40 случаев WebMSX для входа и продолжения после BIOS ISFLIO; регистры и вся RAM. |
 | `7343–7346` | [tty-position.mjs](../src/rom/tty-position.mjs) | 20 сочетаний A/F, регистры и RAM. |
-| `7391–7396` | [finish-console-input.mjs](../src/rom/finish-console-input.mjs) | 20 сочетаний байта/F, регистры и RAM. HL фиксирован. |
+| `7391–7396` | [finish-console-input.mjs](../src/rom/finish-console-input.mjs) | 140 сочетаний HL/байта/F, регистры и RAM в $C000–$FFFE; перекрытие стека, ROM и $FFFF отдельно. |
 | `7500–7501` | [pop-hl-return.mjs](../src/rom/pop-hl-return.mjs) | Общий прогон четырёх входов: 4096 сочетаний слова стека/F, регистры и RAM. Переполнение SP сравнено частично. |
 | `7830–7832` | [parse-option-returns.mjs](../src/rom/parse-option-returns.mjs) | 1024 сочетания стека/F, регистры и RAM. Недокументированные флаги физических Z80 могут отличаться. |
 | `7833–7837` | [parse-option-returns.mjs](../src/rom/parse-option-returns.mjs) | 1024 сочетания стека/F, регистры и RAM. Все слова стека не исчерпаны. |

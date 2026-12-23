@@ -35,14 +35,15 @@ try {
       if (bus.read(0x7391 + offset) !== byte) throw new Error('Different mapped ROM');
     }
     const samples = [];
-    for (const trace of [0, 1, 0x55, 0x80, 0xff]) {
+    for (const address of [0xc000, 0xc001, 0xe100, 0xefff, 0xf55d, 0xf7c4, 0xfffe]) {
+     for (const trace of [0, 1, 0x55, 0x80, 0xff]) {
       for (const flags of [0, 0x55, 0xaa, 0xff]) {
         const stack = 0xf000, sentinel = 0xc123;
         bus.write(stack, sentinel & 255); bus.write(stack + 1, sentinel >>> 8);
-        bus.write(0xe100, trace);
+        bus.write(address, trace);
         const before = Array.from({ length: 0x4000 }, (_, i) => bus.read(0xc000 + i));
         cpu.reset();
-        cpu.eval(`PC=0x7391; SP=${stack}; HL=0xe100; B=0x12; C=0x34; DE=0x5678; IX=0x9abc; IY=0xdef0; A=${trace}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
+        cpu.eval(`PC=0x7391; SP=${stack}; HL=${address}; B=0x12; C=0x34; DE=0x5678; IX=0x9abc; IY=0xdef0; A=${trace}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
         let cycles = 0;
         while (cpu.eval('PC') !== sentinel && cycles++ < 5000) cpu.busClockPulsesZ80(1);
         if (cpu.eval('PC') !== sentinel) throw new Error('Routine timeout');
@@ -51,20 +52,21 @@ try {
           const value = bus.read(0xc000 + i);
           if (value !== before[i]) changes.push({ address: 0xc000 + i, value });
         }
-        samples.push({ trace, flags, a: cpu.eval('A'), f: cpu.eval('F'), sp: cpu.eval('SP'),
+        samples.push({ address, trace, flags, a: cpu.eval('A'), f: cpu.eval('F'), sp: cpu.eval('SP'),
           b: cpu.eval('B'), c: cpu.eval('C'), de: cpu.eval('DE'), hl: cpu.eval('HL'), ix: cpu.eval('IX'), iy: cpu.eval('IY'), changes });
       }
+     }
     }
     return samples;
   });
   for (const result of results) {
     const memory = new Memory();
-    memory.write(0xe100, result.trace);
-    assert.deepEqual(finishConsoleInput(memory, 0xe100), { a: result.a, f: result.f, hl: result.hl });
-    assert.equal(memory.read(0xe100), 0);
+    memory.write(result.address, result.trace);
+    assert.deepEqual(finishConsoleInput(memory, result.address), { a: result.a, f: result.f, hl: result.hl });
+    assert.equal(memory.read(result.address), 0);
     assert.equal(result.sp, 0xf002);
     assert.deepEqual([result.b, result.c, result.de, result.ix, result.iy], [0x12, 0x34, 0x5678, 0x9abc, 0xdef0]);
-    assert.deepEqual(result.changes, result.trace ? [{ address: 0xe100, value: 0 }] : []);
+    assert.deepEqual(result.changes, result.trace ? [{ address: result.address, value: 0 }] : []);
   }
   console.log(`ROM $7391: ${results.length} inputs matched, registers and RAM verified`);
 } finally {
