@@ -28,7 +28,10 @@ try {
     const machine = WMSX.room.machine;
     machine.userPause(true, false);
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
-    for(const [start,end] of [[0x541c,0x5438]])for(let address=start;address<=end;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
+    for(const [start,end] of [[0x541c,0x5438]])for(let address=start;address<=end;address++){
+      const actual=bus.read(address);
+      if(actual!==expected[address])throw new Error(`Different mapped ROM: address=${address.toString(16)} actual=${actual.toString(16)} expected=${expected[address].toString(16)} slot=${bus.getPrimarySlotConfig().toString(16)} PC=${cpu.eval('PC').toString(16)}`);
+    }
     const results=[];
     for (const entry of [0x541c,0x541f,0x5423,0x5426,0x5429,0x542c,0x542f,0x5432,0x5436]) for(const value of [0xe100,0xe101,0xe200,0xe201]) for(const flags of [0,0x55,0xaa,0xff]) {
       const stack=0xf000;bus.write(stack,0);bus.write(stack+1,0xe1);bus.write(stack+2,0x23);bus.write(stack+3,0xc1);bus.write(0xe100,value&255);bus.write(0xe101,value>>>8);for(let i=0;i<8;i++)bus.write(0xf7f6+i,(i*17+value)&255);
