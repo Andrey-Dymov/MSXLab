@@ -129,6 +129,8 @@
 | `33A9–33CD` | [basic-number-digit-integer.mjs](../src/rom/basic-number-digit-integer.mjs) | 144 случая WebMSX: определение типа и накопление цифры целого числа; ветви преобразования типов остаются открыты. |
 | `3386–33A8` | [basic-number-digit-start.mjs](../src/rom/basic-number-digit-start.mjs) | 216 случаев WebMSX: ведущие нули, подготовка цифры и переход к определению типа или преобразованию. |
 | `32B7–32D7, 32DD–32F8` | [basic-number-suffix-dispatch.mjs](../src/rom/basic-number-suffix-dispatch.mjs) | 512 случаев WebMSX: точки, суффиксы и показатель степени; дальнейшие ветви остаются открыты. |
+| `334F–3361, 3377–3385` | [basic-number-fraction.mjs](../src/rom/basic-number-fraction.mjs) | 204 сравнения WebMSX: дробная точка, нули и обёртка преобразования; выполнение завершается у следующих внешних границ. |
+| `33D1–3409` | [basic-number-real-digit.mjs](../src/rom/basic-number-real-digit.mjs) | 30 сравнений упаковки цифр и 16 [сквозных проверок](../tests/oracle/basic-tokenizer-real-prefix-check.mjs); завершение FIN и экспонента остаются открыты. |
 | `331E–3321, 3334–3346` | [basic-number-finish-integer.mjs](../src/rom/basic-number-finish-integer.mjs) | 42 случая WebMSX: завершение целого, границы отрицательного и других типов. |
 | `2EEF–2F20` | [basic-copy-numeric-value.mjs](../src/rom/basic-copy-numeric-value.mjs) | 80 случаев WebMSX для выбора адресов и копирования, 15 связанных случаев получения значения переменной; крайние перекрытия памяти не исчерпаны. |
 | `3167–3171` | [basic-integer-subtract.mjs](../src/rom/basic-integer-subtract.mjs) | 128 сравнений этапа и 128 [связанных случаев](../tests/oracle/basic-isub-overflow-flow-check.mjs) до возврата, включая переполнение и преобразование в single. |
