@@ -1,3 +1,5 @@
+import { stepBasicRunGosubStart } from './basic-run-gosub-start.mjs';
+import { stepBasicGosubGoto } from './basic-gosub-goto.mjs';
 import { stepBasicReturn } from './basic-return.mjs';
 import { stepBasicFindForFrame } from './basic-find-for-frame.mjs';
 import { stepBasicNextStatement } from './basic-next-statement.mjs';
@@ -518,6 +520,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x479e,0x47aa,0x47ad,0x47b2,0x47b7,0x47ba].includes(s.pc))s=stepBasicRunGosubStart(memory,s);
+    else if([0x47cf,0x47e7,0x47e8,0x47eb,0x4800,0x4806,0x480a,0x480d,0x4819,0x481c].includes(s.pc))s=stepBasicGosubGoto(memory,s);
     else if([0x4821,0x4824,0x482c,0x4831,0x4845,0x4850,0x485a].includes(s.pc))s=stepBasicReturn(memory,s);
     else if([0x3fe2,0x3fe6,0x3ff9].includes(s.pc))s=stepBasicFindForFrame(memory,s);
     else if([0x4601,0x4604,0x460b,0x4612,0x4620,0x4638,0x463b,0x463e,0x463f].includes(s.pc))s=stepBasicNextStatement(memory,s);
