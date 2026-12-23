@@ -132,3 +132,34 @@
 ## Критерий для каждой следующей записи
 
 Подтвердить границы и классификацию по листингу и ROM; указать входы, выходы, изменяемое состояние, прямые и косвенные зависимости, ссылку на JS и фактически выполненный тест WebMSX. Непроверенные ветви, устройства, заглушки и расхождения перечислять отдельно, связывать с существующими задачами. Отсутствие ссылки или результата не считать подтверждением отсутствия переноса или проверки.
+
+## Сверка `$4200–$42FF`, `$4400–$44FF`, `$7A00–$7AFF`
+
+Сопоставлены листинг, [аудит `$4200`](accept-4200.md), [аудит `$4400`](accept-4400.md), [аудит `$7A00`](accept-7a00.md), реестры и имеющиеся свидетельства. Проверки в этом пакете не перезапускались; границы J/C и перекрытия требуют уточнения.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$41FA–$4217`, редактирование | [basic-program-line-edit.mjs](../../src/rom/basic-program-line-edit.mjs), 480 случаев до `$6250` | Повреждённые ссылки, адреса и хуки: [#3459](http://localhost:8080/work_packages/3459) |
+| `$4218–$4236`, вставка | [basic-program-line-insert.mjs](../../src/rom/basic-program-line-insert.mjs), 120 случаев и связная вставка/замена | Границы памяти и ошибки: [#3459](http://localhost:8080/work_packages/3459) |
+| `$4237–$4252`, завершение | [basic-program-line-finalize.mjs](../../src/rom/basic-program-line-finalize.mjs), 96 случаев | H_FINI/H_FINE и инициализация: [#3459](http://localhost:8080/work_packages/3459) |
+| `$4253–$4278`, связи строк | [basic-program-line-relink.mjs](../../src/rom/basic-program-line-relink.mjs), 48 случаев | Повреждённые программы и границы: [#3459](http://localhost:8080/work_packages/3459) |
+| `$4279–$4294`, диапазон строк | [basic-line-range.mjs](../../src/rom/basic-line-range.mjs), 72 этапа и 30 связанных случаев | Выражения и ошибки; `$4287` — данные SYNCHR: [#3459](http://localhost:8080/work_packages/3459) |
+| `$4295–$42B1`, поиск строки | [basic-program-line-search.mjs](../../src/rom/basic-program-line-search.mjs), 96 прямых и 240 связанных случаев | Повреждённые цепочки и нестандартная память: [#3459](http://localhost:8080/work_packages/3459) |
+| `$42B2–$42D8`, границы токенизатора | [basic-tokenizer-boundaries.mjs](../../src/rom/basic-tokenizer-boundaries.mjs), 96 случаев | H_CRUN, переполнение и перекрытия: [#3457](http://localhost:8080/work_packages/3457) |
+| `$42D9–$42E8`, классификация | [basic-tokenizer-classify.mjs](../../src/rom/basic-tokenizer-classify.mjs), 512 случаев и 128 вариантов DATA/флагов | Дальнейшие ветви и изменённые хуки: [#3457](http://localhost:8080/work_packages/3457) |
+| `$42E9–$4325`, литерал | [basic-tokenizer-literal.mjs](../../src/rom/basic-tokenizer-literal.mjs), 192 и 40 связанных случаев | Конец буфера и произвольные байты: [#3457](http://localhost:8080/work_packages/3457) |
+| `$43E0–$4405`, CALL | [basic-call-tokenizer.mjs](../../src/rom/basic-call-tokenizer.mjs), 512 случаев | Полные строки, нестандартные байты и хуки: [#3457](http://localhost:8080/work_packages/3457) |
+| `$4406–$441C`, апостроф | [basic-apostrophe-token.mjs](../../src/rom/basic-apostrophe-token.mjs), часть 92 случаев | Край буфера и полные строки: [#3457](http://localhost:8080/work_packages/3457) |
+| `$441D–$4456`, номер строки | [basic-tokenizer-line-number.mjs](../../src/rom/basic-tokenizer-line-number.mjs), 360 случаев | Повреждённый буфер и переходы: [#3457](http://localhost:8080/work_packages/3457) |
+| `$4457–$44A1`, число | [basic-numeric-token.mjs](../../src/rom/basic-numeric-token.mjs), 432 случая | `$3299`, точность, ошибки и переполнение: [#3453](http://localhost:8080/work_packages/3453) |
+| `$44A2–$44B3`, `$44FA–$4513`, символ | [basic-special-character-token.mjs](../../src/rom/basic-special-character-token.mjs), 512 случаев | Другие ROM и продолжения: [#3457](http://localhost:8080/work_packages/3457) |
+| `$44B4–$44DD`, основание | [basic-radix-prefix.mjs](../../src/rom/basic-radix-prefix.mjs), [basic-radix-token.mjs](../../src/rom/basic-radix-token.mjs), 92 и 144 случая | Полное преобразование и ошибки: [#3453](http://localhost:8080/work_packages/3453) |
+| `$44DE–$44EA`, запись токена | [basic-token-buffer-write.mjs](../../src/rom/basic-token-buffer-write.mjs), 80 случаев | Перекрытия стека, входа и буфера: [#3457](http://localhost:8080/work_packages/3457) |
+| `$44EB–$44F9`, неизвестный токен | [basic-unrecognized-token.mjs](../../src/rom/basic-unrecognized-token.mjs), 512 случаев со штатным H_NOTR | Нестандартный хук и программы: [#3457](http://localhost:8080/work_packages/3457) |
+| `$79CC–$7A2C`, SCREEN | [basic-screen.mjs](../../src/rom/basic-screen.mjs), 396 этапов, 4 с BIOS и 8 выбора скорости | Фактический экран, ошибки и хуки: [#3479](http://localhost:8080/work_packages/3479) |
+| `$7A2D–$7A47`, скорость кассеты | [basic-tape-speed.mjs](../../src/rom/basic-tape-speed.mjs), 80 этапов | Кассета и прерывания: [#3501](http://localhost:8080/work_packages/3501) |
+| `$7A48–$7A83`, SPRITE$ | [basic-sprite-pattern-statement.mjs](../../src/rom/basic-sprite-pattern-statement.mjs), 336 этапов | BIOS, фактическая VRAM и ошибки: [#3485](http://localhost:8080/work_packages/3485) |
+| `$7A84–$7AAE`, функция и разбор SPRITE$ | [basic-sprite-function.mjs](../../src/rom/basic-sprite-function.mjs), 480 этапов | Выделение строк и реальный VDP: [#3485](http://localhost:8080/work_packages/3485) |
+| `$7AAF–$7B36`, PUT SPRITE | [basic-put-sprite-start.mjs](../../src/rom/basic-put-sprite-start.mjs), [basic-put-sprite-tail.mjs](../../src/rom/basic-put-sprite-tail.mjs), 312 и 288 этапов | Полная команда, VRAM и ошибки: [#3485](http://localhost:8080/work_packages/3485) |
+
+`$7A0A`, `$7A19`, `$7A25`, `$7AA1`, `$7AC9`, `$7AFA` — параметры SYNCHR, не самостоятельные процедуры. Отдельная [проверка SCREEN 1](../../tests/oracle/basic-source-webmsx-screen-check.mjs) использует подготовленную RAM и останавливается перед BIOS `$0567`.
