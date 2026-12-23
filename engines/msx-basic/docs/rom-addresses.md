@@ -472,7 +472,7 @@
 | `4FB7–4FC0` | [implication-word.mjs](../src/rom/implication-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
 | `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F, регистры и RAM. Полный диапазон BC не проверен. |
 | `52FB–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
-| `5300–5304` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
+| `5300–5304` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, регистры, стек и изменения всей RAM $C000–$FFFF; IRQ и иные слоты отдельно. |
 | `5305–530B, 5300–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5517–5554` | [basic-line-number-to-pointer.mjs](../src/rom/basic-line-number-to-pointer.mjs) | 160 случаев этапов и 12 сквозных случаев WebMSX: номера строк, поиск и ERROR GOTO 0; сообщение об отсутствующей строке проверено по этапам. |
 | `5555–5559, 556A–5582` | [basic-line-pointer-replace.mjs](../src/rom/basic-line-pointer-replace.mjs) | 72 случая отдельных этапов и 9 сквозных случаев WebMSX: замена указателей на номера строк. |
@@ -505,10 +505,10 @@
 | `588E–5897` | [exchange-graphics-y.mjs](../src/rom/exchange-graphics-y.mjs) | 120 сочетаний DE/GYPOS/F, регистры и RAM. Перекрытие стека с GYPOS проверено локально. |
 | `589B–58A6` | [exchange-graphics-x.mjs](../src/rom/exchange-graphics-x.mjs) | 120 сочетаний BC/GXPOS/F, регистры и RAM. Перекрытие стека с GXPOS проверено локально. |
 | `59B4–59BB` | [shift-de-right.mjs](../src/rom/shift-de-right.mjs) | 6144 комбинации D/E/F, регистры и RAM. Для E проверены 6 значений. |
-| `5E3D–5E41` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
+| `5E3D–5E41` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, регистры, стек и изменения всей RAM $C000–$FFFF; IRQ и иные слоты отдельно. |
 | `5E42–5E45, 5E48–5E4D` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5E46–5E4D` | [draw-flags.mjs](../src/rom/draw-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
-| `5E48–5E4D` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, изменяемая ячейка, регистры и стек. Полная RAM ещё не сверена. |
+| `5E48–5E4D` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, регистры, стек и изменения всей RAM $C000–$FFFF; IRQ и иные слоты отдельно. |
 | `60AD–60B0` | [restore-temp2.mjs](../src/rom/restore-temp2.mjs) | 20 вариантов TEMP2/F, регистры и RAM. Полный диапазон указателя ещё не исчерпан. |
 | `62F0–631A` | [reset-basic-stack.mjs](../src/rom/reset-basic-stack.mjs) | 108 случаев WebMSX: регистры и вся RAM при штатных хуках. При печати сверено до BIOS LPTOUT; продолжение цепочки после BIOS проверено локально. |
 | `63DE–63E2` | [data-pointer.mjs](../src/rom/data-pointer.mjs) | 20 сочетаний памяти/F. Значения HL/DE фиксированы. |

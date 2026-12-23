@@ -44,13 +44,19 @@ try {
           const stack = 0xf000, sentinel = 0xc123, prior = a ^ 0x55;
           bus.write(stack, sentinel & 255); bus.write(stack + 1, sentinel >>> 8);
           bus.write(variable, prior);
+          const before = Array.from({ length: 0x4000 }, (_, i) => bus.read(0xc000 + i));
           cpu.reset();
           cpu.eval(`PC=${address}; SP=${stack}; HL=0xe100; B=0x12; C=0x34; DE=0x5678; IX=0x9abc; IY=0xdef0; A=${a}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
           let cycles = 0;
           while (cpu.eval('PC') !== sentinel && cycles++ < 5000) cpu.busClockPulsesZ80(1);
           if (cpu.eval('PC') !== sentinel) throw new Error('Routine timeout');
+          const changes = [];
+          for (let i = 0; i < before.length; i++) {
+            const value = bus.read(0xc000 + i);
+            if (value !== before[i]) changes.push([0xc000 + i, value]);
+          }
           rows.push({ input: a, prior, a: cpu.eval('A'), f: cpu.eval('F'), hl: cpu.eval('HL'),
-            b: cpu.eval('B'), c: cpu.eval('C'), de: cpu.eval('DE'), ix: cpu.eval('IX'), iy: cpu.eval('IY'), sp: cpu.eval('SP'), memory: bus.read(variable) });
+            b: cpu.eval('B'), c: cpu.eval('C'), de: cpu.eval('DE'), ix: cpu.eval('IX'), iy: cpu.eval('IY'), sp: cpu.eval('SP'), memory: bus.read(variable), changes });
         }
       }
       return { address, variable, rows };
@@ -66,6 +72,7 @@ try {
       assert.equal(actual.f, result.f);
       assert.equal(actual.hl ?? 0xe100, result.hl);
       assert.equal(memory.read(group.variable), result.memory);
+      assert.deepEqual(result.changes, result.prior === result.memory ? [] : [[group.variable, result.memory]], 'unexpected RAM changes');
       assert.deepEqual([result.b, result.c, result.de, result.ix, result.iy, result.sp], [0x12, 0x34, 0x5678, 0x9abc, 0xdef0, 0xf002]);
     }
     console.log(`ROM $${group.address.toString(16)}: ${group.rows.length} input and flag cases matched`);
