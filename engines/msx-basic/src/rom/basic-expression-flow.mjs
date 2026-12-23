@@ -1,3 +1,4 @@
+import { checkBasicMemorySpace } from './basic-memory-space-check.mjs';
 import { multiplyBasicUnsigned } from './basic-unsigned-multiply.mjs';
 import { stepBasicArrayIndex } from './basic-array-index.mjs';
 import { stepBasicArrayClear } from './basic-array-clear.mjs';
@@ -204,6 +205,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x0010){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=getBasicCharacter(memory,s,{...options,advance:true});}
     else if(s.pc===0x51a1||s.pc===0x51a3)s=beginBasicFnName(memory,s);
     else if(s.pc===0x625e)s=checkBasicStackWords(memory,s);
+    else if(s.pc===0x6267||s.pc===0x6268)s=checkBasicMemorySpace(memory,s);
     else if(s.pc===0x517a||s.pc===0x5187)s=dispatchBasicTypeConversion(memory,s);
     else if([0x489e,0x48a1,0x48ab,0x48de,0x48e1].includes(s.pc))s=stepBasicLetAssignment(memory,s);
     else if([0x5189,0x518e,0x5193].includes(s.pc))s=stepBasicCopyAndDirectCheck(memory,s);
