@@ -49,3 +49,5 @@
 [Запуск BASIC с JS INIFNK/DCOMPR/INITIO](../../tests/oracle/basic-boot-js-initio-check.mjs) совпал с WebMSX в трёх случаях до INIT32 по CPU, RAM, портам и PSG без воспроизведения RAM/регистров BIOS из WebMSX. Тест задаёт внешнее R14 и состояние слотов; холодный запуск, реальные устройства и IRQ ещё не проверены.
 
 [Теневой регистр VDP](../../tests/oracle/bios-screen-shadow-check.mjs): 66 случаев BIOS `$0589–$0593` совпали с WebMSX при отключённом IRQ. EI `$0588` и полная смена режима остаются границами.
+
+[Запуск BASIC через JS INITIO](../../tests/oracle/basic-boot-js-initio-check.mjs) повторно сверяется до `INIT32` без копирования результата этого BIOS-вызова; подготовка слотов, внешний R14 и устройство принтера остаются зависимостями теста.
