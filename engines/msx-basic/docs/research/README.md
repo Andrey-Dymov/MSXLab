@@ -28,7 +28,7 @@
 
 Проверены [связанные сравнения строк](string-compare-connected.md) и [граничные координаты LINE BF](contracts-graphics-boundary-flow.md).
 
-Проверен [переход рантайма STICK/TRIG к BIOS](stick-trig-runtime-bios.md).
+Проверены переходы рантайма к BIOS для [STICK/TRIG](stick-trig-runtime-bios.md) и [INKEY$](inkey-runtime-bios.md).
 
 Новые частичные контракты: [сравнение строк](contracts-strings-audit.md), [заполнение LINE BF](contracts-graphics-audit.md), [сравнение слов BIOS DCOMPR](contracts-bios-audit.md).
 
