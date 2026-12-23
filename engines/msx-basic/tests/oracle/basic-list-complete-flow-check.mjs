@@ -32,7 +32,7 @@ try {
     const results=[];
     for (const lines of [[10,20,300],[1,255,256,32767,65529]]) for(const input of [[],[0x31,0x30],[0x31,0x30,0xf2,0x32,0x30],[0xf2,0x32,0x30],[0x32,0x30,0xf2]]) for(const flags of [0,1]) {
       const stack=0xf000,base=0xe000;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(0xf676,0);bus.write(0xf677,0xe0);bus.write(0xff48,0xc9);bus.write(0xff89,0xc9);bus.write(0xff8e,0xc9);bus.write(0xfee9,0xc9);bus.write(0xf6a9,0);bus.write(0xff16,0xc9);bus.write(0xff9d,0xc9);bus.write(0xf678,0x7a);bus.write(0xf679,0xf6);bus.write(0xf69b,0);bus.write(0xf69c,0xe5);
-      for(let i=0;i<lines.length;i++){const addr=base+i*6,next=addr+6;bus.write(addr,next&255);bus.write(addr+1,next>>>8);bus.write(addr+2,lines[i]&255);bus.write(addr+3,lines[i]>>>8);bus.write(addr+4,0x41);bus.write(addr+5,0);}
+      for(let i=0;i<lines.length;i++){const addr=base+i*6,next=addr+6;bus.write(addr,next&255);bus.write(addr+1,next>>>8);bus.write(addr+2,lines[i]&255);bus.write(addr+3,lines[i]>>>8);bus.write(addr+4,0x81);bus.write(addr+5,0);}
       bus.write(base+lines.length*6,0);bus.write(base+lines.length*6+1,0);const end=base+lines.length*6+2;for(const ptr of [0xf6c2,0xf6c4,0xf6c6]){bus.write(ptr,end&255);bus.write(ptr+1,end>>8);}for(let i=0;i<input.length;i++)bus.write(0xe100+i,input[i]);bus.write(0xe100+input.length,0);
       const before=Array.from({length:0x4000},(_,i)=>bus.read(0xc000+i));
       cpu.reset();cpu.eval(`PC=0x522e; SP=${stack}; HL=0xe100; B=0x12; C=0x34; DE=0x5678; IX=0x9abc; IY=0xdef0; A=${input[0]??0}; F=${input.length?flags:(flags|0x40)}; IFF1=0; ackINT=false; T=-1;`);
@@ -45,7 +45,7 @@ try {
   }, {expected:Array.from(rom)});
   assert.ok(rows.some(row=>row.emitted.length>0), "no LIST output");
   const full=rows.find(row=>row.lines[0]===10&&row.input.length===0);
-  assert.equal(String.fromCharCode(...full.emitted), "10 A\r\n20 A\r\n300 A\r\n");
+  assert.equal(String.fromCharCode(...full.emitted), "10 END\r\n20 END\r\n300 END\r\n");
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
     let actual=continueBasicExpression(memory,{pc:0x522e,a:row.input[0]??0,f:row.input.length?row.flags:(row.flags|0x40),bc:0x1234,hl:0xe100,de:0x5678,sp:0xf000});
