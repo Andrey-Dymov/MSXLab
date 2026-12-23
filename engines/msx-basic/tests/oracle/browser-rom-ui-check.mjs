@@ -32,11 +32,14 @@ try {
   await page.locator('#program').fill('10PRINT 42\n20END');
   await page.locator('#run').click();
   await page.waitForFunction(() => document.querySelector('#screen').textContent === ' 42 \n');
+  await page.locator('#program').fill('10 PRINT 10/0\n20 END');
+  await page.locator('#run').click();
+  await page.waitForFunction(() => document.querySelector('#screen').textContent === '\x07Division by zero in 10Ok\n');
   await page.locator('#rom').setInputFiles({ name: 'wrong.rom', mimeType: 'application/octet-stream', buffer: Buffer.alloc(32768) });
   await page.getByText('Это не проверенный ROM MSX1 PAL.').waitFor();
   await page.locator('#run').click();
   await page.getByText('Не удалось выполнить: Сначала выберите локальный ROM MSX1 PAL.').waitFor();
-  console.log('Browser UI: local PAL ROM selection, two BASIC programs and invalid-ROM rejection passed');
+  console.log('Browser UI: local PAL ROM selection, BASIC programs, division error and invalid-ROM rejection passed');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
