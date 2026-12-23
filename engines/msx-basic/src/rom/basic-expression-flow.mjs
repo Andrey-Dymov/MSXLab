@@ -1,3 +1,4 @@
+import { stepBasicPortArguments } from './basic-port-arguments.mjs';
 import { stepBasicExtensionBootFinish } from './basic-extension-boot-finish.mjs';
 import { stepBasicInitExtensionScan } from './basic-init-extension-scan.mjs';
 import { stepBasicMaxFiles } from './basic-max-files.mjs';
@@ -507,6 +508,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x400b,0x400e,0x4011,0x4014].includes(s.pc))s=stepBasicPortArguments(memory,s);
     else if([0x7dbe,0x7dd5,0x7de0,0x7de1,0x7dee,0x7df6,0x7df9,0x7dfc,0x7e03,0x7e09,0x7e14,0x7e17].includes(s.pc))s=stepBasicExtensionBootFinish(memory,s);
     else if([0x7d75,0x7d7e,0x7d82,0x7d87,0x7d8a,0x7d8f,0x7d97,0x7da3,0x7da8,0x7daf,0x7db6].includes(s.pc))s=stepBasicInitExtensionScan(memory,s);
     else if([0x7e4b,0x7e4d,0x7e4f,0x7e52,0x7e61,0x7e65,0x7e68].includes(s.pc))s=stepBasicMaxFiles(memory,s);
