@@ -1,6 +1,9 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
 import { stepBasicDoubleToSingle } from './basic-double-to-single.mjs';
 import { getBasicNumberSign } from './basic-number-sign.mjs';
+import { checkBasicStackWords } from './basic-stack-words-check.mjs';
+import { dispatchBasicTypeConversion } from './basic-type-conversion-dispatch.mjs';
+import { stepBasicLetAssignment } from './basic-let-assignment.mjs';
 import { getBasicCharacter } from './get-basic-character.mjs';
 import { beginBasicFnName } from './basic-fn-name-start.mjs';
 import { stepBasicCopyAndDirectCheck } from './basic-memory-copy-and-direct-check.mjs';
@@ -86,7 +89,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6635,0x6636,0x6638,0x6639].includes(s.pc))s=analyzeBasicString(memory,s,options);
     else if(s.pc===0x6654||s.pc===0x6658)s=pushStringDescriptor(memory,s);
     else if(s.pc===0x0008||s.pc===0x558c)s=checkBasicSyntaxCharacter(memory,s,options);
-    else if([0x4c62,0x4e87,0x4e8a,0x4e8c,0x4e8d,0x4e92,0x4e99].includes(s.pc))s=stepBasicParenthesizedExpression(memory,s);
+    else if([0x4c5f,0x4c61,0x4c62,0x4e87,0x4e8a,0x4e8c,0x4e8d,0x4e92,0x4e99].includes(s.pc))s=stepBasicParenthesizedExpression(memory,s);
     else if([0x26fa,0x2797,0x279a].includes(s.pc))s=normalizeBasicDecimal(memory,s);
     else if(s.pc===0x273c||s.pc===0x2741)s=roundBasicDecimal(memory,s);
     else if(s.pc===0x276b)s=subtractBasicDecimalMantissas(memory,s);
@@ -101,7 +104,10 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x4fd5,0x4fd8,0x4fdc,0x4fee].includes(s.pc))s=stepBasicUsrCall(memory,s);
     else if(s.pc===0x0010){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=getBasicCharacter(memory,s,{...options,advance:true});}
     else if(s.pc===0x51a1||s.pc===0x51a3)s=beginBasicFnName(memory,s);
-    else if(s.pc===0x5193)s=stepBasicCopyAndDirectCheck(memory,s);
+    else if(s.pc===0x625e)s=checkBasicStackWords(memory,s);
+    else if(s.pc===0x517a||s.pc===0x5187)s=dispatchBasicTypeConversion(memory,s);
+    else if([0x489e,0x48a1,0x48ab,0x48de,0x48e1].includes(s.pc))s=stepBasicLetAssignment(memory,s);
+    else if([0x5189,0x518e,0x5193].includes(s.pc))s=stepBasicCopyAndDirectCheck(memory,s);
     else if([0x513f,0x5141,0x5153,0x5156,0x516a].includes(s.pc))s=finishBasicFnCall(memory,s);
     else if([0x50e9,0x50ed,0x50f3,0x50f4,0x50f5,0x5103,0x5113,0x5128].includes(s.pc))s=stepBasicFnCallFrame(memory,s);
     else if([0x50a9,0x50ad,0x50bb,0x50e1].includes(s.pc))s=bindBasicFnParameter(memory,s);
