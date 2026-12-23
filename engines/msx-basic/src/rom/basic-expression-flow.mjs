@@ -1,4 +1,5 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { stepBasicPeekPoke } from './basic-peek-poke.mjs';
 import { stepBasicFunctionTableDispatch } from './basic-function-table-dispatch.mjs';
 import { stepBasicTableJumpOrSign } from './basic-table-jump-sign.mjs';
 import { readBasicOutputPosition } from './basic-output-position.mjs';
@@ -79,6 +80,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if([0x541c,0x541f,0x5423,0x5426,0x5429,0x542c,0x542f,0x5432,0x5436].includes(s.pc))s=stepBasicPeekPoke(memory,s);
     else if([0x4efc,0x4f0e,0x4f10,0x4f13,0x4f1d,0x4f21,0x4f24,0x4f2a,0x4f2f,0x4f36,0x4f37,0x4f3b].includes(s.pc))s=stepBasicFunctionTableDispatch(memory,s,options);
     else if(s.pc===0x4f41)s=stepBasicTableJumpOrSign(memory,s);
     else if(s.pc===0x4e99){s.hl=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
