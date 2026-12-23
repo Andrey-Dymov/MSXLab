@@ -76,6 +76,7 @@
 | `0C90–0C98` | [bios-keyint-scan-counter.mjs](../src/core/bios-keyint-scan-counter.mjs) | Счётчик опроса клавиатуры; 35 сравнений с WebMSX, собственный опрос ещё не завершён. |
 | `0C99–0CB9` | [bios-keyint-triggers.mjs](../src/core/bios-keyint-triggers.mjs) | Опрос кнопок джойстиков и пробела до обработки событий; 256 сравнений с подставленными ответами устройств. |
 | `0CBA–0CE7` | [bios-keyint-trigger-events.mjs](../src/core/bios-keyint-trigger-events.mjs) | Выбор пяти событий STRIG; 224 сравнения с WebMSX, сами обработчики внешние. |
+| `0D12–0D32` | [bios-keyboard-matrix-scan.mjs](../src/core/bios-keyboard-matrix-scan.mjs) | Считывание 11 строк клавиатуры через PPI; 54 сравнения с подставленными входами. |
 | `0564–0566, 077E–0791` | [bios-screen-name-clear.mjs](../src/core/bios-screen-name-clear.mjs) | Очистка таблицы имён SCREEN 0/1; 16 сравнений, IRQ в цикле и отрисовка не проверены. |
 | `0792–07A0, 0A69–0A6C, 0A7F–0A84` | [bios-screen-cursor-home.mjs](../src/core/bios-screen-cursor-home.mjs) | Курсор и таблица строк; 36 сравнений и связная загрузка с нативным IRQ. |
 | `0D02–0D11` | [bios-keyint-return.mjs](../src/core/bios-keyint-return.mjs) | Восстановление регистров и возврат IRQ; 27 связанных сравнений с внешним статусом. |
