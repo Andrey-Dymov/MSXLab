@@ -20,6 +20,8 @@
 
 Контракты [чтения символа и числовых токенов](contracts-4600-next.md) и [графических координат и LINE](contracts-5600-next.md).
 
+Контракты [логических операций](contracts-4700-next.md), [графических операторов](contracts-5700-next.md) и [ввода файлов](contracts-6d00-next.md).
+
 Дополнительные исследования: [границы запуска BASIC и BIOS](basic-init-boundaries.md), [родственный Microsoft BASIC 6502 и C-порт](microsoft-6502-cport.md).
 
 ## Состояние десяти шагов
