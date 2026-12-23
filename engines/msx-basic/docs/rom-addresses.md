@@ -46,6 +46,18 @@
 
 | Диапазон ROM | Тип или реализация | Назначение и проверка |
 |---|---|---|
+| `049D–04BC` | [bios-initio-prefix.mjs](../src/core/bios-initio-prefix.mjs) | Начало INITIO; [проверка WebMSX](../tests/oracle/bios-initio-prefix-check.mjs), вход R14 внешний. |
+| `04BD–04D2` | [bios-initio-music-clear.mjs](../src/core/bios-initio-music-clear.mjs) | Очистка музыкального состояния; [проверка WebMSX](../tests/oracle/bios-initio-music-clear-check.mjs). |
+| `04D3–04E1` | [bios-initio-queue-start.mjs](../src/core/bios-initio-queue-start.mjs) | Подготовка одной музыкальной очереди; [проверка WebMSX](../tests/oracle/bios-initio-queue-start-check.mjs). |
+| `04E2–0507` | [bios-initio-queue-finish.mjs](../src/core/bios-initio-queue-finish.mjs) | Продолжение цикла подготовки очередей; [проверка полного INITIO](../tests/oracle/bios-initio-complete-check.mjs). |
+| `050E–052C, 0538–0563, 05D2–05EB` | [bios-screen-initializer.mjs](../src/core/bios-screen-initializer.mjs) | Начальные переменные экранных режимов 0/1/2; [проверка WebMSX](../tests/oracle/bios-screen-initializer-check.mjs). |
+| `0538–0563` | [bios-init32-start.mjs](../src/core/bios-init32-start.mjs) | Начало INIT32; [проверка WebMSX](../tests/oracle/bios-init32-start-check.mjs), отрисовка не проверена. |
+| `0577–0587` | [bios-screen-blank.mjs](../src/core/bios-screen-blank.mjs) | Отключение отображения до EI; [проверка WebMSX](../tests/oracle/bios-screen-blank-check.mjs). |
+| `0589–0593` | [bios-screen-shadow.mjs](../src/core/bios-screen-shadow.mjs) | Обновление теневой копии регистра VDP; [проверка WebMSX](../tests/oracle/bios-screen-shadow-check.mjs). |
+| `084F–085C` | [bios-screen-dispatch.mjs](../src/core/bios-screen-dispatch.mjs) | Выбор обработчика CHGMOD; [проверка WebMSX](../tests/oracle/bios-screen-dispatch-check.mjs). |
+| `1102–110B` | [bios-psg-write.mjs](../src/core/bios-psg-write.mjs) | Запись в PSG через порты; [проверка WebMSX](../tests/oracle/bios-psg-write-check.mjs). |
+| `110C–1112` | [bios-psg-read.mjs](../src/core/bios-psg-read.mjs) | Чтение PSG через порты; [проверка WebMSX](../tests/oracle/bios-psg-read-check.mjs). |
+| `146A–146F` | [bios-dcompr.mjs](../src/core/bios-dcompr.mjs) | Сравнение значений DCOMPR; [проверка WebMSX](../tests/oracle/bios-dcompr-check.mjs). |
 | `057F–0587` | [bios-vdp-register-write.mjs](../src/core/bios-vdp-register-write.mjs) | Запись регистра VDP; 66 отдельных и 132 связанных проверки с WebMSX до EI. |
 | `07DF–07E9` | [bios-vram-set-write.mjs](../src/core/bios-vram-set-write.mjs) | Установка адреса записи VRAM; 36 сравнений до EI. |
 | `07F7–0801, 0824–083A` | [bios-screen-color-start.mjs](../src/core/bios-screen-color-start.mjs) | Выбор и подготовка цвета экрана; 48 и 96 сравнений до последующих вызовов. |
