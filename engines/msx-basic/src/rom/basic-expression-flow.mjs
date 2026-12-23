@@ -1,3 +1,4 @@
+import { stepBasicGraphicsLineWrapper, halveBasicGraphicsDelta } from './basic-graphics-line-wrapper.mjs';
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
 import { checkBasicStringType } from './basic-string-type-check.mjs';
 import { stepBasicDoubleToSingle } from './basic-double-to-single.mjs';
@@ -204,6 +205,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x5871,0x587a,0x587b,0x5883,0x5898].includes(s.pc))s=stepBasicGraphicsDifference(memory,s);
     else if(s.pc===0x588e)s={...s,...exchangeGraphicsY(memory,s)};
     else if(s.pc===0x589b)s={...s,...exchangeGraphicsX(memory,s)};
+    else if(s.pc===0x58fc||s.pc===0x5902)s=stepBasicGraphicsLineWrapper(memory,s);
+    else if(s.pc===0x59b4){s=halveBasicGraphicsDelta(s);s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&0xffff)<<8);s.sp=(s.sp+2)&0xffff;}
     else if([0x584d,0x5850,0x5856,0x5858,0x585c,0x5863,0x5868,0x59bc].includes(s.pc))s=stepBasicGraphicsColour(memory,s);
     else if([0x5803,0x5804,0x5808,0x581f,0x5823,0x582b,0x582e,0x5831,0x5834,0x584b].includes(s.pc))s=stepBasicPoint(memory,s);
     else if([0x57e5,0x57ea,0x57ed,0x57f1,0x57f5,0x57f9,0x57fe,0x5801].includes(s.pc))s=stepBasicPset(memory,s);
