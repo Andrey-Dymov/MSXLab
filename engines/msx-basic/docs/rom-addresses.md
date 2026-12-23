@@ -99,6 +99,7 @@
 | `5189–51A0` | [basic-memory-copy-and-direct-check.mjs](../src/rom/basic-memory-copy-and-direct-check.mjs) | 112 случаев WebMSX: побайтовое копирование и проверка прямого режима; копирование полного 64-КиБ диапазона отдельно не проверено. |
 | `517A–5188` | [basic-type-conversion-dispatch.mjs](../src/rom/basic-type-conversion-dispatch.mjs) | 512 случаев WebMSX: все значения типа и возврат из преобразования. Переход по таблице `$4F41` перенесён отдельно; целевые преобразователи остаются границами. |
 | `4F41–4F56` | [basic-table-jump-sign.mjs](../src/rom/basic-table-jump-sign.mjs) | 512 случаев WebMSX: переход по таблице и все байты знака выражения. |
+| `4EFC–4F0D, 4F21–4F40` | [basic-function-table-dispatch.mjs](../src/rom/basic-function-table-dispatch.mjs) | 384 случая WebMSX: токен, подготовка аргумента, выбор таблицы и границы хуков; отдельная ветвь `$4F0E–$4F20` ещё не перенесена. |
 | `51A1, 51A3–51AC` | [basic-fn-name-start.mjs](../src/rom/basic-fn-name-start.mjs) | 512 случаев WebMSX: граница проверки FN и все байты первого символа имени; `$51A2` — параметр, не инструкция. Поиск имени остаётся границей. |
 | `2F8A–2F91` | [basic-to-integer-start.mjs](../src/rom/basic-to-integer-start.mjs) | 126 случаев WebMSX: целое, строка и переход к преобразованию вещественного. |
 | `558C–5596` | [basic-syntax-character.mjs](../src/rom/basic-syntax-character.mjs) | 72 случая WebMSX: проверка символа и синтаксическая ошибка. Целочисленные TAB/SPC дополнительно проверены сквозным тестом с BIOS WebMSX. |
