@@ -27,6 +27,7 @@ import { beginBasicListNumber } from './basic-list-number-start.mjs';
 import { dispatchNumericConstant } from './numeric-constant-dispatch.mjs';
 import { prepareBasicNumberFormat } from './basic-number-format-flow.mjs';
 import { formatBasicRadix } from './basic-radix-format.mjs';
+import { removeBasicProgramLines } from './basic-program-remove-lines.mjs';
 import { decodeBasicListText } from './basic-list-decode-text.mjs';
 import { stepBasicListLine } from './basic-list-line.mjs';
 import { stepBasicListOutput } from './basic-list-output.mjs';
@@ -133,6 +134,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x4ff4||s.pc===0x5007)s=selectBasicUsrNumber(memory,s,options);
     else if([0x5439,0x5442,0x5445,0x5449,0x5452,0x545c].includes(s.pc))s=stepBasicAddressConversion(memory,s);
     else if([0x5361,0x5363,0x5369].includes(s.pc))s=beginBasicListNumber(memory,s);
+    else if(s.pc===0x5405)s=removeBasicProgramLines(memory,s);
     else if([0x371a,0x371e,0x3722,0x3724,0x3728].includes(s.pc))s=formatBasicRadix(memory,s);
     else if(s.pc===0x3425)s=prepareBasicNumberFormat(memory,s,options);
     else if(s.pc===0x46e8)s=dispatchNumericConstant(memory,s);
