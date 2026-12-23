@@ -48,7 +48,7 @@
 
 | Вход / роль | Перенос и свидетельство | Остаток / зависимости |
 |---|---|---|
-| `$3FE2–$4000`, поиск кадра FOR | [basic-find-for-frame.mjs](../../src/rom/basic-find-for-frame.mjs); 120 поисков и 8 указателей | DCOMPR и все состояния стека; `$4000` — байт инструкции, не самостоятельный вход |
+| `$3FE2–$4000`, поиск кадра FOR | [basic-find-for-frame.mjs](../../src/rom/basic-find-for-frame.mjs); 120 поисков и 8 указателей | DCOMPR и все состояния стека; `$4000` — байт инструкции, не самостоятельный вход; [#3446](http://localhost:8080/work_packages/3446), [#3468](http://localhost:8080/work_packages/3468) |
 | `$4001–$400A`, INP | [basic-small-entries.mjs](../../src/rom/basic-small-entries.mjs); [192 случая](../../tests/oracle/basic-inp-address-flow-check.mjs), порт перехвачен | Настоящие устройства и полный разбор адреса: [#3472](http://localhost:8080/work_packages/3472) |
 | `$400B–$4015`, аргументы OUT/WAIT | [basic-port-arguments.mjs](../../src/rom/basic-port-arguments.mjs); 80 поэтапных случаев до зависимостей | `$542F`, `$521C`, SYNCHR, полное вычисление и ошибки: [#3472](http://localhost:8080/work_packages/3472) |
 | `$4016–$4038`, OUT/WAIT | [basic-out-wait.mjs](../../src/rom/basic-out-wait.mjs); [48 случаев OUT](../../tests/oracle/basic-out-port-flow-check.mjs), порт перехвачен | Реальные устройства, CKCNTC и цикл WAIT: [#3472](http://localhost:8080/work_packages/3472) |
@@ -481,8 +481,8 @@
 | `$6424–$643D`, CONT/TRON/TROFF | [basic-cont-tron.mjs](../../src/rom/basic-cont-tron.mjs), [trace-on.mjs](../../src/rom/trace-on.mjs), [trace-off.mjs](../../src/rom/trace-off.mjs), выборочные и граничные случаи | Полный STOP→CONT, трассировка и IRQ; [#3470](http://localhost:8080/work_packages/3470) |
 | `$643E–$6476`, SWAP | [basic-swap.mjs](../../src/rom/basic-swap.mjs), 308 этапов | Реальные переменные, ошибки и перекрытия; [#3471](http://localhost:8080/work_packages/3471) |
 | `$6477–$64A3`, ERASE | [basic-erase-array.mjs](../../src/rom/basic-erase-array.mjs), 140 этапов | Поиск массива и полный цикл; [#3454](http://localhost:8080/work_packages/3454) |
-| `$64A4–$64A6`, совместимый вход | [basic-legacy-entries.mjs](../../src/rom/basic-legacy-entries.mjs), часть 84 сравнений | Слоты и косвенные вызовы |
-| `$64A7–$64AE`, регистр символа | [is-uppercase.mjs](../../src/rom/is-uppercase.mjs), 256 байтов × 4 F | Вызывающие контексты |
+| `$64A4–$64A6`, совместимый вход | [basic-legacy-entries.mjs](../../src/rom/basic-legacy-entries.mjs), часть 84 сравнений | Слоты и косвенные вызовы; профильную задачу уточнить в [#3438](http://localhost:8080/work_packages/3438) |
+| `$64A7–$64AE`, регистр символа | [is-uppercase.mjs](../../src/rom/is-uppercase.mjs), 256 байтов × 4 F | Вызывающие контексты; профильную задачу уточнить в [#3438](http://localhost:8080/work_packages/3438) |
 | `$64AF–$64EB`, подготовка CLEAR | [basic-clear-setup.mjs](../../src/rom/basic-clear-setup.mjs), 252 этапа | Выражения, ошибки, слоты и каналы; [#3471](http://localhost:8080/work_packages/3471) |
 | `$64EC–$6526`, очистка памяти | [basic-clear-memory.mjs](../../src/rom/basic-clear-memory.mjs), 140 этапов | Продолжение, инициализация и устройства; [#3471](http://localhost:8080/work_packages/3471) |
 
@@ -537,7 +537,7 @@
 | `$6C2A–$6C86`, файловый ввод-вывод | [basic-file-io.mjs](../../src/rom/basic-file-io.mjs), 456 этапов и 150 перекрытий входа `$6C62` | Файловые хуки, реальные дисковые операции и ошибки; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6C87–$6CE9`, INPUT$ | [basic-input-string.mjs](../../src/rom/basic-input-string.mjs), 432 этапа | Парсер, выделение строки, клавиатура и канал за границами; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6CEA–$6CF2`, дополнительный канал | [basic-channel-extra.mjs](../../src/rom/basic-channel-extra.mjs), часть 210 этапов | B=0 и переполнение при очистке; [#3503](http://localhost:8080/work_packages/3503) |
-| `$6CF3–$6CFA`, хвосты | [pop-hl-return.mjs](../../src/rom/pop-hl-return.mjs), 4096 сочетаний и 176 граничных; [channel-fill.mjs](../../src/rom/channel-fill.mjs), 20 и 240 случаев | Пересечения стека и слоты |
+| `$6CF3–$6CFA`, хвосты | [pop-hl-return.mjs](../../src/rom/pop-hl-return.mjs), 4096 сочетаний и 176 граничных; [channel-fill.mjs](../../src/rom/channel-fill.mjs), 20 и 240 случаев | Пересечения стека и слоты; [#3503](http://localhost:8080/work_packages/3503) |
 | `$6CFB–$6D02`, позиция канала | [channel-position.mjs](../../src/rom/channel-position.mjs), 36 случаев | Полные файловые цепочки; [#3503](http://localhost:8080/work_packages/3503) |
 
 `$6800–$6802` и `$6920` — не самостоятельные входы; параметры SYNCHR `$682B/$6831/$6836/$68E5/$68FF/$6907/$6911/$696F/$6996/$69EB/$69F0/$6C89/$6C8B/$6CB5` следует отдельно сверить с каталогом ROM-данных.
@@ -624,13 +624,13 @@
 | `$77A5–$77D3`, команды ловушек | [basic-trap-statements.mjs](../../src/rom/basic-trap-statements.mjs), 144 этапа и 128 связанных | Реальные IRQ и устройства; [#3498](http://localhost:8080/work_packages/3498), [#3500](http://localhost:8080/work_packages/3500) |
 | `$77D4–$780F`, клавиатурные ловушки | [basic-key-traps.mjs](../../src/rom/basic-key-traps.mjs), 231 этап | Реальная клавиатура и обработчики IRQ; [#3491](http://localhost:8080/work_packages/3491) |
 | `$7810–$782F`, `$7838–$785B`, ON-события | [basic-on-trap-parse.mjs](../../src/rom/basic-on-trap-parse.mjs), 176 этапов | H_ONGO, выражение, реальные события; [#3500](http://localhost:8080/work_packages/3500) |
-| `$7830–$7837`, возвраты | [parse-option-returns.mjs](../../src/rom/parse-option-returns.mjs), 2048 выборок стека/F | Физические флаги Z80 и все сочетания |
+| `$7830–$7837`, возвраты | [parse-option-returns.mjs](../../src/rom/parse-option-returns.mjs), 2048 выборок стека/F | Физические флаги Z80 и все сочетания; [#3500](http://localhost:8080/work_packages/3500) |
 | `$785C–$786B`, адрес обработчика | [basic-event-handler-address.mjs](../../src/rom/basic-event-handler-address.mjs), 64 случая и 256 индексов | Реальная регистрация событий; [#3498](http://localhost:8080/work_packages/3498) |
 | `$786C–$78A5`, KEY LIST | [basic-key-list.mjs](../../src/rom/basic-key-list.mjs), 468 этапов | Экранный вывод и BIOS; [#3491](http://localhost:8080/work_packages/3491) |
 | `$78A6–$78D6`, выбор клавиши | [basic-key-selection.mjs](../../src/rom/basic-key-selection.mjs), 189 этапов и 16 связанных | Выражение и клавиатура; [#3491](http://localhost:8080/work_packages/3491) |
 | `$78D7–$78FF`, назначение клавиши | [basic-key-assignment.mjs](../../src/rom/basic-key-assignment.mjs), 240 этапов | Настоящий FNKSB и ошибки; [#3491](http://localhost:8080/work_packages/3491) |
 | `$7BCB–$7C07`, доступ к VRAM | [basic-vram-access.mjs](../../src/rom/basic-vram-access.mjs), 320 этапов и выборочные VPOKE/VPEEK | Реальные режимы, CHGMOD, тайминги и выражения; [#3475](http://localhost:8080/work_packages/3475) |
-| `$7C08–$7C15`, байтовый аргумент | [basic-byte-argument-bound.mjs](../../src/rom/basic-byte-argument-bound.mjs), 288 сравнений и все пары байтов логической проверки | Выражение, ошибки и хуки |
+| `$7C08–$7C15`, байтовый аргумент | [basic-byte-argument-bound.mjs](../../src/rom/basic-byte-argument-bound.mjs), 288 сравнений и все пары байтов логической проверки | Выражение, ошибки и хуки; [#3463](http://localhost:8080/work_packages/3463) |
 | `$7C16–$7C75`, хуки расширений | [basic-extension-hooks.mjs](../../src/rom/basic-extension-hooks.mjs), 152 этапа и 38 связанных сравнений с RET-хуками | Настоящие расширения, слоты и ошибки; [#3505](http://localhost:8080/work_packages/3505) |
 | `$7C76–$7C8E`, начало инициализации | [basic-init-start.mjs](../../src/rom/basic-init-start.mjs), 24 этапа и 3 случая до INIT32 | Холодный запуск, отсутствие RAM и IRQ; [#3709](http://localhost:8080/work_packages/3709), [#3439](http://localhost:8080/work_packages/3439) |
 | `$7C8F–$7C9F`, системные переменные | [basic-init-system-variables.mjs](../../src/rom/basic-init-system-variables.mjs), 48 этапов | Полноценные слоты и аппаратура; граница BASIC/BIOS: [#3439](http://localhost:8080/work_packages/3439), холодная загрузка JS: [#3709](http://localhost:8080/work_packages/3709) |
@@ -718,8 +718,8 @@
 
 | Диапазон / роль | Перенос и свидетельство | Остаток |
 |---|---|---|
-| `$049D–$04BC`, начало INITIO | [bios-initio-prefix.mjs](../../src/core/bios-initio-prefix.mjs), [WebMSX](../../tests/oracle/bios-initio-prefix-check.mjs) | Вход R14, периферия и порты |
-| `$050E–$052C`, `$0538–$0563`, `$05D2–$05EB`, экран | [bios-screen-initializer.mjs](../../src/core/bios-screen-initializer.mjs), [WebMSX](../../tests/oracle/bios-screen-initializer-check.mjs) | Полное отображение и режимы |
+| `$049D–$04BC`, начало INITIO | [bios-initio-prefix.mjs](../../src/core/bios-initio-prefix.mjs), [WebMSX](../../tests/oracle/bios-initio-prefix-check.mjs) | Вход R14, периферия и порты; [#3439](http://localhost:8080/work_packages/3439) |
+| `$050E–$052C`, `$0538–$0563`, `$05D2–$05EB`, экран | [bios-screen-initializer.mjs](../../src/core/bios-screen-initializer.mjs), [WebMSX](../../tests/oracle/bios-screen-initializer-check.mjs) | Полное отображение и режимы; [#3439](http://localhost:8080/work_packages/3439), [#3473](http://localhost:8080/work_packages/3473) |
 | `$0C3C–$0C4C`, вход IRQ | [bios-keyint-entry.mjs](../../src/core/bios-keyint-entry.mjs), 18 сравнений и реальный IRQ при загрузке | Повторные события, время и IRQ: [#3498](http://localhost:8080/work_packages/3498) |
 | `$0D12–$0D32`, матрица клавиатуры | [bios-keyboard-matrix-scan.mjs](../../src/core/bios-keyboard-matrix-scan.mjs), 54 сравнения с подставленными входами | Реальная клавиатура: [#3491](http://localhost:8080/work_packages/3491) |
 | `$113B–$1149`, музыкальный тик | [bios-play-voice-tick.mjs](../../src/core/bios-play-voice-tick.mjs), [WebMSX](../../tests/oracle/bios-play-voice-tick-check.mjs) | Реальная частота IRQ и звук: [#3489](http://localhost:8080/work_packages/3489), [#3490](http://localhost:8080/work_packages/3490) |
