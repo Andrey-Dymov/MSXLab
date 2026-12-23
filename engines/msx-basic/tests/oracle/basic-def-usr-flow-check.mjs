@@ -43,7 +43,7 @@ try {
   }, {expected:Array.from(rom)});
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
-    const actual=runBasicPrintExecution(memory,{pc:row.entry,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe300,sp:0xf000});
+    const actual=runBasicPrintExecution(memory,{pc:row.entry,a:0x55,f:row.flags,bc:0x1234,hl:0xe100,de:0xe300,sp:0xf000},{stopAt:[0x4601,0x6275,0x406d,0x4055]});
     assert.equal(actual.pc,0x4601,'DEF USR did not complete');const number=row.input[2]===0xef?0:row.input[2]-0x11;assert.equal(memory.read(0xf39a+2*number),0x34);assert.equal(memory.read(0xf39b+2*number),0x12);
     assert.deepEqual(actual,{a:row.a,f:row.f,bc:(row.b<<8)|row.c,hl:row.hl,de:row.de,sp:row.sp,pc:row.pc},`flags ${row.flags}`);
     assert.deepEqual([row.ix,row.iy],[0x9abc,0xdef0]);
