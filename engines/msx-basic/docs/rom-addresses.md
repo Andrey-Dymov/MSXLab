@@ -66,7 +66,7 @@
 | `495D–49A9` | [basic-resume.mjs](../src/rom/basic-resume.mjs) | 540 сравнений RESUME с WebMSX; разбор, GOTO и пропуск оператора остаются границами. |
 | `4B4D–4B6B` | [basic-input-retry.mjs](../src/rom/basic-input-retry.mjs) | 180 сравнений повтора INPUT с WebMSX; хук, вывод и перенаправление ввода остаются границами. |
 | `4718–475E` | [basic-default-type.mjs](../src/rom/basic-default-type.mjs) | 270 сравнений объявлений типов DEF с WebMSX; проверка символов и выражения остаются границами. |
-| `48E4–490C` | [basic-on-error.mjs](../src/rom/basic-on-error.mjs) | 360 сравнений подготовки ON ERROR GOTO с WebMSX; поиск строки и обработка ошибок остаются границами. |
+| `48E4–490C` | [basic-on-error.mjs](../src/rom/basic-on-error.mjs) | 360 сравнений этапов и 12 [связанных случаев ON ERROR GOTO 0](../tests/oracle/basic-on-error-zero-flow-check.mjs); поиск ненулевой строки и обработка ошибки остаются границами. |
 | `4B0E–4B39` | [basic-line-input.mjs](../src/rom/basic-line-input.mjs) | 210 сравнений подготовки LINE INPUT с WebMSX; BIOS INLIN и создание строки остаются границами. |
 | `479E–47CE` | [basic-run-gosub-start.mjs](../src/rom/basic-run-gosub-start.mjs) | 336 сравнений начала RUN и GOSUB и 27 [связанных случаев](../tests/oracle/basic-gosub-frame-flow-check.mjs) создания кадра и перехода по указателю; разбор строки и выполнение цели остаются границами. |
 | `47CF–4820` | [basic-gosub-goto.mjs](../src/rom/basic-gosub-goto.mjs) | 270 сравнений переходов GOSUB и GOTO с WebMSX; разбор и поиск строки остаются границами. |
