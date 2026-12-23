@@ -1,4 +1,5 @@
 import { stepBasicOnError } from './basic-on-error.mjs';
+import { dispatchBasicPrintValue } from './basic-print-value-dispatch.mjs';
 import { stepBasicLetString } from './basic-let-string.mjs';
 import { beginBasicPrint } from './basic-print-start.mjs';
 import { stepBasicSmallEntries } from './basic-small-entries.mjs';
@@ -530,6 +531,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x48e4,0x48e9,0x48eb,0x48ee,0x48f5,0x48fb].includes(s.pc))s=stepBasicOnError(memory,s);
     else if([0x490d,0x4910,0x4913,0x4914,0x4916,0x4917,0x4921,0x4928,0x492e,0x4936,0x4938,0x493f,0x4943,0x4946,0x494e,0x494f,0x4950,0x4958].includes(s.pc))s=stepBasicOnGoto(memory,s);
     else if([0x49e5,0x49e8,0x49ee,0x49f4,0x49f5,0x49f9,0x49fc,0x49fd,0x4a0c,0x4a0e,0x4a11,0x4a14,0x4a1d].includes(s.pc))s=stepBasicIf(memory,s);
+    else if(s.pc===0x4a4e)s=dispatchBasicPrintValue(memory,s);
     else if([0x4a24,0x4a29,0x4a2e].includes(s.pc)) {
       if((s.pc===0x4a29||(s.pc===0x4a24&&s.a!==0x23))&&!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;
       s=beginBasicPrint(memory,s,options);
