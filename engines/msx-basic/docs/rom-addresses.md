@@ -54,7 +54,7 @@
 | `4B6C–4BA9` | [basic-input-start.mjs](../src/rom/basic-input-start.mjs) | 360 сравнений начала INPUT/READ с WebMSX; ввод, присваивание и разбор приглашения остаются границами. |
 | `4039–406E` | [basic-program-end-error-entry.mjs](../src/rom/basic-program-end-error-entry.mjs) | 576 сравнений завершения программы и входов ошибок с WebMSX; H_PRGE, END и обработка ошибок остаются границами. |
 | `49AA–49E4` | [basic-error-auto.mjs](../src/rom/basic-error-auto.mjs) | 480 сравнений ERROR/AUTO с WebMSX; разбор чисел и обработка ошибок остаются границами. |
-| `6787–67C6` | [basic-string-concat.mjs](../src/rom/basic-string-concat.mjs) | 432 сравнения этапов сложения строк с WebMSX, включая переполнение длины; выделение и копирование остаются границами. |
+| `6787–67C6` | [basic-string-concat.mjs](../src/rom/basic-string-concat.mjs) | 432 сравнения этапов сложения строк и 48 [связанных случаев](../tests/oracle/basic-string-concat-copy-flow-check.mjs) копирования по дескриптору с WebMSX; вычисление, выделение и освобождение остаются границами. |
 | `490D–495C` | [basic-on-goto.mjs](../src/rom/basic-on-goto.mjs) | 360 сравнений ON GOTO/GOSUB и подготовки событий с WebMSX; поиск строки и установка событий остаются границами. |
 | `495D–49A9` | [basic-resume.mjs](../src/rom/basic-resume.mjs) | 540 сравнений RESUME с WebMSX; разбор, GOTO и пропуск оператора остаются границами. |
 | `4B4D–4B6B` | [basic-input-retry.mjs](../src/rom/basic-input-retry.mjs) | 180 сравнений повтора INPUT с WebMSX; хук, вывод и перенаправление ввода остаются границами. |

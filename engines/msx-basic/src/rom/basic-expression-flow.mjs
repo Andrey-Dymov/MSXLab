@@ -1,3 +1,4 @@
+import { stepBasicStringConcat } from './basic-string-concat.mjs';
 import { stepBasicOutWait } from './basic-out-wait.mjs';
 import { stepBasicRunGosubStart } from './basic-run-gosub-start.mjs';
 import { stepBasicGosubGoto } from './basic-gosub-goto.mjs';
@@ -510,6 +511,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6611,0x6617,0x661e,0x6623,0x6625,0x6627].includes(s.pc))s=stepBasicStringCopyAllocation(memory,s);
     else if([0x668e,0x6690,0x6691].includes(s.pc))s=allocateBasicStringSpace(memory,s);
     else if(s.pc===0x662a)s={...s,...makeTemporaryStringDescriptor(memory,s)};
+    else if([0x6787,0x6790,0x6794,0x67a4,0x67a8,0x67ac,0x67b4,0x67b7,0x67bf].includes(s.pc))s=stepBasicStringConcat(memory,s);
     else if([0x67c7,0x67c8].includes(s.pc))s=copyBasicStringBytes(memory,s);
     else if([0x67ff,0x6803,0x6806,0x680b,0x680f,0x6812,0x681b,0x681e,0x6821].includes(s.pc))s=stepBasicStringCharacter(memory,s);
     else if([0x6829,0x682a,0x682c,0x682f,0x6832,0x6835,0x6837,0x683a,0x683f,0x6841].includes(s.pc))s=stepBasicStringRepeatArguments(memory,s);
