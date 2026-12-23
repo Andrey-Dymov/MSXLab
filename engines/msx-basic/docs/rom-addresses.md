@@ -72,7 +72,7 @@
 | `44E0–44EA` | [basic-token-buffer-write.mjs](../src/rom/basic-token-buffer-write.mjs) | 80 случаев WebMSX, включая переполнение буфера; регистры и вся RAM. Крайние адресные перекрытия не проверены. |
 | `4640–4665` | [basic-statement-dispatch.mjs](../src/rom/basic-statement-dispatch.mjs) | 450 случаев WebMSX: токены операторов и выбор обработчика из ROM; исполнение операторов — отдельная граница. |
 | `6D48–6D54` | [basic-direct-statement-entry.mjs](../src/rom/basic-direct-statement-entry.mjs) | 32 случая WebMSX: граница BIOS ISFLIO и выбор прямого ввода/ошибки файла. |
-| `46B8–46BF` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | 240 случаев WebMSX: числовые токены, копирование DAC и возврат BASIC-указателя. Продолжение после возврата конверсии номера строки проверено не полностью. |
+| `46B8–46BF` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | 240 случаев WebMSX: числовые токены, копирование DAC и возврат BASIC-указателя. Продолжение после конверсии номера строки проверено в 48 случаях WebMSX: регистры и 16 КБ RAM. |
 | `4C73–4C92` | [basic-expression-operator-classify.mjs](../src/rom/basic-expression-operator-classify.mjs) | 512 случаев WebMSX: классификация всех байтов операторов для числового и строкового типа. |
 | `46E0–46E5` | [numeric-token-character.mjs](../src/rom/numeric-token-character.mjs) | 256 байтов × 4 варианта F, регистры и RAM. Верхняя граница символа задаётся вызывающим кодом. |
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |

@@ -87,7 +87,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x4e15||s.pc===0x4e64)s=dispatchBasicSystemFunction(memory,s);
     else if(s.pc===0x4ddc)s=dispatchBasicExpressionSpecial(memory,s);
     else if(s.pc===0x4dc7)s=beginBasicExpressionFactor(memory,s,options);
-    else if(s.pc===0x46b8)s=resolveBasicNumericFactor(memory,s,options);
+    else if(s.pc===0x46b8||s.pc===0x46bb)s=resolveBasicNumericFactor(memory,s,options);
     else if(s.pc===0x4c73||s.pc===0x4c76)s=classifyBasicExpressionOperator(memory,s);
     else if(s.pc===0x4c93)s=selectBasicExpressionPrecedence(memory,s);
     else if(s.pc===0x4d22)s=dispatchBasicNumericOperation(memory,s);
