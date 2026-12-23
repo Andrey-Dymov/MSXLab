@@ -1,4 +1,5 @@
 import { zeroBasicDecimal } from './basic-decimal-zero.mjs';
+import { continueBasicPrintSemicolon } from './basic-print-semicolon.mjs';
 import { stepBasicDecimalMultiplyLoopBody } from './basic-decimal-multiply-loop-body.mjs';
 import { stepBasicDecimalMultiplyLoopSetup } from './basic-decimal-multiply-loop-setup.mjs';
 import { doubleBasicDecimalMantissa } from './basic-decimal-double-mantissa.mjs';
@@ -570,6 +571,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x490d,0x4910,0x4913,0x4914,0x4916,0x4917,0x4921,0x4928,0x492e,0x4936,0x4938,0x493f,0x4943,0x4946,0x494e,0x494f,0x4950,0x4958].includes(s.pc))s=stepBasicOnGoto(memory,s);
     else if([0x495d,0x496c,0x4978,0x4980,0x4985,0x4986,0x4989,0x498e,0x49a2].includes(s.pc))s=stepBasicResume(memory,s);
     else if([0x49e5,0x49e8,0x49ee,0x49f4,0x49f5,0x49f9,0x49fc,0x49fd,0x4a0c,0x4a0e,0x4a11,0x4a14,0x4a1d].includes(s.pc))s=stepBasicIf(memory,s);
+    else if(s.pc===0x4afa){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=continueBasicPrintSemicolon(memory,s,options);}
     else if(s.pc===0x4a4e)s=dispatchBasicPrintValue(memory,s);
     else if(s.pc===0x4a55||s.pc===0x4a61)s=prepareBasicPrintOutput(memory,s,options);
     else if(s.pc===0x4a64||s.pc===0x4a86)s=checkBasicPrintLineFit(memory,s);
