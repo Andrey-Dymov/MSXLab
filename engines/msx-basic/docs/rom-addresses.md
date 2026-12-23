@@ -12,6 +12,7 @@
 
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
+| `34A1–34D5, 34F0–34F6, 368E–36DA, 370A–370F, 3752–375E` | [basic-number-format-digits.mjs](../src/rom/basic-number-format-digits.mjs) | Формирование цифр и разделителя; отдельные и 68 связанных проверок WebMSX. Ветви нуля и экспоненциальной записи остаются открыты. |
 | `2EC1–2ECB` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | 1024 случая для пары $2EC1/$2ECC, регистры и RAM. Все 32-битные входы не исчерпаны. |
 | `2ECC–2ED5` | [dac-single-registers.mjs](../src/rom/dac-single-registers.mjs) | То же, проверка чтения DAC. |
 | `2EE1–2EE7` | [read-string-descriptor.mjs](../src/rom/read-string-descriptor.mjs) | 16 случаев WebMSX в цепочке $667B → $67D3 → $2EE1; не все адреса и перекрытия памяти проверены. |
@@ -86,6 +87,7 @@
 | `4C64–4C72, 625E–6266` | [basic-expression-start.mjs](../src/rom/basic-expression-start.mjs), [basic-stack-words-check.mjs](../src/rom/basic-stack-words-check.mjs) | 72 случая WebMSX: начало выражения, проверка стека и H_FRME. |
 | `4DC7–4DDB` | [basic-expression-factor-start.mjs](../src/rom/basic-expression-factor-start.mjs) | 456 случаев WebMSX: выбор числа, переменной или иной ветви; связка с PRINT — 40 случаев. |
 | `4A4E–4A54` | [basic-print-value-dispatch.mjs](../src/rom/basic-print-value-dispatch.mjs) | 28 случаев WebMSX: выбор строкового вывода или форматирования числа. |
+| `4A55–4A8B` | [basic-print-output-flow.mjs](../src/rom/basic-print-output-flow.mjs) | Подготовка и вывод строки PRINT: отдельные проверки и 12 связанных случаев WebMSX с заглушками BIOS. Реальный экран ещё не проверен. |
 | `4C93–4CE3` | [basic-expression-precedence.mjs](../src/rom/basic-expression-precedence.mjs), [basic-expression-operand-save.mjs](../src/rom/basic-expression-operand-save.mjs) | 192 + 144 случая WebMSX: приоритет, сохранение аргумента и подготовка следующего. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
