@@ -4,6 +4,8 @@
 
 Оценка уникальных адресов перенесённых диапазонов `$4000–$7FFF` вычисляется командой `node scripts/rom-progress.mjs`. Она учитывает пересечения один раз и исключает исследовательские карты; диапазоны могут включать параметры инструкций. Это не процент готовности интерпретатора.
 
+[Выражения с &H, &O и &B](../tests/oracle/basic-source-runtime-radix-check.mjs) проверены из исходного текста в 18 случаях WebMSX; BIOS вывода заглушен, настоящий экран не проверен.
+
 [Границы числовых литералов FIN](../tests/oracle/basic-tokenizer-fin-edge-check.mjs) дополнительно сверены с WebMSX в 296 случаях; сравнение ошибок останавливается на входе обработчика `$4067`.
 
 [Граничные случаи токенизации DATA, REM и кавычек](../tests/oracle/basic-tokenizer-reference-boundaries-check.mjs) сверены с WebMSX: 156 случаев, стандартные хуки, регистры и 16 КБ RAM. Идеи тестов взяты из родственного BASIC 6502; поведение подтверждено именно MSX ROM. Проверены отдельные варианты вещественных чисел и длинных мантисс; все числовые края ещё не исследованы.
@@ -347,6 +349,7 @@
 | `7328–7330` | [basic-newline-output.mjs](../src/rom/basic-newline-output.mjs) | 12 случаев WebMSX: хук и передача CR/LF; ещё 12 сквозных случаев PRINT до возврата, с заглушками BIOS. |
 | `4C93–4CE3` | [basic-expression-precedence.mjs](../src/rom/basic-expression-precedence.mjs), [basic-expression-operand-save.mjs](../src/rom/basic-expression-operand-save.mjs) | 192 + 144 случая WebMSX: приоритет, сохранение аргумента и подготовка следующего. |
 | `3042–3052, 324E–3256, 325C–3264, 3280–3292` | [basic-single-binary-setup.mjs](../src/rom/basic-single-binary-setup.mjs) | 100 случаев WebMSX: подготовка DAC и ARG для сложения и умножения single, регистры и 16 КБ RAM. Арифметическое ядро пока не перенесено. |
+| `282E–2849, 288A–289E` | [basic-decimal-multiply-loop-setup.mjs](../src/rom/basic-decimal-multiply-loop-setup.mjs), [basic-decimal-double-mantissa.mjs](../src/rom/basic-decimal-double-mantissa.mjs) | 392 и 98 сравнений с WebMSX: подготовка цикла и удвоение BCD-мантиссы; дальнейшая граница `$284A`. |
 | `280C–282D` | [basic-decimal-multiply-mantissa.mjs](../src/rom/basic-decimal-multiply-mantissa.mjs) | 98 сравнений с WebMSX: проверка порядка и подготовка мантиссы; дальнейший цикл `$282E` остаётся границей. |
 | `27E6–280B` | [basic-decimal-multiply-start.mjs](../src/rom/basic-decimal-multiply-start.mjs) | 98 сравнений с WebMSX: нули, знаки, порядок и переполнение; подготовка мантиссы перенесена отдельно; полный цикл ещё не завершён. |
 | `268C–2696` | [basic-decimal-add-start.mjs](../src/rom/basic-decimal-add-start.mjs) | 98 прямых и 2 [сквозных сравнения вычитания](../tests/oracle/basic-synthetic-float-subtract-check.mjs) с WebMSX; BIOS вывода заглушен, умножение остаётся отдельной границей. |
