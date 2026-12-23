@@ -1,3 +1,4 @@
+import { stepBasicStringSlice } from './basic-string-slice.mjs';
 import { stepBasicStringRepeatArguments } from './basic-string-repeat-arguments.mjs';
 import { stepBasicStringFill } from './basic-string-fill.mjs';
 import { stepBasicStringCharacter } from './basic-string-character.mjs';
@@ -415,6 +416,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x67c7,0x67c8].includes(s.pc))s=copyBasicStringBytes(memory,s);
     else if([0x67ff,0x6803,0x6806,0x680b,0x680f,0x6812,0x681b,0x681e,0x6821].includes(s.pc))s=stepBasicStringCharacter(memory,s);
     else if([0x6829,0x682a,0x682c,0x682f,0x6832,0x6835,0x6837,0x683a,0x683f,0x6841].includes(s.pc))s=stepBasicStringRepeatArguments(memory,s);
+    else if([0x6861,0x6864,0x6865,0x6868,0x6869,0x6870,0x6876,0x6886,0x688a,0x688e,0x6891,0x6894].includes(s.pc))s=stepBasicStringSlice(memory,s);
     else if([0x6844,0x6848,0x684b,0x684d,0x6852].includes(s.pc))s=stepBasicStringFill(memory,s);
     else if(s.pc===0x6825){s.bc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;s.pc=0x6654;}
     else if(s.pc===0x63a6)s={...s,...popHlAndReturn(memory,s.sp,s.f)};
