@@ -17,6 +17,10 @@ test('crosswalk preserves uncertainty and ties explicit test links to their row'
   assert.deepEqual(rows[0].js, ['src/rom/example.mjs']);
   assert.deepEqual(rows[0].inventoryRows, [1]);
   assert.deepEqual(rows[0].tests, [{ name: 'example-check.mjs', sources: ['docs/rom-addresses.md:1'] }]);
+  assert.deepEqual(rows[0].namedTests, []);
+  const named = buildCrosswalk({ labels, registry: parseRows('| `4001` | [x](../src/rom/example.mjs) | evidence |'), inventory: [], summary: [], data: [], jsPaths: ['src/rom/example.mjs'], testNames: new Set(['example-check.mjs']) });
+  assert.deepEqual(named[0].namedTests, ['example-check.mjs']);
+  assert.match(renderCrosswalk(named), /по имени JS/);
   assert.deepEqual(rows[1].js, []);
   assert.deepEqual(rows[1].inventoryRows, []);
   assert.deepEqual(rows[1].tests, []);
