@@ -10,6 +10,8 @@
 
 [Инициализация шрифта SCREEN](screen-init-font-boundary.md): исследованные вызовы и ещё не перенесённые продолжения.
 
+Проверенные контракты: [OUT и WAIT](contracts-4000-batch.md), [DEF USR](contracts-5000-batch.md), [вход CHPUT](contracts-chput-batch.md).
+
 Дополнительные исследования: [границы запуска BASIC и BIOS](basic-init-boundaries.md), [родственный Microsoft BASIC 6502 и C-порт](microsoft-6502-cport.md).
 
 ## Состояние десяти шагов
