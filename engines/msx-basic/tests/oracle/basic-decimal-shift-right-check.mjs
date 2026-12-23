@@ -28,7 +28,7 @@ try {
     const machine = WMSX.room.machine;
     machine.userPause(true, false);
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
-    for(const [start,end] of [[0x27a3,0x27da],[0x27de,0x27e5]])for(let address=start;address<=end;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
+    for(let address=0x27a3;address<=0x27e5;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
     for (const entry of [0x27a3,0x27db,0x27de]) for (const shift of Array.from({length:16},(_,i)=>i)) for(const variant of [0,1,2,3]) for(const flags of [0,0xff]) {
       const stack=0xf000;bus.write(stack,0x23);bus.write(stack+1,0xc1);for(let i=0;i<8;i++)bus.write(0xf7f7+i,([0,0xff,0x12,0x98][variant]+i*17)&255);
