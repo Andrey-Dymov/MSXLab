@@ -1,3 +1,5 @@
+import { stepBasicTrapStatements } from './basic-trap-statements.mjs';
+import { stepBasicKeyTraps } from './basic-key-traps.mjs';
 import { stepBasicOnTrapParse } from './basic-on-trap-parse.mjs';
 import { stepBasicLocate } from './basic-locate.mjs';
 import { stepBasicPutGetEntry } from './basic-put-get-entry.mjs';
@@ -472,6 +474,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x77a5,0x77ab,0x77b1,0x77b3,0x77b5,0x77b7,0x77b9,0x77bf,0x77c4,0x77c6,0x77cf,0x77d2].includes(s.pc))s=stepBasicTrapStatements(memory,s);
+    else if([0x77d4,0x77d7,0x77e2,0x77e5,0x77e8,0x77f8,0x77fe].includes(s.pc))s=stepBasicKeyTraps(memory,s);
     else if([0x7810,0x7813,0x7828,0x7838,0x7839,0x783f,0x7841,0x7843,0x7845,0x7847,0x784a].includes(s.pc))s=stepBasicOnTrapParse(memory,s);
     else if([0x7766,0x7772,0x7778,0x777a,0x777c,0x7783,0x7789,0x778b,0x778d,0x7790,0x7796,0x779a,0x779c,0x779f,0x77a3].includes(s.pc))s=stepBasicLocate(memory,s);
     else if([0x7758,0x775b].includes(s.pc))s=stepBasicPutGetEntry(memory,s);

@@ -24,6 +24,8 @@
 
 | Диапазон ROM | JavaScript | Состояние проверки |
 |---|---|---|
+| `77A5–77D3` | [basic-trap-statements.mjs](../src/rom/basic-trap-statements.mjs) | 144 сравнения переключения событий STOP, SPRITE, INTERVAL и STRIG с WebMSX: регистры и RAM до вызываемых процедур. |
+| `77D4–780F` | [basic-key-traps.mjs](../src/rom/basic-key-traps.mjs) | 231 сравнение KEY и выбора ловушек ON/OFF/STOP с WebMSX: регистры и RAM до вызываемых процедур. |
 | `7810–782F, 7838–785B` | [basic-on-trap-parse.mjs](../src/rom/basic-on-trap-parse.mjs) | 176 сравнений выбора источника события и INTERVAL с WebMSX: регистры и RAM до вызываемых процедур. |
 | `7766–77A4` | [basic-locate.mjs](../src/rom/basic-locate.mjs) | 270 сравнений LOCATE с WebMSX: регистры и RAM до парсера и BIOS POSIT; сквозной экран отдельно не проверен. |
 | `7758–7765` | [basic-put-get-entry.mjs](../src/rom/basic-put-get-entry.mjs) | 96 сравнений входов PUT/GET и выбора SPRITE с WebMSX: регистры и RAM до вызываемых процедур. |
