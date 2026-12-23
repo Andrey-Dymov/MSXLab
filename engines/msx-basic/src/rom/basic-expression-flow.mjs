@@ -1,3 +1,4 @@
+import { stepBasicStopEnd } from './basic-stop-end.mjs';
 import { stepBasicRestore } from './basic-restore.mjs';
 import { popHlAndReturn } from './pop-hl-return.mjs';
 import { stepBasicTrapDispatch } from './basic-trap-dispatch.mjs';
@@ -382,6 +383,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x631b,0x632b,0x6331,0x633e,0x634e,0x634f,0x6358,0x6362].includes(s.pc))s=controlBasicTrap(memory,s);
     else if([0x6389,0x639c,0x63a1,0x63a8,0x63b9,0x63bc,0x63c1].includes(s.pc))s=stepBasicTrapDispatch(memory,s);
     else if([0x63c9,0x63d3,0x63d7,0x63dd,0x63de].includes(s.pc))s=stepBasicRestore(memory,s);
+    else if([0x63e3,0x63e6,0x63ea,0x63f3,0x63f4,0x63fe,0x6400,0x6401,0x6405,0x6414,0x6417,0x641a].includes(s.pc))s=stepBasicStopEnd(memory,s);
     else if(s.pc===0x63a6)s={...s,...popHlAndReturn(memory,s.sp,s.f)};
     else if(s.pc===0x6439){Object.assign(s,traceOff(memory));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x314a)s=multiplyBasicUnsigned(memory,s);
