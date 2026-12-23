@@ -470,7 +470,7 @@
 | `475F–479D` | [collect-basic-line-number.mjs](../src/rom/collect-basic-line-number.mjs) | 224 случая WebMSX для четырёх входов: десятичные номера, переполнение, точка и закодированные токены; регистры и вся RAM. Нестандартные хуки и крайние перекрытия не проверены. |
 | `4FB3–4FB6` | [equivalence-byte.mjs](../src/rom/equivalence-byte.mjs) | 8192 H/D/F, регистры и RAM. |
 | `4FB7–4FC0` | [implication-word.mjs](../src/rom/implication-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
-| `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F, регистры и RAM. Полный диапазон BC не проверен. |
+| `5007–500D` | [usr-table-address.mjs](../src/rom/usr-table-address.mjs) | 156 сочетаний BC/DE/F с RAM; [все 65536 BC](../tests/oracle/usr-table-address-exhaustive-check.mjs) и связанные с ними входные F сверены по регистрам. Полная RAM проверена отдельно на выборке; IRQ и иные слоты отдельно. |
 | `52FB–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
 | `5300–5304` | [flag-tails.mjs](../src/rom/flag-tails.mjs) | 1024 сочетания A/F, регистры, стек и изменения всей RAM $C000–$FFFF; IRQ и иные слоты отдельно. |
 | `5305–530B, 5300–5304` | [decode-flags.mjs](../src/rom/decode-flags.mjs) | 1024 случая, регистры и изменяемая ячейка. Полная RAM ещё не сверена. |
