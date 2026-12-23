@@ -38,6 +38,7 @@
 | `593C–59B3` | [basic-graphics-line-draw.mjs](../src/rom/basic-graphics-line-draw.mjs) | 216 сравнений подготовки, 48 выбора осей и 216 цикла с WebMSX: регистры и вся RAM. Дополнительно 16 сквозных сравнений с настоящим BIOS DCOMPR в WebMSX; видеовызовы заменены заглушками, показ не проверен. |
 | `5A38–5A70` | [basic-graphics-paint-span.mjs](../src/rom/basic-graphics-paint-span.mjs) | 160 сравнений с WebMSX: поиск участка, сохранение его границ, регистры и вся RAM. Дальнейшая заливка и видеовызовы остаются границами. |
 | `5A71–5AC1` | [basic-graphics-paint-loop.mjs](../src/rom/basic-graphics-paint-loop.mjs) | 288 сравнений с WebMSX: сравнение участков, обход границы, регистры и вся RAM. Видеовызовы остаются границами. |
+| `5DD8–5DFE` | [basic-graphics-draw-coordinate.mjs](../src/rom/basic-graphics-draw-coordinate.mjs) | 192 сравнения с WebMSX: разбор абсолютного и относительного DRAW M; регистры и вся RAM. |
 | `5DFF–5E41` | [basic-graphics-draw-move.mjs](../src/rom/basic-graphics-draw-move.mjs) | 352 сравнения с WebMSX: поворот, вывод и обновление координат DRAW; регистры и вся RAM. Графический вывод остаётся границей. |
 | `5E66–5E86` | [basic-graphics-draw-scale.mjs](../src/rom/basic-graphics-draw-scale.mjs) | 128 сравнений с WebMSX: масштабирование знакового смещения и округление; регистры и вся RAM. |
 | `5E42–5E65, 5E87–5E99` | [basic-graphics-draw-options.mjs](../src/rom/basic-graphics-draw-options.mjs) | 288 сравнений с WebMSX: флаги, угол, масштаб, цвет и проверка границ; регистры и вся RAM. BIOS-вызовы остаются границами. |
