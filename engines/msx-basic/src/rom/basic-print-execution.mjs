@@ -79,7 +79,7 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x67ee: if(!options.onFreeHook && memory.read(0xff9d)!==0xc9) return s; s=freeBasicString(memory,s,options); break;
       case 0x4880: case 0x4883: case 0x4885: case 0x4891: case 0x4892: case 0x4893: case 0x489e: case 0x48a1: case 0x48ab: case 0x48de: case 0x48e1: s=stepBasicLetAssignment(memory,s); break;
       case 0x5ea4: case 0x2ef3: s=continueBasicExpression(memory,s,options); break;
-      case 0x501d: case 0x500e: case 0x5011: case 0x5014: case 0x5017: case 0x4ff4: case 0x5007: case 0x5423: case 0x5426: case 0x5429: case 0x542c: case 0x542f: case 0x5432: case 0x5436: case 0x5439: case 0x5442: case 0x5445: case 0x5449: case 0x5452: case 0x545c: case 0x4c64: case 0x4ce4: case 0x4ce6: case 0x4d08: s=continueBasicExpression(memory,s,options); break;
+      case 0x501d: case 0x51a1: case 0x51a3: case 0x5193: case 0x5024: case 0x5027: case 0x5033: case 0x5036: case 0x503e: case 0x0010: case 0x500e: case 0x5011: case 0x5014: case 0x5017: case 0x4ff4: case 0x5007: case 0x5423: case 0x5426: case 0x5429: case 0x542c: case 0x542f: case 0x5432: case 0x5436: case 0x5439: case 0x5442: case 0x5445: case 0x5449: case 0x5452: case 0x545c: case 0x4c64: case 0x4ce4: case 0x4ce6: case 0x4d08: s=continueBasicExpression(memory,s,options); break;
       case 0x4a4e: s=dispatchBasicPrintValue(memory,s); break;
       case 0x3425: s=prepareBasicNumberFormat(memory,s,options); break;
       case 0x4a55: s=prepareBasicPrintOutput(memory,s,options); break;
