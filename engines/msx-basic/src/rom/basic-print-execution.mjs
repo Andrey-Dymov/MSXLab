@@ -1,3 +1,4 @@
+import { stepBasicPrintTabSpc } from './basic-print-tab-spc.mjs';
 import { stepBasicPrintSpaces } from './basic-print-spaces.mjs';
 import { stepBasicPrintComma } from './basic-print-comma.mjs';
 import { continueBasicExpression } from './basic-expression-flow.mjs';
@@ -34,6 +35,7 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
       case 0x6681: case 0x6682: case 0x6686: case 0x668b: s=stepBasicStringOutput(memory,s); break;
       case 0x4a8c: case 0x4a8d: case 0x4a90: s=continueBasicPrintAfterOutput(memory,s); break;
       case 0x4a94: case 0x4a97: case 0x4aa1: case 0x4ab9: case 0x4abc: case 0x4abf: s=stepBasicPrintComma(memory,s); break;
+      case 0x4ac6: case 0x4aca: case 0x4acc: case 0x4add: case 0x4aef: s=stepBasicPrintTabSpc(memory,s); break;
       case 0x4af3: case 0x4af5: case 0x4af8: s=stepBasicPrintSpaces(memory,s); break;
       case 0x4afa: s=continueBasicPrintSemicolon(memory,s,options); break;
       case 0x4a29: case 0x4a2e: s=beginBasicPrint(memory,s,options); break;
