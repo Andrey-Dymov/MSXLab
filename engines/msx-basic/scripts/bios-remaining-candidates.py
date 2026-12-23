@@ -31,6 +31,13 @@ for group, (members, task_ids) in groups.items():
 if set(assignment) != {row['символ'] for row in rows}:
     raise SystemExit('Group assignment does not match BIOS selection')
 verified = {
+    'CHGCLR': 'tests/oracle/basic-screen-color-real-bios-check.mjs: 2 случая COLOR с выполнением BIOS WebMSX и воспроизведением состояния в JS; VRAM и изображение не сравниваются',
+    'CHGMOD': 'tests/oracle/basic-screen-color-real-bios-check.mjs: 4 случая SCREEN 0–3 с выполнением BIOS WebMSX и воспроизведением состояния в JS; VRAM и изображение не сравниваются',
+    'MAPXYC': 'tests/oracle/basic-graphics-line-flow-check.mjs: 16 случаев LINE с фиксацией последовательности вызовов, графический BIOS подменён; достижение конкретного входа отдельно не подсчитано',
+    'SCALXY': 'tests/oracle/basic-graphics-line-flow-check.mjs: 16 случаев LINE с фиксацией последовательности вызовов, графический BIOS подменён; достижение конкретного входа отдельно не подсчитано',
+    'SETATR': 'tests/oracle/basic-graphics-pset-flow-check.mjs: 80 общих случаев PSET/PRESET с подменёнными графическими вызовами; достижение конкретного входа отдельно не подсчитано',
+    'SCANL': 'tests/oracle/basic-graphics-paint-scan-check.mjs: 192 общих этапа PAINT, SCANL входит в список границ; число дошедших не подсчитано, сам BIOS не исполняется',
+    'SCANR': 'tests/oracle/basic-graphics-paint-scan-check.mjs: 192 общих этапа PAINT, SCANR входит в список границ; число дошедших не подсчитано, сам BIOS не исполняется',
     'GETVCP': 'src/core/bios-play-voice-pointer.mjs; tests/oracle/bios-play-voice-pointer-check.mjs: 240 общих случаев трёх входов; полный PLAY и тайминг отдельно',
     'GETVC2': 'src/core/bios-play-voice-pointer.mjs; tests/oracle/bios-play-voice-pointer-check.mjs: 240 общих случаев трёх входов; полный PLAY и тайминг отдельно',
     'LFTQ': 'src/core/bios-play-queue.mjs; tests/oracle/bios-play-queue-check.mjs: 144 общих случая LFTQ/PUTQ; прерывания и звук отдельно',
