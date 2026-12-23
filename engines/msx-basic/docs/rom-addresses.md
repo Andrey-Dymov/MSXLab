@@ -46,6 +46,8 @@
 | `7DBE–7E19` | [basic-extension-boot-finish.mjs](../src/rom/basic-extension-boot-finish.mjs) | 240 сравнений завершения поиска и запуска расширений с WebMSX: регистры и RAM до вызываемых процедур; реальный ROM расширения отдельно не проверен. |
 | `7D75–7DBD` | [basic-init-extension-scan.mjs](../src/rom/basic-init-extension-scan.mjs) | 264 сравнения поиска расширений с WebMSX: регистры, IX/IY, IFF1 и RAM до вызываемых процедур; IFF2 и работа слотов отдельно не проверены. |
 | `7E4B–7E6A` | [basic-max-files.mjs](../src/rom/basic-max-files.mjs) | 98 сравнений MAX FILES с WebMSX до вызываемых процедур; фактическое закрытие и выделение каналов не проверено. |
+| `3FE2–4000` | [basic-find-for-frame.mjs](../src/rom/basic-find-for-frame.mjs) | 120 сравнений поиска FOR в стеке с WebMSX: DCOMPR остаётся внешней границей; $4000 — операнд перехода. |
+| `4601–463F` | [basic-next-statement.mjs](../src/rom/basic-next-statement.mjs) | 144 сравнения перехода к следующему оператору с WebMSX: регистры, RAM и IFF1; реальные прерывания и BIOS не проверены. |
 | `4524–4554` | [basic-for-start.mjs](../src/rom/basic-for-start.mjs) | 240 сравнений подготовки и поиска FOR с WebMSX; шесть [связанных сценариев](../tests/oracle/basic-for-preparation-flow-check.mjs) от присваивания до поиска цикла. Байт $4554 также является отдельным входом следующей процедуры. |
 | `4554–458A` | [basic-for-frame.mjs](../src/rom/basic-for-frame.mjs) | 360 сравнений подготовки стека FOR с WebMSX: регистры и RAM до вызываемых процедур; полный FOR/NEXT не проверен. |
 | `458B–45C1` | [basic-for-double.mjs](../src/rom/basic-for-double.mjs) | 108 сравнений FOR double с WebMSX: регистры и RAM до вызываемых процедур; полный FOR/NEXT не проверен. |
