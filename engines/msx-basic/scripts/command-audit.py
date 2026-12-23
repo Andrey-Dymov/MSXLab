@@ -14,6 +14,27 @@ single_re = re.compile(r'(?<![A-F0-9])\$?([A-F0-9]{4})(?![A-F0-9])', re.I)
 file_re = re.compile(r'src/(?:rom|core)/([\w.-]+\.mjs)')
 task_re = re.compile(r'work_packages/(\d+)')
 
+# These tokens are outside the two direct-dispatch tables in 3444.  Addresses
+# below identify related code, not necessarily a token's exact entry point.
+special = {
+    **{k: ('логический оператор', 'basic-logical-operation-dispatch.mjs, logic-word.mjs', 'rom-addresses.md:429–430', '3448', 'Ранее проверены отдельные этапы и PRINT ERL с логическими операциями; полные выражения и ошибки отдельно') for k in ('AND', 'OR', 'XOR', 'EQV', 'IMP')},
+    'NOT': ('логический оператор', 'basic-logical-not.mjs', 'rom-addresses.md:431', '3448', '80 этапов и выборочный PRINT NOT ERL; полные выражения отдельно'),
+    'MOD': ('арифметический оператор', '', 'remaining-work-index.md:287', '3449', 'Обработка MOD и целого деления остаётся открытой'),
+    'FN': ('вызов функции', 'basic-fn-call-start.mjs', 'remaining-work-index.md:304–309', '3471', 'Этапы и выборочные вызовы; типы, ошибки, хуки и рекурсия отдельно'),
+    'INSTR': ('функция', 'basic-string-instr-start.mjs, basic-string-instr-search.mjs, basic-string-instr-loop.mjs', 'rom-addresses.md:355–356', '3451', 'Проверены этапы и 8 полных выражений с WebMSX; остальные случаи отдельно'),
+    'STRING$': ('функция', 'basic-string-repeat-arguments.mjs, basic-string-fill.mjs', 'rom-addresses.md:318–319', '3451', 'Проверены этапы и 8 связанных случаев с WebMSX; остальные случаи отдельно'),
+    'INKEY$': ('функция', 'basic-inkey.mjs', 'rom-addresses.md:352', '3491', 'Этапы и переходы в BIOS проверены с WebMSX; ввод и возврат BIOS остаются границами'),
+    'POINT': ('функция', 'basic-graphics-point.mjs', 'rom-addresses.md:500', '3478', 'Проверены этапы и 40 случаев с WebMSX; видеовызовы заменены тестовыми ответами'),
+    'VARPTR': ('функция', 'basic-varptr.mjs', 'rom-addresses.md:392', '3463', '108 этапов с WebMSX до границ зависимостей; полная цепочка отдельно'),
+    'USR': ('вызов функции', 'basic-usr-call.mjs, basic-usr-number.mjs', 'rom-addresses.md:441,443', '3472', 'Подготовка вызова проверена; выполнение машинного кода остаётся границей'),
+    'CSRLIN': ('функция', 'basic-time-csrlin.mjs', 'rom-addresses.md:156', '3473', '144 сравнения TIME и CSRLIN до вызываемых процедур; полное выражение отдельно'),
+    **{k: ('функция', 'basic-error-number-line.mjs', 'rom-addresses.md:390', '3469', 'Этапы и выборочные PRINT ERR/ERL с BIOS WebMSX; ошибки и остальные случаи отдельно') for k in ('ERR', 'ERL')},
+    **{k: ('функция вывода', 'basic-print-tab-spc.mjs', 'rom-addresses.md:299', '3477', 'Этапы TAB/SPC проверены; вещественное преобразование остаётся границей') for k in ('TAB(', 'SPC(')},
+    'USING': ('синтаксис PRINT', 'basic-print-using-start.mjs', 'rom-addresses.md:377', '3477', 'Начало PRINT USING проверено; дальнейший разбор формата и вывод отдельно'),
+    **{k: ('служебное слово', '', '', '3443', 'Роль в синтаксисе установлена; связь с процедурами и проверками уточняется') for k in ('OFF', 'STEP', 'THEN', 'TO')},
+    **{k: ('функция расширения', '', '', '3443', 'Токен есть в ROM; реализация, точка входа и проверки не установлены') for k in ('ATTR$', 'DSKI$')},
+}
+
 
 def addresses(column):
     out = set()
@@ -48,7 +69,9 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     if len(cells) != 5:
         continue
     if cells[2] == 'другая запись':
-        writer.writerow([cells[0].strip('`'), 'другая запись', 'Не установлен', '', 'Нет кандидата JS', '', '3443', 'Токен есть в ROM; роль, обработчик и проверка требуют классификации'])
+        keyword = cells[0].strip('`')
+        group, files, evidence, task, status = special[keyword]
+        writer.writerow([keyword, group, 'Не установлен', files, 'Точный вход не установлен', evidence, task, status])
         continue
     if cells[2] not in ('оператор', 'функция'):
         continue
