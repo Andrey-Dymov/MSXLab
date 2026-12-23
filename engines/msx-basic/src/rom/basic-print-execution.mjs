@@ -1,3 +1,7 @@
+import { dispatchBasicTypeConversion } from './basic-type-conversion-dispatch.mjs';
+import { stepBasicTableJumpOrSign } from './basic-table-jump-sign.mjs';
+import { beginBasicToSingle } from './basic-to-single-start.mjs';
+import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
 import { scanBasicGcArrays } from './basic-string-gc-arrays.mjs';
 import { moveBasicGcString } from './basic-string-gc-move.mjs';
 import { readBasicFourBytes } from './basic-read-four-bytes.mjs';
@@ -45,6 +49,10 @@ export function runBasicPrintExecution(memory, registers, options = {}) {
     switch(s.pc) {
       case 0x6d4b: s=dispatchBasicDirectToOutputBios(memory,s,options); break;
       case 0x0008: case 0x558c: s=checkBasicSyntaxCharacter(memory,s,options); break;
+      case 0x517a: case 0x5187: s=dispatchBasicTypeConversion(memory,s); break;
+      case 0x4f41: s=stepBasicTableJumpOrSign(memory,s); break;
+      case 0x2fb2: s=beginBasicToSingle(memory,s); break;
+      case 0x2fc8: case 0x2fcb: s=convertBasicIntegerToSingle(memory,s,options); break;
       case 0x2f8a: s=beginBasicToInteger(memory,s); break;
       case 0x51ad: case 0x51c6: s=dispatchBasicFunctionStatement(memory,s); break;
       case 0x51c9: case 0x51cc: case 0x51cf: case 0x51ea: case 0x5200: s=stepBasicWidth(memory,s); break;
