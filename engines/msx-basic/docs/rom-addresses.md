@@ -79,7 +79,8 @@
 | `4EB8–4EFB` | [basic-radix-number.mjs](../src/rom/basic-radix-number.mjs) | 72 случая WebMSX: двоичные, восьмеричные, шестнадцатеричные значения, ошибки и переполнение; не все строки исчерпаны. |
 | `53E2–5404` | [basic-delete-start.mjs](../src/rom/basic-delete-start.mjs) | 72 случая этапов и 30 сквозных случаев WebMSX до сообщения или ошибки; полное удаление ещё не проверено. |
 | `5405–541B` | [basic-program-line-remove.mjs](../src/rom/basic-program-line-remove.mjs) | 140 случаев WebMSX: перекрывающееся копирование и обновление границ памяти. |
-| `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; преобразование при ненулевом значении остаётся отдельной границей. |
+| `54EA–54F0` | [basic-line-pointer-prepare.mjs](../src/rom/basic-line-pointer-prepare.mjs) | 512 случаев WebMSX для всех значений PTRFLG; переход к началу преобразования подключён; обработка токенов ещё не завершена. |
+| `54F1–5516` | [basic-line-pointer-scan.mjs](../src/rom/basic-line-pointer-scan.mjs) | 112 случаев WebMSX: режим преобразования и начало обхода строк до обработки токена или системного хука. |
 | `629A–62B9` | [basic-initialize-start.mjs](../src/rom/basic-initialize-start.mjs), [basic-default-variable-types.mjs](../src/rom/basic-default-variable-types.mjs) | 48 + 24 случая WebMSX для начала инициализации и таблицы типов; дальнейшая инициализация остаётся открытой. |
 | `636E–6388` | [basic-trap-clear.mjs](../src/rom/basic-trap-clear.mjs) | Очистка проверена в составе 48 случаев инициализации WebMSX. |
 | `2C24–2C2B, 2C6A–2C6E, 2EF7–2EFD` | [basic-random-initialize.mjs](../src/rom/basic-random-initialize.mjs) | В составе 72 случаев WebMSX: копирование начального значения RNDX из ROM. |
