@@ -8,6 +8,16 @@ export function prepareBasicSingleBinary(memory, registers) {
   const word=(p,v)=>{write(p,v);write(p+1,v>>>8);},pop=()=>{const v=read(s.sp)|(read(s.sp+1)<<8);s.sp=(s.sp+2)&65535;return v;};
   const push=v=>{s.sp=(s.sp-1)&65535;write(s.sp,v>>>8);s.sp=(s.sp-1)&65535;write(s.sp,v);};
   if(s.pc===0x324e||s.pc===0x325c){const entry=s.pc;push(entry+3);s.pc=0x3280;setupArg();if(s.pc!==entry+3)throw new Error('ARG return changed');push(entry+6);s.pc=0x3042;setupDac();if(s.pc!==entry+6)throw new Error('DAC return changed');s.pc=entry===0x324e?0x269a:0x27e6;return s;}
+  if(s.pc===0x3265||s.pc===0x3267){
+    if(s.pc===0x3265){s.bc=pop();s.de=pop();}
+    s.hl=read(0xf7f8)|(read(0xf7f9)<<8);[s.de,s.hl]=[s.hl,s.de];word(0xf7f8,s.hl);
+    push(s.bc);s.hl=read(0xf7f6)|(read(0xf7f7)<<8);
+    {const value=read(s.sp)|(read(s.sp+1)<<8);word(s.sp,s.hl);s.hl=value;}
+    word(0xf7f6,s.hl);s.bc=pop();
+    push(0x327a);s.pc=0x3280;setupArg();if(s.pc!==0x327a)return s;
+    push(0x327d);s.pc=0x3042;setupDac();if(s.pc!==0x327d)return s;
+    s.pc=0x289f;return s;
+  }
   if(s.pc===0x3280){setupArg();return s;}
   if(s.pc===0x3042||s.pc===0x304f){setupDac();return s;}
   throw new RangeError('Unsupported single binary setup entry');

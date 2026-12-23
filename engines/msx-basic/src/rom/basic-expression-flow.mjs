@@ -392,7 +392,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x27e6)s=beginBasicDecimalMultiply(memory,s);
     else if(s.pc===0x2697)s=beginBasicDecimalAdditionFromPointer(memory,s);
     else if(s.pc===0x269a||s.pc===0x268c)s=beginBasicDecimalAddition(memory,s);
-    else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if([0x324e,0x325c,0x3265,0x3267,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
     else if(s.pc===0x3058)s=checkBasicStringType(memory,s);
     else if([0x3053,0x2fbd,0x3752,0x2fc0].includes(s.pc))s=stepBasicDoubleToSingle(memory,s);
     else if(s.pc===0x2e71||s.pc===0x2e79||s.pc===0x2ea1||s.pc===0x2eab)s=getBasicNumberSign(memory,s);

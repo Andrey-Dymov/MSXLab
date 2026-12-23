@@ -400,7 +400,7 @@
 | `4AFA–4AFE` | [basic-print-semicolon.mjs](../src/rom/basic-print-semicolon.mjs) | 18 случаев WebMSX: возврат к тексту и переход за разделитель; 8 сквозных случаев `PRINT ...;` без перевода строки с заглушками BIOS. Дополнительно 8 [случаев DATA/READ и повторного вывода строк](../tests/oracle/basic-source-runtime-data-reuse-check.mjs); GETYPR выполняется перенесённой процедурой JS, настоящий экран не проверен. |
 | `7328–7330` | [basic-newline-output.mjs](../src/rom/basic-newline-output.mjs) | 12 случаев WebMSX: хук и передача CR/LF; ещё 12 сквозных случаев PRINT до возврата, с заглушками BIOS. |
 | `4C93–4CE3` | [basic-expression-precedence.mjs](../src/rom/basic-expression-precedence.mjs), [basic-expression-operand-save.mjs](../src/rom/basic-expression-operand-save.mjs) | 192 + 144 случая WebMSX: приоритет, сохранение аргумента и подготовка следующего. |
-| `3042–3052, 324E–3256, 325C–3264, 3280–3292` | [basic-single-binary-setup.mjs](../src/rom/basic-single-binary-setup.mjs) | 100 случаев WebMSX: подготовка DAC и ARG для сложения и умножения single, регистры и 16 КБ RAM. Арифметическое ядро пока не перенесено. |
+| `3042–3052, 324E–3256, 325C–3292` | [basic-single-binary-setup.mjs](../src/rom/basic-single-binary-setup.mjs) | 100 случаев подготовки сложения и умножения; дополнительно 40 случаев деления $3265/$3267, регистры и 16 КБ RAM. Две программы деления проверены через RUN; обработка нуля и все числовые границы требуют проверки. |
 | `284A–2889` | [basic-decimal-multiply-loop-body.mjs](../src/rom/basic-decimal-multiply-loop-body.mjs) | 288 сравнений цикла с WebMSX и 2 [сквозных случая](../tests/oracle/basic-synthetic-float-multiply-check.mjs) `1.5*2`; RAM синтетическая, вывод заглушен, остальные варианты не исчерпаны. |
 | `282E–2849, 288A–289E` | [basic-decimal-multiply-loop-setup.mjs](../src/rom/basic-decimal-multiply-loop-setup.mjs), [basic-decimal-double-mantissa.mjs](../src/rom/basic-decimal-double-mantissa.mjs) | 392 и 98 сравнений с WebMSX: подготовка цикла и удвоение BCD-мантиссы; цикл `$284A` перенесён отдельно. |
 | `280C–282D` | [basic-decimal-multiply-mantissa.mjs](../src/rom/basic-decimal-multiply-mantissa.mjs) | 98 сравнений с WebMSX: проверка порядка и подготовка мантиссы; цикл `$282E` перенесён отдельно. |
@@ -568,6 +568,7 @@
 | `4010`, `4028`, `7E4C`, `7E4E` | Данные — [реестр](rom-data.md) | Параметры SYNCHR для адресных аргументов и назначения числа файлов после RST $08 внутри кода. |
 | `4287` | Данные — [реестр](rom-data.md) | Параметр SYNCHR: токен дефиса в диапазоне номеров строк после RST $08 внутри кода. |
 | `4566` | Данные — [реестр](rom-data.md) | Параметр SYNCHR: токен TO в операторе FOR после RST $08 внутри кода. |
+| `48EA`, `4915`, `493E`, `494D`, `49C4`, `49F3` | Данные — [реестр](rom-data.md) | Параметры SYNCHR для ON ERROR, ON GOTO/GOSUB и IF после RST $08 внутри кода. |
 | `46E6–46E7` | Данные — [реестр](rom-data.md) | Пара числовых токенов `1E 10`, используемых обработкой числовой константы. |
 | `4884`, `4ACB` | Данные — [реестр](rom-data.md) | Операнды SYNCHR: токен `=` и закрывающая скобка соответственно. |
 | `73E4` | Данные — [реестр](rom-data.md) | Символ пробела для случая пустой строки PLAY. |
