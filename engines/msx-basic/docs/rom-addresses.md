@@ -147,6 +147,7 @@
 | `5EC5–5F07` | [basic-variable-type-select.mjs](../src/rom/basic-variable-type-select.mjs) | 512 случаев WebMSX: суффиксы, типы по умолчанию и выбор режима поиска; 81 связанный случай разбора имени. Поиск остаётся границей. |
 | `5F08–5F5C` | [basic-variable-search.mjs](../src/rom/basic-variable-search.mjs) | 30 случаев WebMSX: поиск локальных и обычных имён, включая отсутствие; 15 связанных случаев с чтением имени и типа. Обработка результата остаётся границей. |
 | `6246–624F` | [basic-print-using-sign.mjs](../src/rom/basic-print-using-sign.mjs) | 56 сравнений с WebMSX: вывод знака и восстановление регистров; BIOS-вывод остаётся границей. |
+| `6477–64A3` | [basic-erase-array.mjs](../src/rom/basic-erase-array.mjs) | 140 сравнений с WebMSX: удаление массива и сдвиг данных; регистры и вся RAM. Поиск массива и сравнение адресов проверяются отдельно. |
 | `643E–6476` | [basic-swap.mjs](../src/rom/basic-swap.mjs) | 308 сравнений с WebMSX: SWAP, проверка типов и обмен; регистры и вся RAM. Поиск переменных и копирование проверяются отдельно. |
 | `6424–643D` | [basic-cont-tron.mjs](../src/rom/basic-cont-tron.mjs) | 56 сравнений с WebMSX: CONT, ошибка отсутствующего состояния и TRON; регистры и вся RAM. `$6439` также отдельный вход TROFF. |
 | `63E3–6423` | [basic-stop-end.mjs](../src/rom/basic-stop-end.mjs) | 336 сравнений с WebMSX: STOP, END и сохранение состояния для CONT; регистры и вся RAM. Закрытие каналов и вывод остаются границами. |

@@ -1,3 +1,4 @@
+import { stepBasicEraseArray } from './basic-erase-array.mjs';
 import { stepBasicSwap } from './basic-swap.mjs';
 import { stepBasicContTron } from './basic-cont-tron.mjs';
 import { stepBasicStopEnd } from './basic-stop-end.mjs';
@@ -388,6 +389,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x63e3,0x63e6,0x63ea,0x63f3,0x63f4,0x63fe,0x6400,0x6401,0x6405,0x6414,0x6417,0x641a].includes(s.pc))s=stepBasicStopEnd(memory,s);
     else if([0x6424,0x6438].includes(s.pc))s=stepBasicContTron(memory,s);
     else if([0x643e,0x6441,0x6449,0x644e,0x6451,0x6454,0x6457,0x6462,0x646b,0x6472,0x6474].includes(s.pc))s=stepBasicSwap(memory,s);
+    else if([0x6477,0x647f,0x648f,0x6490,0x64a2].includes(s.pc))s=stepBasicEraseArray(memory,s);
     else if(s.pc===0x63a6)s={...s,...popHlAndReturn(memory,s.sp,s.f)};
     else if(s.pc===0x6439){Object.assign(s,traceOff(memory));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if(s.pc===0x314a)s=multiplyBasicUnsigned(memory,s);
