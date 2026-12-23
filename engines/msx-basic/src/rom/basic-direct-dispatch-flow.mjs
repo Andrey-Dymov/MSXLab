@@ -1,3 +1,5 @@
+import { dispatchBasicPrintValue } from './basic-print-value-dispatch.mjs';
+import { continueBasicExpression } from './basic-expression-flow.mjs';
 import { resolveBasicNumericFactor } from './basic-numeric-factor.mjs';
 import { classifyBasicExpressionOperator } from './basic-expression-operator-classify.mjs';
 import { beginBasicExpressionFactor } from './basic-expression-factor-start.mjs';
@@ -54,4 +56,16 @@ export function dispatchBasicDirectNumericExpression(memory, registers, options 
   if(s.pc===0x46b8)s=resolveBasicNumericFactor(memory,s,options);
   if(s.pc===0x4c73)s=classifyBasicExpressionOperator(memory,s);
   return s;
+}
+
+// Continue a numeric expression to an operator execution or other boundary.
+export function dispatchBasicDirectThroughExpression(memory, registers, options = {}) {
+  const s=dispatchBasicDirectNumericExpression(memory,registers,options);
+  return s.pc===0x4c93?continueBasicExpression(memory,s,options):s;
+}
+
+// Pass a completed expression to PRINT's string/number selection.
+export function dispatchBasicDirectToPrintValue(memory, registers, options = {}) {
+  const s=dispatchBasicDirectThroughExpression(memory,registers,options);
+  return s.pc===0x4a4e?dispatchBasicPrintValue(memory,s):s;
 }

@@ -22,6 +22,7 @@
 | `32B7–32D7, 32DD–32F8` | [basic-number-suffix-dispatch.mjs](../src/rom/basic-number-suffix-dispatch.mjs) | 512 случаев WebMSX: точки, суффиксы и показатель степени; дальнейшие ветви остаются открыты. |
 | `331E–3321, 3334–3346` | [basic-number-finish-integer.mjs](../src/rom/basic-number-finish-integer.mjs) | 42 случая WebMSX: завершение целого, границы отрицательного и других типов. |
 | `2EF2–2EFD, 2F08–2F0C, 2F13–2F20` | [basic-numeric-factor.mjs](../src/rom/basic-numeric-factor.mjs) | Копирование числового значения в DAC проверено в составе 240 случаев WebMSX. |
+| `3172–3185, 2FAF–2FB1` | [basic-integer-add.mjs](../src/rom/basic-integer-add.mjs) | 128 случаев WebMSX: сложение целых и граница преобразования при переполнении. |
 | `3293–3294` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024 случая, A/F/HL, регистры и RAM. |
 | `3295–3296` | [register-steps.mjs](../src/rom/register-steps.mjs) | 1024–2048 случаев, регистры и RAM. Переполнение HL пока проверено локально. |
 | `406F–409A, 409E–40A3` | [basic-error-entry.mjs](../src/rom/basic-error-entry.mjs) | 96 случаев WebMSX: регистры, IFF1 и вся RAM до $62F0. Проверен штатный H_ERRO; IFF2, нестандартный хук и перекрытия памяти требуют проверки. |
@@ -78,6 +79,9 @@
 | `4A24–4A4D, 6D57–6D59` | [basic-print-start.mjs](../src/rom/basic-print-start.mjs) | 450 случаев WebMSX: начало PRINT и выбор обработки аргумента; связанный прямой ввод — 40 случаев. |
 | `4C64–4C72, 625E–6266` | [basic-expression-start.mjs](../src/rom/basic-expression-start.mjs), [basic-stack-words-check.mjs](../src/rom/basic-stack-words-check.mjs) | 72 случая WebMSX: начало выражения, проверка стека и H_FRME. |
 | `4DC7–4DDB` | [basic-expression-factor-start.mjs](../src/rom/basic-expression-factor-start.mjs) | 456 случаев WebMSX: выбор числа, переменной или иной ветви; связка с PRINT — 40 случаев. |
+| `4A4E–4A54` | [basic-print-value-dispatch.mjs](../src/rom/basic-print-value-dispatch.mjs) | 28 случаев WebMSX: выбор строкового вывода или форматирования числа. |
+| `4C93–4CE3` | [basic-expression-precedence.mjs](../src/rom/basic-expression-precedence.mjs), [basic-expression-operand-save.mjs](../src/rom/basic-expression-operand-save.mjs) | 192 + 144 случая WebMSX: приоритет, сохранение аргумента и подготовка следующего. |
+| `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4F91–4F96` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
