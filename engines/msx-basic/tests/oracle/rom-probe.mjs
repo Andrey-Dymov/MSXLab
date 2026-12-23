@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 // Runs an isolated WebMSX machine and exercises PAL ROM code through its Z80.
-export async function probeRoutine({ address, values, memoryInput = false, inputRegisters = false, initialFlags = [0], maxCycles = 5000 }) {
+export async function probeRoutine({ address, values, memoryInput = false, inputRegisters = false, initialFlags = [0], maxCycles = 5000, memoryInputXor = 0, completeInstruction = false }) {
   const romPath = process.env.MSX_BASIC_ROM_PATH;
   const enginePath = process.env.MSX_BASIC_WEBMSX_PATH;
   const playwrightPath = process.env.MSX_BASIC_PLAYWRIGHT_PATH;
@@ -26,7 +26,7 @@ export async function probeRoutine({ address, values, memoryInput = false, input
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.waitForFunction(() => !!window.WMSX?.room?.machine?.powerIsOn, { timeout: 30000 });
-    return await page.evaluate(({ address, values, memoryInput, inputRegisters, initialFlags, maxCycles, expected }) => {
+    return await page.evaluate(({ address, values, memoryInput, inputRegisters, initialFlags, maxCycles, memoryInputXor, completeInstruction, expected }) => {
       const machine = WMSX.room.machine;
       machine.userPause(true, false);
       const cpu = machine.eval('cpu');
@@ -38,15 +38,15 @@ export async function probeRoutine({ address, values, memoryInput = false, input
       return values.flatMap(value => initialFlags.map(flags => {
         bus.write(stack, sentinel & 255); bus.write(stack + 1, sentinel >>> 8);
         cpu.reset();
-        bus.write(0xe100, value & 0xff);
+        bus.write(0xe100, (value ^ memoryInputXor) & 0xff);
         const ramBefore = new Uint8Array(0x4000);
         for (let i = 0; i < ramBefore.length; i++) ramBefore[i] = bus.read(0xc000 + i);
         const hl = inputRegisters ? (value & 0xff00) | 0x10 : 0xe100;
         const de = inputRegisters ? ((value & 0xff) << 8) | 0x78 : 0x5678;
         cpu.eval(`PC=${address}; SP=${stack}; HL=${hl}; B=0x12; C=0x34; DE=${de}; IX=0x9abc; IY=0xdef0; A=${value & 0xff}; F=${flags}; IFF1=0; ackINT=false; T=-1;`);
         let count = 0;
-        while (cpu.eval('PC') !== sentinel && count++ < maxCycles) cpu.busClockPulsesZ80(1);
-        if (cpu.eval('PC') !== sentinel) throw new Error(`Routine timed out at $${cpu.eval('PC').toString(16)} for ${value}`);
+        while ((cpu.eval('PC') !== sentinel || (completeInstruction && cpu.eval('T') > 0)) && count++ < maxCycles) cpu.busClockPulsesZ80(1);
+        if (cpu.eval('PC') !== sentinel || (completeInstruction && cpu.eval('T') > 0)) throw new Error(`Routine timed out at $${cpu.eval('PC').toString(16)} for ${value}`);
         const ramChanges = [];
         for (let i = 0; i < ramBefore.length; i++) {
           const after = bus.read(0xc000 + i);
@@ -56,7 +56,7 @@ export async function probeRoutine({ address, values, memoryInput = false, input
           b: cpu.eval('B'), c: cpu.eval('C'), de: cpu.eval('DE'), hl: cpu.eval('HL'),
           ix: cpu.eval('IX'), iy: cpu.eval('IY'), sp: cpu.eval('SP'), ramChanges, cycles: count };
       }));
-    }, { address, values, memoryInput, inputRegisters, initialFlags, maxCycles, expected: Array.from(expectedRom) });
+    }, { address, values, memoryInput, inputRegisters, initialFlags, maxCycles, memoryInputXor, completeInstruction, expected: Array.from(expectedRom) });
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

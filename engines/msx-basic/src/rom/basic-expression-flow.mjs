@@ -71,7 +71,7 @@ import { stepBasicCload } from './basic-cload.mjs';
 import { stepBasicTapeLoad } from './basic-tape-load.mjs';
 import { stepBasicTapeSave } from './basic-tape-save.mjs';
 import { stepBasicDeviceDispatch } from './basic-device-dispatch.mjs';
-import { uppercaseAsciiAt } from './uppercase.mjs';
+import { uppercaseAscii, uppercaseAsciiAt } from './uppercase.mjs';
 import { stepBasicDeviceNameMatch } from './basic-device-name-match.mjs';
 import { stepBasicDeviceNameStart } from './basic-device-name-start.mjs';
 import { stepBasicBinaryLoadSave } from './basic-binary-load-save.mjs';
@@ -523,7 +523,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x6829,0x682a,0x682c,0x682f,0x6832,0x6835,0x6837,0x683a,0x683f,0x6841].includes(s.pc))s=stepBasicStringRepeatArguments(memory,s);
     else if([0x68e3,0x68e6].includes(s.pc))s=stepBasicStringSliceArguments(memory,s);
     else if([0xfeb2,0xfeb7,0xfebc].includes(s.pc)){if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
-    else if(s.pc===0x4ea9){Object.assign(s,uppercaseAsciiAt(memory,s.hl));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
+    else if(s.pc===0x4ea9||s.pc===0x4eaa){Object.assign(s,s.pc===0x4ea9?uppercaseAsciiAt(memory,s.hl):uppercaseAscii(s.a));s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;}
     else if([0x722a,0x722e,0x722f,0x7233,0x7235,0x7239,0x723f,0x7246,0x724a,0x7250,0x7253,0x7256,0x725d,0x7260,0x726d,0x7270,0x727c].includes(s.pc))s=stepBasicTapeChannelIo(memory,s);
     else if([0x71db,0x71e9,0x71f7,0x71fb,0x7200,0x7203,0x7205,0x7210,0x7213,0x7217,0x7225].includes(s.pc))s=stepBasicTapeChannelOpenClose(memory,s);
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
