@@ -24,7 +24,7 @@ special = {
     'INSTR': ('функция', 'basic-string-instr-start.mjs, basic-string-instr-search.mjs, basic-string-instr-loop.mjs', 'rom-addresses.md:355–356', '3451', 'Проверены этапы и 8 полных выражений с WebMSX; остальные случаи отдельно'),
     'STRING$': ('функция', 'basic-string-repeat-arguments.mjs, basic-string-fill.mjs', 'rom-addresses.md:318–319', '3451', 'Проверены этапы и 8 связанных случаев с WebMSX; остальные случаи отдельно'),
     'INKEY$': ('функция', 'basic-inkey.mjs', 'rom-addresses.md:352', '3491', 'Этапы и переходы в BIOS проверены с WebMSX; ввод и возврат BIOS остаются границами'),
-    'POINT': ('функция', 'basic-graphics-point.mjs', 'rom-addresses.md:500', '3478', 'Проверены этапы и 40 случаев с WebMSX; видеовызовы заменены тестовыми ответами'),
+    'POINT': ('функция', 'basic-graphics-point.mjs', 'rom-addresses.md (POINT)', '3478', 'Проверены этапы и 40 случаев с WebMSX; видеовызовы заменены тестовыми ответами'),
     'VARPTR': ('функция', 'basic-varptr.mjs', 'rom-addresses.md:392', '3463', '108 этапов с WebMSX до границ зависимостей; полная цепочка отдельно'),
     'USR': ('вызов функции', 'basic-usr-call.mjs, basic-usr-number.mjs', 'rom-addresses.md:441,443', '3472', 'Подготовка вызова проверена; выполнение машинного кода остаётся границей'),
     'CSRLIN': ('функция', 'basic-time-csrlin.mjs', 'rom-addresses.md:156', '3473', '144 сравнения TIME и CSRLIN до вызываемых процедур; полное выражение отдельно'),
@@ -32,9 +32,9 @@ special = {
     **{k: ('функция вывода', 'basic-print-tab-spc.mjs', 'rom-addresses.md:299', '3477', 'Этапы TAB/SPC проверены; вещественное преобразование остаётся границей') for k in ('TAB(', 'SPC(')},
     'USING': ('синтаксис PRINT', 'basic-print-using-start.mjs', 'rom-addresses.md:377', '3477', 'Начало PRINT USING проверено; дальнейший разбор формата и вывод отдельно'),
     'OFF': ('служебное слово', 'basic-key-traps.mjs, basic-trap-statements.mjs', 'rom-inventory.md:40–41', '3491, 3500', 'Выбор ON/OFF/STOP проверен поэтапно; ввод, устройства и обработка ошибок отдельно'),
-    'STEP': ('служебное слово', 'basic-for-double.mjs, basic-graphics-coordinates.mjs', 'rom-addresses.md:43,45,498; remaining-work-index.md:193', '3468, 3478', 'Циклы с положительным и отрицательным STEP и координаты проверены выборочно; полная точность и края отдельно'),
+    'STEP': ('служебное слово', 'basic-for-double.mjs, basic-graphics-coordinates.mjs', 'rom-addresses.md (STEP); remaining-work-index.md:193', '3468, 3478', 'Циклы с положительным и отрицательным STEP и координаты проверены выборочно; полная точность и края отдельно'),
     'THEN': ('служебное слово', 'basic-if.mjs', 'rom-addresses.md:122', '3465', 'Проверены этапы IF и 16 присваиваний в THEN/ELSE; вложенность, другие условия и полный запуск отдельно'),
-    'TO': ('служебное слово', 'basic-for-frame.mjs', 'rom-data.md; rom-addresses.md:572', '3468', 'Токен TO указан в данных процедуры FOR; проверить полный разбор диапазона, шагов и ошибок'),
+    'TO': ('служебное слово', 'basic-for-frame.mjs', 'rom-data.md; rom-addresses.md (операнд TO)', '3468', 'Токен TO указан в данных процедуры FOR; проверить полный разбор диапазона, шагов и ошибок'),
     **{k: ('функция расширения', 'basic-extension-hooks.mjs', 'remaining-work-index.md:276', '3505', 'Переход к хуку проверен; реализация расширения и результат функции не подтверждены') for k in ('ATTR$', 'DSKI$')},
 }
 

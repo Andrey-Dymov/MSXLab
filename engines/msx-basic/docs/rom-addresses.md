@@ -493,7 +493,8 @@
 | `566C–569E, 67D0–67D2` | [basic-music-start.mjs](../src/rom/basic-music-start.mjs), [basic-string-free-checked.mjs](../src/rom/basic-string-free-checked.mjs) | 120 + 20 случаев этапов и 32 связанных случая WebMSX: тип и дескриптор музыкальной строки, пустая строка и ошибка типа. |
 | `569F–56E7` | [basic-music-dispatch.mjs](../src/rom/basic-music-dispatch.mjs) | 280 случаев этапов и 24 связанных случая WebMSX: поиск музыкальной команды и разбор параметра до вызова обработчика. |
 | `56E8–5718` | [basic-music-character.mjs](../src/rom/basic-music-character.mjs) | 96 случаев WebMSX: чтение и возврат символа музыкальной строки, пробелы и регистр; синтез звука ещё не подключён. |
-| `5719–5759, 5795–579B` | [basic-music-number.mjs](../src/rom/basic-music-number.mjs), [basic-music-negate.mjs](../src/rom/basic-music-negate.mjs) | 400 + 80 случаев этапов и 32 сквозных случая WebMSX: числовые параметры, знак, разделители и переполнение. |
+| `5719–5759` | [basic-music-number.mjs](../src/rom/basic-music-number.mjs) | 400 случаев этапов и 32 связанных случая WebMSX: числовые параметры, знак, разделители и переполнение. |
+| `5795–579B` | [basic-music-negate.mjs](../src/rom/basic-music-negate.mjs) | 80 случаев изменения знака WebMSX; полные музыкальные команды и звучание отдельно. |
 | `575A–5794` | [basic-music-variable.mjs](../src/rom/basic-music-variable.mjs) | 104 случая этапов и 20 сквозных случаев WebMSX: имя переменной и ошибка имени до поиска значения. |
 | `579C–57E4` | [basic-graphics-coordinates.mjs](../src/rom/basic-graphics-coordinates.mjs) | 360 случаев этапов и 16 сквозных случаев WebMSX: абсолютные координаты, STEP, выражения и сохранение позиции. |
 | `57E5–5802` | [basic-graphics-pset.mjs](../src/rom/basic-graphics-pset.mjs) | 96 случаев этапов и 80 сквозных случаев WebMSX: PSET/PRESET до тестовых видеовызовов BIOS. |
