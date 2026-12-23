@@ -155,6 +155,7 @@
 | `6844–6860` | [basic-string-fill.mjs](../src/rom/basic-string-fill.mjs) | 140 проверок этапов и 36 связанных проверок SPACE$ с WebMSX, включая ошибку диапазона. STRING$ дополнительно проверен сквозными сценариями разбора аргументов. |
 | `6861–6899` | [basic-string-slice.mjs](../src/rom/basic-string-slice.mjs) | 336 сравнений этапов и 240 связанных проверок LEFT$/RIGHT$ с WebMSX: текст, регистры и RAM, временные и постоянные дескрипторы. |
 | `689A–68BA` | [basic-string-mid.mjs](../src/rom/basic-string-mid.mjs) | 84 сравнения этапов и 150 связанных случаев MID$ с WebMSX: разная позиция, указанная и пропущенная длина, временные и постоянные строки. |
+| `68BB–68E2` | [basic-string-val.mjs](../src/rom/basic-string-val.mjs) | 112 сравнений этапов VAL с WebMSX: подготовка строки и восстановление символа; связанный разбор числа остаётся границей. |
 | `69E4–69F1` | [basic-string-optional-length.mjs](../src/rom/basic-string-optional-length.mjs) | 64 сравнения этапов и 150 связанных проверок MID$ с WebMSX. |
 | `68E3–68EA` | [basic-string-slice-arguments.mjs](../src/rom/basic-string-slice-arguments.mjs) | 56 сравнений этапов с WebMSX; проверено также в 240 связанных сценариях LEFT$/RIGHT$. |
 | `6557–65B5` | [basic-next-value.mjs](../src/rom/basic-next-value.mjs) | 420 сравнений с WebMSX: числовые ветви NEXT и проверка завершения; регистры и вся RAM. Арифметические процедуры проверяются отдельно. |
