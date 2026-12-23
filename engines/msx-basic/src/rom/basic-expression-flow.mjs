@@ -1,3 +1,4 @@
+import { stepBasicGraphicsPaintLoop } from './basic-graphics-paint-loop.mjs';
 import { stepBasicGraphicsPaintScan } from './basic-graphics-paint-scan.mjs';
 import { stepBasicGraphicsPaintStack } from './basic-graphics-paint-stack.mjs';
 import { stepBasicGraphicsPaintSpan } from './basic-graphics-paint-span.mjs';
@@ -217,6 +218,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x59c5,0x59c8,0x59cd,0x59d3,0x59d7,0x59da,0x59de,0x59e7,0x59ea,0x59f2].includes(s.pc))s=stepBasicGraphicsPaintStart(memory,s);
     else if([0x59f4,0x59f8,0x59ff,0x5a04,0x5a08,0x5a0a,0x5a0d,0x5a1f,0x5a26,0x5a33].includes(s.pc))s=stepBasicGraphicsPaintDirection(memory,s);
     else if([0x5a38,0x5a40,0x5a4a,0x5a5c,0x5a69].includes(s.pc))s=stepBasicGraphicsPaintSpan(memory,s);
+    else if([0x5a71,0x5a7a,0x5a8e,0x5aa2,0x5aa4,0x5aa7,0x5aaf,0x5ab2,0x5abf].includes(s.pc))s=stepBasicGraphicsPaintLoop(memory,s);
     else if([0x5ac2,0x5ace,0x5ad2,0x5ad3].includes(s.pc))s=stepBasicGraphicsPaintStack(memory,s);
     else if([0x5adc,0x5adf,0x5aed,0x5af0,0x5afb,0x5b06].includes(s.pc))s=stepBasicGraphicsPaintScan(memory,s);
     else if([0x593c,0x593f,0x5942,0x5945,0x5948,0x594b,0x594e,0x5953,0x595c,0x595e,0x5970,0x597f,0x5984,0x598a,0x598f,0x5993,0x5997,0x599a,0x599d,0x59b2].includes(s.pc))s=stepBasicGraphicsLineDraw(memory,s);
