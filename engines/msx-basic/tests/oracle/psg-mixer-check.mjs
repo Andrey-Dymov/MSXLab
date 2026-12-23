@@ -17,6 +17,5 @@ try {
   return rows;
  },actions);
  const psg=new PsgRegisters(),memory=new Memory();for(const row of rows){if(row.op==='write'){memory.write(0xf000,0x23);memory.write(0xf001,0xc1);executeBiosPsgWrite(memory,{pc:0x0093,sp:0xf000,hl:0,bc:0,de:row.b,a:row.a,f:0},psg);}else assert.ok(Math.abs(psg.nextSample()-row.sample)<1e-14,'mono mixer sample');assert.deepEqual(psg.toneStates,row.state.tones,`tone state ${row.op}`);assert.deepEqual(psg.noiseState,row.state.noise,`noise state ${row.op}`);}
- const before=psg.noiseState;psg.write(0xa0,8);psg.write(0xa1,0x10);assert.throws(()=>psg.nextSample(),/envelope/);assert.deepEqual(psg.noiseState,before,'unsupported envelope must not advance clock');
  console.log(`PSG BIOS register writes → tone/noise mixer: ${rows.length} transitions matched WebMSX mono samples and phase; no envelope, stereo, browser audio or physical timing`);
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}

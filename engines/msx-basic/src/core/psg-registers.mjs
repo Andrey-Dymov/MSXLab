@@ -1,13 +1,15 @@
 import { PsgToneClock } from './psg-tone-clock.mjs';
 import { PsgNoiseClock } from './psg-noise-clock.mjs';
+import { PsgEnvelopeClock } from './psg-envelope-clock.mjs';
 
-// MSX PSG register-facing state matching the tested WebMSX behavior. This is
-// not an AY audio generator, timer, envelope or complete joystick model.
+// Partial MSX PSG register and mono sample state matching tested WebMSX behavior.
+// Audio scheduling, stereo and full joystick hardware are not implemented.
 export class PsgRegisters {
   #registers = new Uint8Array(16);
   #selected = 0;
   #mixer = 0xff; // WebMSX audio reset, independent of raw R7.
   #noise = new PsgNoiseClock();
+  #envelope = new PsgEnvelopeClock();
   #tones = [new PsgToneClock(), new PsgToneClock(), new PsgToneClock()];
   #readController;
   #onControllerPin8;
@@ -22,15 +24,17 @@ export class PsgRegisters {
   get selected() { return this.#selected; }
   get toneStates() { return this.#tones.map(tone => tone.state); }
   get noiseState() { return this.#noise.state; }
-  // One mono sample at WebMSX PSG cadence. Envelope, stereo and browser audio
-  // are intentionally not implemented; refuse envelope output explicitly.
+  get envelopeState() { return this.#envelope.state; }
+  // One mono sample at WebMSX PSG cadence. Stereo and browser audio are
+  // separate; this is not a claim of cycle-accurate physical AY behaviour.
   nextSample() {
-    if ([8, 9, 10].some(index => this.#registers[index] & 0x10)) throw new Error('PSG envelope output is not implemented');
     const tones = this.nextToneSample();
     const noise = this.#noise.nextSample((this.#mixer & 0x38) !== 0x38);
+    const envelope = this.#envelope.nextSample();
     let sample = 0;
     for (let channel = 0; channel < 3; channel++) {
-      const level = this.#registers[8 + channel] & 15;
+      const amplitude = this.#registers[8 + channel];
+      const level = amplitude & 0x10 ? envelope : amplitude & 15;
       if (!level || (!(this.#mixer & (1 << channel)) && !tones[channel]) || (!(this.#mixer & (8 << channel)) && !noise)) continue;
       sample += Math.pow(2, -(15 - level) / 2) * 0.28;
     }
@@ -59,6 +63,8 @@ export class PsgRegisters {
     }
     if (this.#selected === 6) this.#noise.setPeriod(value & 31);
     if (this.#selected === 7) this.#mixer = value;
+    if (this.#selected === 11 || this.#selected === 12) this.#envelope.setPeriod(this.#registers[11] | (this.#registers[12] << 8));
+    if (this.#selected === 13) this.#envelope.setShape(value & 15);
     if (this.#selected === 15 && this.#onControllerPin8) {
       this.#onControllerPin8(0, (value >>> 4) & 1);
       this.#onControllerPin8(1, (value >>> 5) & 1);
