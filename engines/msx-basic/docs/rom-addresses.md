@@ -144,6 +144,8 @@
 | `5EA4–5EC4` | [basic-variable-name-scan.mjs](../src/rom/basic-variable-name-scan.mjs) | 81 случай WebMSX: граница H_PTRG, имя, цифры и неверные имена; определение типа соединено; поиск остаётся границей. |
 | `5EC5–5F07` | [basic-variable-type-select.mjs](../src/rom/basic-variable-type-select.mjs) | 512 случаев WebMSX: суффиксы, типы по умолчанию и выбор режима поиска; 81 связанный случай разбора имени. Поиск остаётся границей. |
 | `5F08–5F5C` | [basic-variable-search.mjs](../src/rom/basic-variable-search.mjs) | 30 случаев WebMSX: поиск локальных и обычных имён, включая отсутствие; 15 связанных случаев с чтением имени и типа. Обработка результата остаётся границей. |
+| `6246–624F` | [basic-print-using-sign.mjs](../src/rom/basic-print-using-sign.mjs) | 56 сравнений с WebMSX: вывод знака и восстановление регистров; BIOS-вывод остаётся границей. |
+| `6275–6285` | [basic-memory-error.mjs](../src/rom/basic-memory-error.mjs) | 56 сравнений с WebMSX: подготовка ошибки нехватки памяти и стек; восстановление ссылок остаётся границей. |
 | `6209–6245` | [basic-print-using-string.mjs](../src/rom/basic-print-using-string.mjs) | 308 сравнений с WebMSX: строковые поля и дополнение пробелами; регистры и вся RAM. Операции строк и вывода остаются границами. |
 | `61CC–6208` | [basic-print-using-finish.mjs](../src/rom/basic-print-using-finish.mjs) | 308 сравнений с WebMSX: следующий аргумент, конец формата и освобождение строки; регистры и вся RAM. Вызовы вывода остаются границами. |
 | `6192–61CB` | [basic-print-using-number.mjs](../src/rom/basic-print-using-number.mjs) | 140 сравнений с WebMSX: знак и подготовка числового значения; регистры и вся RAM. Преобразование в текст и вывод остаются границами. |
