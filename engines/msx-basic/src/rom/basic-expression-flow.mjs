@@ -1,4 +1,5 @@
 import { prepareBasicDecimalMultiplyMantissa } from './basic-decimal-multiply-mantissa.mjs';
+import { parseBasicRadixNumber } from './basic-radix-number.mjs';
 import { beginBasicDecimalMultiply } from './basic-decimal-multiply-start.mjs';
 import { beginBasicDecimalAdditionFromPointer } from './basic-decimal-add-arg.mjs';
 import { stepBasicResume } from './basic-resume.mjs';
@@ -494,6 +495,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x4f57||s.pc===0x4f61)s=stepBasicComparisonResult(memory,s);
     else if([0x4f63,0x4f68,0x4f6b,0x4f75].includes(s.pc))s=stepBasicLogicalNot(memory,s);
     else if([0x4cfd,0x4d01,0x4cdd].includes(s.pc))s=prepareBasicLogicalOperand(memory,s);
+    else if(s.pc===0x4eb8)s=parseBasicRadixNumber(memory,s,options);
     else if(s.pc===0x2f8a)s=beginBasicToInteger(memory,s);
     else if([0x2f92,0x2f95,0x305d,0x30ba].includes(s.pc))s=beginBasicRealToInteger(memory,s);
     else if([0x3074,0x30b3,0x30b6].includes(s.pc))s=convertBasicRealIntegerDigits(memory,s);
