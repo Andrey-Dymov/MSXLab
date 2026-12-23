@@ -313,3 +313,35 @@
 | `$52FB–$530B`, флаги | [decode-flags.mjs](../../src/rom/decode-flags.mjs), [flag-tails.mjs](../../src/rom/flag-tails.mjs); 1024 случая для `$52FB–$5304` | Вся RAM и пересечение стека не сверены: [#3456](http://localhost:8080/work_packages/3456) |
 
 `$5013/$503D/$5064/$50A0/$50A6/$50F2/$51A2` — параметры SYNCHR, не самостоятельные процедуры. Проверки реального BIOS могли воспроизводить его состояния в JS; они не подтверждают произвольные устройства или машинный код.
+
+## Сверка LIST, DELETE, PEEK/POKE и RENUM `$5300–$55FF`
+
+Сопоставлены листинг, [разборы `$5000–$5FFF`](completion-5000.md), реестры и имеющиеся свидетельства. Проверки в этом пакете не перезапускались; группы содержат внутренние, пересекающиеся входы.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$52FB–$530B`, флаги | [decode-flags.mjs](../../src/rom/decode-flags.mjs), [flag-tails.mjs](../../src/rom/flag-tails.mjs), 1024 случая для `$52FB–$5304` | Остальные входы, RAM и стек: [#3456](http://localhost:8080/work_packages/3456) |
+| `$530C–$5335`, токен LIST | [basic-list-token-start.mjs](../../src/rom/basic-list-token-start.mjs), часть 250 случаев | H_BUFL, буфер и вывод: [#3456](http://localhost:8080/work_packages/3456) |
+| `$5336–$5360`, поиск токена | [basic-list-token-lookup.mjs](../../src/rom/basic-list-token-lookup.mjs), 64 случая | Произвольные таблицы, память и вывод: [#3456](http://localhost:8080/work_packages/3456) |
+| `$5361–$537D`, начало числа | [basic-list-number-start.mjs](../../src/rom/basic-list-number-start.mjs), 90 этапов | CHRGTR и преобразования остаются границами: [#3456](http://localhost:8080/work_packages/3456) |
+| `$537E–$53E1`, вывод числа | [basic-list-number-output.mjs](../../src/rom/basic-list-number-output.mjs), 180 этапов и 180 перекрытий | Крайние числа и полный LIST: [#3456](http://localhost:8080/work_packages/3456) |
+| `$53E2–$5404`, DELETE | [basic-delete-start.mjs](../../src/rom/basic-delete-start.mjs), поэтапные и 48 граничных случаев | Подготовленная RAM, OUTDO/ISFLIO заглушены; ошибки и устройства: [#3459](http://localhost:8080/work_packages/3459) |
+| `$5405–$541B`, удаление строки | [basic-program-line-remove.mjs](../../src/rom/basic-program-line-remove.mjs), 140 случаев | Перекрытия, слоты и IRQ: [#3459](http://localhost:8080/work_packages/3459) |
+| `$541C–$5438`, PEEK/POKE | [basic-peek-poke.mjs](../../src/rom/basic-peek-poke.mjs), 144 случая, 6 POKE и 8 проверок шины | Ошибки, расширенные слоты и IRQ: [#3472](http://localhost:8080/work_packages/3472) |
+| `$5439–$5467`, преобразование адреса | [basic-address-conversion.mjs](../../src/rom/basic-address-conversion.mjs), 150 граничных и связанные PRINT PEEK | H_FRQI, округление, ошибки и слоты: [#3472](http://localhost:8080/work_packages/3472) |
+| `$5468–$5495`, аргументы RENUM | [basic-renum-arguments.mjs](../../src/rom/basic-renum-arguments.mjs), 168 этапов | Ошибки и внешние вызовы: [#3459](http://localhost:8080/work_packages/3459) |
+| `$5496–$54AE`, диапазон RENUM | [basic-renum-range.mjs](../../src/rom/basic-renum-range.mjs), 36 случаев | Нестандартные связи строк: [#3459](http://localhost:8080/work_packages/3459) |
+| `$54AF–$54E9`, переписывание RENUM | [basic-renum-rewrite.mjs](../../src/rom/basic-renum-rewrite.mjs), этапные и связанные случаи | Полный RENUM, ошибки и переполнение: [#3459](http://localhost:8080/work_packages/3459) |
+| `$54EA–$54F0`, подготовка указателя | [basic-line-pointer-prepare.mjs](../../src/rom/basic-line-pointer-prepare.mjs), 512 случаев | Хуки и память: [#3459](http://localhost:8080/work_packages/3459) |
+| `$54F1–$5516`, сканирование | [basic-line-pointer-scan.mjs](../../src/rom/basic-line-pointer-scan.mjs), 112 этапов | Хуки, IRQ и перекрывающиеся входы: [#3459](http://localhost:8080/work_packages/3459) |
+| `$5517–$5554`, номер в указатель | [basic-line-number-to-pointer.mjs](../../src/rom/basic-line-number-to-pointer.mjs), 160 этапов, 12 сквозных и 28 отсутствующих ссылок | Вывод, слоты и хуки: [#3459](http://localhost:8080/work_packages/3459) |
+| `$5555–$5559`, `$556A–$5582`, замена | [basic-line-pointer-replace.mjs](../../src/rom/basic-line-pointer-replace.mjs), 72 этапа и 9 сквозных | Указатели, ROM и полный RENUM: [#3459](http://localhost:8080/work_packages/3459) |
+| `$555A–$5569`, сообщение | [Данные ROM](../rom-data.md), байты проверены | Холодная загрузка и косвенный доступ; не процедура |
+| `$5583–$558B`, запись токена | [store-token.mjs](../../src/rom/store-token.mjs), часть 2048 сравнений | Слоты, IRQ и стек: [#3445](http://localhost:8080/work_packages/3445) |
+| `$558C–$5596`, SYNCHR | [basic-syntax-character.mjs](../../src/rom/basic-syntax-character.mjs), 72 сравнения | H_CHRG и память: [#3463](http://localhost:8080/work_packages/3463) |
+| `$5597–$55A6`, тип значения | [value-type.mjs](../../src/rom/value-type.mjs), 2048 общих сравнений | Недокументированные флаги Z80 и IRQ: [#3531](http://localhost:8080/work_packages/3531) |
+| `$55A7–$55DA`, имя CALL | [basic-call-name.mjs](../../src/rom/basic-call-name.mjs), 96 этапов | Перекрытия, слоты и хуки: [#3445](http://localhost:8080/work_packages/3445) |
+| `$55DB–$55F7`, обработчик CALL | [basic-call-handler.mjs](../../src/rom/basic-call-handler.mjs), этапные и связанные случаи | RDSLT/CALSLT заглушены, реальные расширения и IRQ: [#3445](http://localhost:8080/work_packages/3445) |
+| `$55F8–$561C`, имя устройства | [basic-device-name.mjs](../../src/rom/basic-device-name.mjs), 56 этапов | Расширения, изменяемые данные и перекрытия: [#3439](http://localhost:8080/work_packages/3439) |
+
+`$5428` — параметр SYNCHR, не процедура. Отдельная карточка RENUM поиском не найдена; связь с планом редактирования строк ещё требует уточнения без создания дубля.
