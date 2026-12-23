@@ -30,7 +30,7 @@ try {
     const cpu = machine.eval('cpu'), bus = machine.eval('bus');
     for(let address=0x4279;address<=0x42b1;address++)if(bus.read(address)!==expected[address])throw new Error('Different mapped ROM');
     const results=[];
-    for (const target of [999]) for(const flags of [0,1,0x40,0xff]) {
+    for (const target of [1,9,21,299,301,999,65529]) for(const flags of [0,1,0x40,0xff]) {
       const lines=[10,20,300],input=[],stack=0xf000,base=0xe000;bus.write(stack,0x23);bus.write(stack+1,0xc1);bus.write(0xf676,0);bus.write(0xf677,0xe0);for(const hook of [0xff48,0xff98,0xff9d,0xfee9])bus.write(hook,0xc9);bus.write(0xf6a9,0);bus.write(0xf661,0);bus.write(0xf416,0);bus.write(0xf678,0x7a);bus.write(0xf679,0xf6);bus.write(0xf69b,0);bus.write(0xf69c,0xe5);
       const body=target===0?[0xa6,0x89,0x0e,0,0]:[0x89,0x0e,target&255,target>>8];let addr=base;
       for(let i=0;i<lines.length;i++){const text=i===0?body:[0x81],next=addr+4+text.length+1;bus.write(addr,next&255);bus.write(addr+1,next>>8);bus.write(addr+2,lines[i]&255);bus.write(addr+3,lines[i]>>8);for(let j=0;j<text.length;j++)bus.write(addr+4+j,text[j]);bus.write(next-1,0);addr=next;}
@@ -46,7 +46,7 @@ try {
   }, {expected:Array.from(rom)});
   assert.ok(rows.every(row=>row.pc===0x411e), "RENUM did not finish");
   for(const row of rows){const ram=Uint8Array.from(row.before);for(const change of row.changes)ram[change.address-0xc000]=change.value;const pos=0xe005+(row.target===0?1:0)-0xc000;assert.equal(ram[pos],0x0e);assert.equal(ram[pos+1]|(ram[pos+2]<<8),row.target===300?30:row.target);}
-  for(const row of rows)assert.equal(String.fromCharCode(...row.emitted),"Undefined line 999 in 10");
+  for(const row of rows)assert.equal(String.fromCharCode(...row.emitted),`Undefined line ${row.target} in 10`);
   for (const row of rows) {
     const memory=new Memory();memory.buffer(0,0x8000).set(rom);memory.buffer(0xc000,0x4000).set(row.before);
     let actual=continueBasicExpression(memory,{pc:0x5468,a:row.input[0]??0,f:row.input.length?row.flags:(row.flags|0x40),bc:0x1234,hl:0xe100,de:0x5678,sp:0xf000});
