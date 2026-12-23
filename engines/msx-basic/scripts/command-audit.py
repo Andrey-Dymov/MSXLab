@@ -188,7 +188,8 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     elif keyword in {'ABS','ATN','COS','EXP','FIX','INT','LOG','RND','SGN','SQR','SIN','TAN'} and not names:
         status = 'Прямой вход ограниченного runtime: BoundaryError; полная программа и WebMSX не проверены'
         if keyword == 'SIN':
-            status = 'В WebMSX прямые SIN(0), SIN(1), SIN(-1) с подготовленным состоянием вернулись; JS PRINT SIN(1) останавливается на $29AC; сравнение отдельно'
+            status = 'WebMSX: токенизированный PRINT SIN(1) дошёл до $29AC; прямые SIN(0), SIN(1), SIN(-1) вернулись. JS останавливается на $29AC; сквозной вывод и сравнение отдельно'
+            evidence += ' / sin-webmsx-trace.md; tools/probe-sin-program-webmsx.mjs: вход $29AC; tools/probe-sin-webmsx.mjs: прямые вызовы'
     elif 'basic-extension-hooks.mjs' in names and 0x7c16 <= address <= 0x7c70 and (address - 0x7c16) % 5 == 0:
         status = 'Общий диспетчер расширений; реальный хук и результат команды не подтверждены'
     elif keyword == 'TROFF' and 'trace-off.mjs' in names:
