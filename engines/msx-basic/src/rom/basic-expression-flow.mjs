@@ -1,4 +1,5 @@
 import { stepBasicProgramEndErrorEntry } from './basic-program-end-error-entry.mjs';
+import { stepBasicIntegerSubtract } from './basic-integer-subtract.mjs';
 import { stepBasicOnGoto } from './basic-on-goto.mjs';
 import { trimBasicLineEnd } from './trim-basic-line-end.mjs';
 import { stepBasicIf } from './basic-if.mjs';
@@ -643,7 +644,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x4c73||s.pc===0x4c76)s=classifyBasicExpressionOperator(memory,s);
     else if(s.pc===0x4c93)s=selectBasicExpressionPrecedence(memory,s);
     else if(s.pc===0x4d22)s=dispatchBasicNumericOperation(memory,s);
-    else if(s.pc===0x3172)s=addBasicIntegers(memory,s);
+    else if([0x3167,0x316e].includes(s.pc))s=stepBasicIntegerSubtract(memory,s);
+    else if(s.pc===0x3172||s.pc===0x3175)s=addBasicIntegers(memory,s);
     else if(s.pc===0x4ca9||s.pc===0x4cb3)s=saveBasicExpressionOperand(memory,s);
     else return s;
   }
