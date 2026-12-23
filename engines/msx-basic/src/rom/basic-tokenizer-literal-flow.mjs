@@ -1,3 +1,4 @@
+import { convertBasicNumberOverflow } from './basic-number-overflow-convert.mjs';
 import { stepBasicNumberRealFinish } from './basic-number-real-finish.mjs';
 import { compareBasicSingle } from './basic-single-compare.mjs';
 import { negateBasicNumber } from './basic-number-negate.mjs';
@@ -69,6 +70,7 @@ export function tokenizeBasicLiteralFlow(memory, registers, options = {}) {
     else if(s.pc===0x3042)s=prepareBasicSingleBinary(memory,s);
     else if(s.pc===0x2fb2)s=beginBasicToSingle(memory,s);
     else if([0x2fc8,0x2fcb,0x2fcc].includes(s.pc))s=convertBasicIntegerToSingle(memory,s,options);
+    else if(s.pc===0x33ce)s=convertBasicNumberOverflow(memory,s);
     else if(s.pc===0x33d1)s=appendBasicRealDigit(memory,s);
     else if(s.pc===0x32b7)s=dispatchBasicNumberSuffix(memory,s,options);
     else if([0x331e,0x3334,0x3339].includes(s.pc))s=finishBasicIntegerNumber(memory,s);
