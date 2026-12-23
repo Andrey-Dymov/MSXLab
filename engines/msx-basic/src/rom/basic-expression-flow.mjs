@@ -1,3 +1,5 @@
+import { stepBasicDecimalMultiplyLoopSetup } from './basic-decimal-multiply-loop-setup.mjs';
+import { doubleBasicDecimalMantissa } from './basic-decimal-double-mantissa.mjs';
 import { prepareBasicDecimalMultiplyMantissa } from './basic-decimal-multiply-mantissa.mjs';
 import { parseBasicRadixNumber } from './basic-radix-number.mjs';
 import { beginBasicDecimalMultiply } from './basic-decimal-multiply-start.mjs';
@@ -361,6 +363,8 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if(s.pc===0x26d3||s.pc===0x26f7)s=selectBasicDecimalAddition(memory,s);
     else if([0x26e6,0x26f3].includes(s.pc))s=finishBasicDecimalMantissaAdd(memory,s);
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
+    else if([0x282e,0x2831,0x2841,0x2845].includes(s.pc))s=stepBasicDecimalMultiplyLoopSetup(memory,s);
+    else if(s.pc===0x288a)s=doubleBasicDecimalMantissa(memory,s);
     else if(s.pc===0x280c)s=prepareBasicDecimalMultiplyMantissa(memory,s);
     else if(s.pc===0x27e6)s=beginBasicDecimalMultiply(memory,s);
     else if(s.pc===0x2697)s=beginBasicDecimalAdditionFromPointer(memory,s);
