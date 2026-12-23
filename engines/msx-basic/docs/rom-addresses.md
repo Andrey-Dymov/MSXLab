@@ -142,6 +142,7 @@
 | `2EB1–2EBD` | [basic-numeric-conversion-bridge.mjs](../src/rom/basic-numeric-conversion-bridge.mjs) | 240 случаев WebMSX: помещение DAC в стек, копирование и выбор преобразования типов; регистры и 16 КБ RAM. |
 | `4F78–4F90, 4F97–4F9A, 4FA1–4FA4, 4FAB–4FB2` | [basic-logical-operation-dispatch.mjs](../src/rom/basic-logical-operation-dispatch.mjs) | 160 случаев WebMSX: выбор логических операций и преобразования, регистры и 16 КБ RAM. Ядра соединены; PRINT ERL AND/OR/XOR/EQV/IMP 1 проверен в 20 сквозных случаях. |
 | `4CFD–4D07` | [basic-logical-operand-setup.mjs](../src/rom/basic-logical-operand-setup.mjs) | 60 случаев WebMSX: подготовка логического операнда; четыре сквозных PRINT ERL AND 1 с BIOS. |
+| `4F63–4F77` | [basic-logical-not.mjs](../src/rom/basic-logical-not.mjs) | 80 случаев WebMSX: NOT, стек и регистры; четыре сквозных PRINT NOT ERL с BIOS. |
 | `4D79–4D86, 4D9A–4DA3` | [basic-single-operation-dispatch.mjs](../src/rom/basic-single-operation-dispatch.mjs) | 48 случаев WebMSX: выбор операции single, стек, регистры и 16 КБ RAM; само выполнение операции остаётся границей. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |

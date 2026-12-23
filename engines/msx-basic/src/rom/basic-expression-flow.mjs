@@ -1,4 +1,5 @@
 import { convertBasicIntegerToSingle } from './basic-integer-to-single.mjs';
+import { stepBasicLogicalNot } from './basic-logical-not.mjs';
 import { prepareBasicLogicalOperand } from './basic-logical-operand-setup.mjs';
 import { beginBasicToInteger } from './basic-to-integer-start.mjs';
 import { beginBasicRealToInteger } from './basic-real-to-integer-start.mjs';
@@ -67,6 +68,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x27a3,0x27db,0x27de].includes(s.pc))s=shiftBasicDecimalRight(memory,s);
     else if(s.pc===0x269a)s=beginBasicDecimalAddition(memory,s);
     else if([0x324e,0x325c,0x3280,0x3042,0x304f].includes(s.pc))s=prepareBasicSingleBinary(memory,s);
+    else if([0x4f63,0x4f68,0x4f6b,0x4f75].includes(s.pc))s=stepBasicLogicalNot(memory,s);
     else if([0x4cfd,0x4d01,0x4cdd].includes(s.pc))s=prepareBasicLogicalOperand(memory,s);
     else if(s.pc===0x2f8a)s=beginBasicToInteger(memory,s);
     else if([0x2f92,0x2f95,0x305d,0x30ba].includes(s.pc))s=beginBasicRealToInteger(memory,s);
