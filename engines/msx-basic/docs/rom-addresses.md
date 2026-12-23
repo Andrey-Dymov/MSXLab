@@ -58,7 +58,7 @@
 | `6A9E–6AA9, 6BDA–6BE6, 6CEA–6CF2` | [basic-channel-extra.mjs](../src/rom/basic-channel-extra.mjs) | 210 сравнений вспомогательных этапов каналов с WebMSX; разбор, поиск буфера и очистка остаются границами. |
 | `6D55–6D78` | [basic-channel-redirection.mjs](../src/rom/basic-channel-redirection.mjs) | 216 сравнений выбора режима канала с WebMSX; разбор и фактическое переключение остаются границами. |
 | `49AA–49E4` | [basic-error-auto.mjs](../src/rom/basic-error-auto.mjs) | 480 сравнений ERROR/AUTO с WebMSX; разбор чисел и обработка ошибок остаются границами. |
-| `6787–67C6` | [basic-string-concat.mjs](../src/rom/basic-string-concat.mjs) | 432 сравнения этапов сложения строк и 48 [связанных случаев](../tests/oracle/basic-string-concat-copy-flow-check.mjs) копирования по дескриптору с WebMSX; вычисление, выделение и освобождение остаются границами. |
+| `6787–67C6` | [basic-string-concat.mjs](../src/rom/basic-string-concat.mjs) | 432 сравнения этапов, 48 [случаев копирования](../tests/oracle/basic-string-concat-copy-flow-check.mjs) и 32 [связанных случая](../tests/oracle/basic-string-concat-full-flow-check.mjs) от готовых операндов до размещения дескриптора. Вычисление операндов и завершающее размещение дескриптора отдельно не проверены. |
 | `490D–495C` | [basic-on-goto.mjs](../src/rom/basic-on-goto.mjs) | 360 сравнений ON GOTO/GOSUB и подготовки событий с WebMSX; поиск строки и установка событий остаются границами. |
 | `495D–49A9` | [basic-resume.mjs](../src/rom/basic-resume.mjs) | 540 сравнений RESUME с WebMSX; разбор, GOTO и пропуск оператора остаются границами. |
 | `4B4D–4B6B` | [basic-input-retry.mjs](../src/rom/basic-input-retry.mjs) | 180 сравнений повтора INPUT с WebMSX; хук, вывод и перенаправление ввода остаются границами. |
