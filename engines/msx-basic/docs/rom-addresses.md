@@ -217,6 +217,7 @@
 | `575A–5794` | [basic-music-variable.mjs](../src/rom/basic-music-variable.mjs) | 104 случая этапов и 20 сквозных случаев WebMSX: имя переменной и ошибка имени до поиска значения. |
 | `579C–57E4` | [basic-graphics-coordinates.mjs](../src/rom/basic-graphics-coordinates.mjs) | 360 случаев этапов и 16 сквозных случаев WebMSX: абсолютные координаты, STEP, выражения и сохранение позиции. |
 | `57E5–5802` | [basic-graphics-pset.mjs](../src/rom/basic-graphics-pset.mjs) | 96 случаев этапов и 80 сквозных случаев WebMSX: PSET/PRESET до тестовых видеовызовов BIOS. |
+| `5803–584C` | [basic-graphics-point.mjs](../src/rom/basic-graphics-point.mjs) | 120 случаев этапов и 40 сквозных случаев WebMSX: POINT, границы экрана и сохранение позиции; видеовызовы заменены тестовыми ответами. |
 | `584D–5870, 59BC–59C4` | [basic-graphics-colour.mjs](../src/rom/basic-graphics-colour.mjs) | 192 случая WebMSX: режим экрана, выбор цвета и граница SETATR. |
 | `7E1A–7E29` | [basic-expansion-slot-read.mjs](../src/rom/basic-expansion-slot-read.mjs) | 48 случаев WebMSX: подготовка RDSLT и обработка байта; BIOS остаётся внешней границей. |
 | `7E2A–7E4A` | [basic-expansion-slot-address.mjs](../src/rom/basic-expansion-slot-address.mjs) | 112 случаев WebMSX: номер и страница слота, в том числе расширенные слоты. 48 сквозных CALL проверены до RDSLT. |

@@ -65,6 +65,7 @@ import { negateBasicMusicNumber } from './basic-music-negate.mjs';
 import { stepBasicMusicVariable } from './basic-music-variable.mjs';
 import { stepBasicGraphicsCoordinates } from './basic-graphics-coordinates.mjs';
 import { stepBasicPset } from './basic-graphics-pset.mjs';
+import { stepBasicPoint } from './basic-graphics-point.mjs';
 import { stepBasicGraphicsColour } from './basic-graphics-colour.mjs';
 import { stepBasicByteOperand } from './basic-byte-operand.mjs';
 import { isUppercaseAscii } from './is-uppercase.mjs';
@@ -196,6 +197,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x7e1a,0x7e1d,0x7e1e,0x7e24].includes(s.pc))s=readBasicExpansionSlot(memory,s);
     else if([0x7e2a,0x7e2d].includes(s.pc))s=mapBasicExpansionSlot(memory,s);
     else if([0x584d,0x5850,0x5856,0x5858,0x585c,0x5863,0x5868,0x59bc].includes(s.pc))s=stepBasicGraphicsColour(memory,s);
+    else if([0x5803,0x5804,0x5808,0x581f,0x5823,0x582b,0x582e,0x5831,0x5834,0x584b].includes(s.pc))s=stepBasicPoint(memory,s);
     else if([0x57e5,0x57ea,0x57ed,0x57f1,0x57f5,0x57f9,0x57fe,0x5801].includes(s.pc))s=stepBasicPset(memory,s);
     else if([0x579c,0x57a2,0x57ab,0x57b2,0x57b4,0x57b7,0x57ba,0x57bd,0x57bf,0x57c1].includes(s.pc))s=stepBasicGraphicsCoordinates(memory,s);
     else if([0x575a,0x575d,0x5766,0x5768,0x5771,0x5773,0x5776,0x577a,0x577d,0x5780,0x5782,0x5785,0x5792].includes(s.pc))s=stepBasicMusicVariable(memory,s);
