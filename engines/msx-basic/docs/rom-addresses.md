@@ -69,6 +69,7 @@
 | `0C4D–0C55` | [bios-keyint-status.mjs](../src/core/bios-keyint-status.mjs) | Выбор ветви IRQ по статусу VDP; 18 сравнений при внешнем чтении статуса. |
 | `0C56–0C72` | [bios-keyint-timer.mjs](../src/core/bios-keyint-timer.mjs) | Статус VDP, событие спрайтов и интервальный таймер; 60 сравнений с отключённым повторным IRQ. |
 | `0C73–0C8F` | [bios-play-dispatch.mjs](../src/core/bios-play-dispatch.mjs) | Выбор музыкальных каналов в IRQ; 384 отдельных и 32 связанных сравнения. |
+| `0C90–0C98` | [bios-keyint-scan-counter.mjs](../src/core/bios-keyint-scan-counter.mjs) | Счётчик опроса клавиатуры; 35 сравнений с WebMSX, собственный опрос ещё не завершён. |
 | `0D02–0D11` | [bios-keyint-return.mjs](../src/core/bios-keyint-return.mjs) | Восстановление регистров и возврат IRQ; 27 связанных сравнений с внешним статусом. |
 | `1166–11AF` | [bios-play-packet-body.mjs](../src/core/bios-play-packet-body.mjs) | Обработка музыкального пакета; 432 сравнения до вызовов очереди или PSG. |
 | `113B–1149` | [bios-play-voice-tick.mjs](../src/core/bios-play-voice-tick.mjs) | Обновление счётчика голоса; [проверка WebMSX](../tests/oracle/bios-play-voice-tick-check.mjs). |
