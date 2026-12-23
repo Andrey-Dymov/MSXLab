@@ -6,7 +6,9 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-asm = (root / '.local/reference/basic1.asm.txt').read_text().splitlines()
+asm_sources = {name: (root / f'.local/reference/{name}.asm.txt').read_text().splitlines()
+               for name in ('basic1', 'basic2')}
+asm = asm_sources['basic1']
 labels = {}
 for i, line in enumerate(asm):
     m = re.match(r'^([CJIN][0-9A-F]{4}):\s*(.*)', line)
@@ -26,7 +28,7 @@ if len(entries) != 50:
     raise SystemExit(f'Expected 50 uncatalogued labels, got {len(entries)}; reassess scope')
 
 writer = csv.writer(sys.stdout, lineterminator='\n')
-writer.writerow(['адрес','источник','первый_блок_переходы','javascript','webmsx','открытая_задача','остаток'])
+writer.writerow(['адрес','источник','первый_блок_переходы','ссылки_по_имени_в_листинге','javascript','webmsx','открытая_задача','остаток'])
 for label, url in entries:
     index = labels[label]
     block = [asm[index].split(':', 1)[1]]
@@ -40,6 +42,15 @@ for label, url in entries:
         m = re.match(r'(CALL|JP|JR|RST)\s+(.+)', code, re.I)
         if m:
             transfers.append(f'{m.group(1).upper()} {m.group(2).strip()}')
+    refs = []
+    for name, lines in asm_sources.items():
+        for number, line in enumerate(lines, 1):
+            code = line.split(';', 1)[0].strip()
+            if re.match(r'^(PUBLIC|EXTERN)\b', code, re.I):
+                continue
+            code = re.sub(r'^[A-Za-z_][\w]*:\s*', '', code)
+            if re.search(r'(?<![A-Za-z0-9_])' + re.escape(label) + r'(?![A-Za-z0-9_])', code, re.I):
+                refs.append(f'{name}:{number} {code}')
     addr = int(label[1:], 16)
     if addr <= 0x2bdf:
         task = 3452 if addr == 0x2bdf else 3449
@@ -51,6 +62,7 @@ for label, url in entries:
         task = 3449 if addr in (0x37c8, 0x37d7, 0x383f) else 3453
     web = ('Выборочные прямые 0/1/−1 и вход из подготовленной строки: sin-webmsx-trace.md' if label == 'C29AC' else 'Не установлено')
     writer.writerow([f'${addr:04X}',url, '; '.join(transfers) or 'В первом блоке не найдено; продолжение не проверено',
+        '; '.join(refs) or 'По имени не найдено; числовые и косвенные ссылки не исключены',
         'Не найдена зарегистрированная адресная связь; семантическая реализация не исключена',web,
         f'http://localhost:8080/work_packages/{task}; http://localhost:8080/work_packages/3446',
         'Установить границы и остальные вызовы, найти JS и проверки либо зафиксировать отсутствующее; сравнить поведение и ошибки с WebMSX'])
