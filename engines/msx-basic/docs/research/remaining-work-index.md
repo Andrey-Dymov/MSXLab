@@ -220,3 +220,31 @@
 | `$48E4–$490C`, ON ERROR | [basic-on-error.mjs](../../src/rom/basic-on-error.mjs), 360 этапов, 12 выключений и 36 поисков | Полный обработчик, стек и хуки: [#3469](http://localhost:8080/work_packages/3469) |
 
 `$4884` и `$48EA` — параметры SYNCHR. Проверки программ использовали подготовленные состояния и частичные заглушки BIOS; они не подтверждают полную совместимость.
+
+
+## Сверка условных переходов, печати и ввода `$4900–$4BFF`
+
+Сопоставлены листинг, [разбор `$4900`](accept-4900.md), [разбор `$4A00`](accept-4a00.md), [разбор `$4B00`](accept-4b00.md), реестры и имеющиеся свидетельства. Проверки сейчас не перезапускались; группы содержат внутренние, пересекающиеся входы.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$48E4–$490C`, ON ERROR | [basic-on-error.mjs](../../src/rom/basic-on-error.mjs), 360 этапов, 12 нулевых и 36 поисков | Полный цикл ошибки и хуки: [#3469](http://localhost:8080/work_packages/3469) |
+| `$490D–$495C`, ON GOTO/GOSUB | [basic-on-goto.mjs](../../src/rom/basic-on-goto.mjs), 360 этапов, 48 и 56 связанных случаев | Индекс уже вычислен, исполнение цели и события не проверены: [#3465](http://localhost:8080/work_packages/3465) |
+| `$495D–$49A9`, RESUME | [basic-resume.mjs](../../src/rom/basic-resume.mjs), 540 этапов и 6 программ RESUME NEXT | Состояния, ошибки, хуки и очистка вывода: [#3469](http://localhost:8080/work_packages/3469) |
+| `$49AA–$49E4`, ERROR/AUTO | [basic-error-auto.mjs](../../src/rom/basic-error-auto.mjs), 480 этапов | Полная цепочка и последующий ввод AUTO: [#3469](http://localhost:8080/work_packages/3469) |
+| `$49E5–$4A23`, IF/ELSE | [basic-if.mjs](../../src/rom/basic-if.mjs), 210 этапов и 36 связанных случаев | Вложенность, типы, хуки и принтер: [#3465](http://localhost:8080/work_packages/3465) |
+| `$4A24–$4A4D`, начало PRINT | [basic-print-start.mjs](../../src/rom/basic-print-start.mjs), 450 этапов, 450 проверок диспетчера и 40 прямого ввода | Файловые устройства и ошибки каналов: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4A4E–$4A54`, тип PRINT | [basic-print-value-dispatch.mjs](../../src/rom/basic-print-value-dispatch.mjs), 28 этапов и 20 до форматирования/BIOS | Устройство вывода: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4A55–$4A8B`, вывод PRINT | [basic-print-output-flow.mjs](../../src/rom/basic-print-output-flow.mjs), 12 связанных случаев с заглушками | Реальный экран: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4A8C–$4A93`, продолжение PRINT | [basic-print-after-output.mjs](../../src/rom/basic-print-after-output.mjs), 54 и 12 связанных случаев | Типы, округления и H_PRTF: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4A94–$4AC5`, запятая PRINT | [basic-print-comma.mjs](../../src/rom/basic-print-comma.mjs), 72 случая и отдельные связанные проверки | Принтер, файл, позиции и хуки: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4AC6–$4AF2`, TAB/SPC | [basic-print-tab-spc.mjs](../../src/rom/basic-print-tab-spc.mjs), 164 случая | Преобразование, ошибки и устройства; `$4ACB` — данные SYNCHR: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4AF3–$4AFE`, пробелы и точка с запятой | [basic-print-spaces.mjs](../../src/rom/basic-print-spaces.mjs), [basic-print-semicolon.mjs](../../src/rom/basic-print-semicolon.mjs); поэтапные и связанные проверки | Реальный экран и хуки: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4AFF–$4B0D`, восстановление вывода | [restore-screen-output.mjs](../../src/rom/restore-screen-output.mjs), 36 случаев штатного H_FINP | Нестандартный хук и пересечение стека: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4B0E–$4B39`, LINE INPUT | [basic-line-input.mjs](../../src/rom/basic-line-input.mjs), 210 этапов до INLIN/создания строки | Клавиатура, файл и ошибки: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4B3A–$4B4C`, сообщение | [Данные ROM](../rom-data.md), байты проверены | Полный путь вывода; это данные, не процедура |
+| `$4B4D–$4B6B`, повтор ввода | [basic-input-retry.mjs](../../src/rom/basic-input-retry.mjs), 180 этапов | H_TRMN и реальный ввод/вывод: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4B6C–$4BA9`, INPUT | [basic-input-start.mjs](../../src/rom/basic-input-start.mjs), 360 этапов | Полный ввод, хуки и устройства: [#3477](http://localhost:8080/work_packages/3477) |
+| `$4BAA–$4C2E`, INPUT/READ | [basic-input-assignment.mjs](../../src/rom/basic-input-assignment.mjs), 352 этапа и READ с подготовленным DATA; 6 случаев двух целых | Устройства, другие форматы и дескрипторы: [#3467](http://localhost:8080/work_packages/3467) |
+
+`$4915/$493E/$494D/$49C4/$49F3`, `$4ACB`, `$4B14/$4B84/$4BAB` — параметры SYNCHR, не самостоятельные процедуры. Четыре случая PRINT с настоящими состояниями OUTDO/ISFLIO WebMSX воспроизводили их результаты в JS; экран не проверялся.
