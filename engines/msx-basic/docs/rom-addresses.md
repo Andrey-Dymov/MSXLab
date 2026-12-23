@@ -72,6 +72,7 @@
 | `63C9–63CE, 63DD–63E2` | [basic-initialize-memory.mjs](../src/rom/basic-initialize-memory.mjs) | Путь RESTORE без аргумента, в составе 72 случаев WebMSX. |
 | `6BE7–6BFA, 6C1C–6C29` | [basic-close-all-channels.mjs](../src/rom/basic-close-all-channels.mjs) | 192 случая WebMSX: обход каналов и граница отдельных устройств. |
 | `6250–625D, 6267–6274` | [basic-memory-move-backward.mjs](../src/rom/basic-memory-move-backward.mjs), [basic-memory-space-check.mjs](../src/rom/basic-memory-space-check.mjs) | 256 случаев WebMSX: проверка памяти и обратное копирование; обработчик ошибки $6275 остаётся границей. |
+| `4A24–4A4D, 6D57–6D59` | [basic-print-start.mjs](../src/rom/basic-print-start.mjs) | 450 случаев WebMSX: начало PRINT и выбор обработки аргумента; связанный прямой ввод — 40 случаев. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4EAA–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
 | `4F91–4F96` | [logic-word.mjs](../src/rom/logic-word.mjs) | 8192 H/D/F и отдельно 2048 L/E, регистры и RAM. |
