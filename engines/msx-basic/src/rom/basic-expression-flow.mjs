@@ -1,3 +1,6 @@
+import { stepBasicForStart } from './basic-for-start.mjs';
+import { stepBasicForFrame } from './basic-for-frame.mjs';
+import { stepBasicForDouble } from './basic-for-double.mjs';
 import { stepBasicForSingleFinish } from './basic-for-single-finish.mjs';
 import { stepBasicChannelAllocationFinish } from './basic-channel-allocation-finish.mjs';
 import { stepBasicMotorSound } from './basic-motor-sound.mjs';
@@ -297,7 +300,7 @@ import { selectBasicExpressionPrecedence } from './basic-expression-precedence.m
 import { saveBasicExpressionOperand } from './basic-expression-operand-save.mjs';
 // Connect transferred expression stages; arithmetic execution remains a boundary.
 export function continueBasicExpression(memory, registers, options = {}) {
-  let s={...registers};const hooks=new Map([[0xffc0,[options.onScreenHook,0x79cf]],[0xfdea,[options.onOnGoHook,0x7813]],[0xffc5,[options.onPlayHook,0x73e8]],[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
+  let s={...registers};const hooks=new Map([[0xff39,[options.onSingleForHook,0x45d4]],[0xffc0,[options.onScreenHook,0x79cf]],[0xfdea,[options.onOnGoHook,0x7813]],[0xffc5,[options.onPlayHook,0x73e8]],[0xff89,[options.onListHook,0x5231]],[0xfee9,[options.onNewlineHook,0x732b]],[0xff16,[options.onLineEditStartHook,0x423a]],[0xff1b,[options.onLineEditEndHook,0x424a]],[0xff98,[options.onScanHook,0x5517]],[0xff8e,[options.onListBufferHook,0x5330]],[0xffa2,[options.onVariableHook,0x5eac]],[0xff70,[options.onEvaluateHook,0x4ddc]],[0xff66,[options.onExpressionHook,0x4c70]],[0xff6b,[options.onPriorityHook,0x4ca9]],[0xff75,[options.onFunctionTypeHook,0x4f2f]],[0xff7a,[options.onFunctionDispatchHook,0x4f41]],[0xff93,[options.onAddressConversionHook,0x5442]]]);
   for(let i=0;i<65536;i++){
     if(options.stopAt?.includes(s.pc))return s;
     if(hooks.has(s.pc)){const [callback,ret]=hooks.get(s.pc);if(callback)callback(memory,s);else if(memory.read(s.pc)!==0xc9)return s;s.pc=memory.read(s.sp)|(memory.read((s.sp+1)&65535)<<8);s.sp=(s.sp+2)&65535;if(s.pc!==ret)throw new Error('Expression hook changed return address');continue;}
@@ -511,6 +514,9 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x4524,0x452c,0x4531,0x4538,0x453b,0x454a].includes(s.pc))s=stepBasicForStart(memory,s);
+    else if([0x4554,0x4555,0x455b,0x4567,0x4568,0x456f,0x4579,0x4583,0x4589].includes(s.pc))s=stepBasicForFrame(memory,s);
+    else if([0x458b,0x458e,0x4598,0x45a4,0x45a7,0x45ab,0x45ae,0x45b2,0x45be].includes(s.pc))s=stepBasicForDouble(memory,s);
     else if([0x45c2,0x45c5,0x45c8,0x45d4,0x45de,0x45e2,0x45e5,0x45e8,0x45e9,0x45ef,0x45f6].includes(s.pc))s=stepBasicForSingleFinish(memory,s);
     else if([0x73b7,0x73c2,0x73c5,0x73c6,0x73ca,0x73cd,0x73d5,0x73d8,0x73e1].includes(s.pc))s=stepBasicMotorSound(memory,s);
     else if([0x400b,0x400e,0x4011,0x4014].includes(s.pc))s=stepBasicPortArguments(memory,s);

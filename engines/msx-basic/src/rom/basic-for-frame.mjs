@@ -8,7 +8,8 @@ export function stepBasicForFrame(memory, registers) {
   const exchangeStack=()=>{const v=read(s.sp)|(read(s.sp+1)<<8);write(s.sp,s.hl);write(s.sp+1,s.hl>>>8);s.hl=v;};
   const cp=b=>{const a=s.a,d=a-b,v=d&255;s.f=(v&0x80)|(b&0x28)|(v===0?0x40:0)|((a^b^d)&0x10)|(((a^b)&(a^v)&0x80)?4:0)|2|(d<0?1:0);};
   switch(s.pc){
-    case 0x4554:s.de=pop();[s.de,s.hl]=[s.hl,s.de];s.bc=(s.bc&0xff00)|12;call(0x625e,0x455b);break;
+    case 0x4554:s.de=pop();
+    case 0x4555:[s.de,s.hl]=[s.hl,s.de];s.bc=(s.bc&0xff00)|12;call(0x625e,0x455b);break;
     case 0x455b:push(s.hl);s.hl=read(ENDFOR)|(read(ENDFOR+1)<<8);exchangeStack();push(s.hl);s.hl=read(CURLIN)|(read(CURLIN+1)<<8);exchangeStack();call(0x0008,0x4566);break;
     case 0x4567:call(0x0028,0x4568);break;
     case 0x4568:if(s.f&0x40)s.pc=0x406d;else{push((s.a<<8)|s.f);call(0x4c64,0x456f);}break;
