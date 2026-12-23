@@ -54,9 +54,13 @@
 | `0538–0563` | [bios-init32-start.mjs](../src/core/bios-init32-start.mjs) | Начало INIT32; [проверка WebMSX](../tests/oracle/bios-init32-start-check.mjs), отрисовка не проверена. |
 | `0577–0587` | [bios-screen-blank.mjs](../src/core/bios-screen-blank.mjs) | Отключение отображения до EI; [проверка WebMSX](../tests/oracle/bios-screen-blank-check.mjs). |
 | `0589–0593` | [bios-screen-shadow.mjs](../src/core/bios-screen-shadow.mjs) | Обновление теневой копии регистра VDP; [проверка WebMSX](../tests/oracle/bios-screen-shadow-check.mjs). |
+| `0588–0589` | [bios-vdp-ei.mjs](../src/core/bios-vdp-ei.mjs) | Граница EI и PUSH HL; [проверка с IRQ WebMSX](../tests/oracle/basic-boot-vdp-ei-check.mjs). |
+| `07CD–07F6` | [bios-vram.mjs](../src/core/bios-vram.mjs) | Доступ RDVRM/WRTVRM к видеопамяти; [проверка WebMSX](../tests/oracle/bios-vram-check.mjs), время и IRQ не проверены. |
 | `084F–085C` | [bios-screen-dispatch.mjs](../src/core/bios-screen-dispatch.mjs) | Выбор обработчика CHGMOD; [проверка WebMSX](../tests/oracle/bios-screen-dispatch-check.mjs). |
+| `08DA–08DE` | [bios-restore-registers.mjs](../src/core/bios-restore-registers.mjs) | Восстановление регистров и возврат; [проверка WebMSX](../tests/oracle/bios-restore-registers-check.mjs). |
 | `1102–110B` | [bios-psg-write.mjs](../src/core/bios-psg-write.mjs) | Запись в PSG через порты; [проверка WebMSX](../tests/oracle/bios-psg-write-check.mjs). |
 | `110C–1112` | [bios-psg-read.mjs](../src/core/bios-psg-read.mjs) | Чтение PSG через порты; [проверка WebMSX](../tests/oracle/bios-psg-read-check.mjs). |
+| `139D–13A8` | [bios-inifnk.mjs](../src/core/bios-inifnk.mjs) | Инициализация строк функциональных клавиш; [проверка WebMSX](../tests/oracle/bios-inifnk-check.mjs). |
 | `146A–146F` | [bios-dcompr.mjs](../src/core/bios-dcompr.mjs) | Сравнение значений DCOMPR; [проверка WebMSX](../tests/oracle/bios-dcompr-check.mjs). |
 | `057F–0587` | [bios-vdp-register-write.mjs](../src/core/bios-vdp-register-write.mjs) | Запись регистра VDP; 66 отдельных и 132 связанных проверки с WebMSX до EI. |
 | `07DF–07E9` | [bios-vram-set-write.mjs](../src/core/bios-vram-set-write.mjs) | Установка адреса записи VRAM; 36 сравнений до EI. |
