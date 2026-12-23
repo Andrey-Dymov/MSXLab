@@ -43,7 +43,7 @@ for row in rows:
     js=sorted(path for path,text in sources.items() if path.startswith('src/') and p.search(text))
     tests=sorted(path for path,text in sources.items() if path.startswith('tests/oracle/') and path not in exclude and p.search(text))
     cls, tasks = assignment[name]
-    web='В WebMSX MSX1E отличается от PAL ROM; проверка вектора поведение не охватывает' if name in cassette else 'Байты вектора совпали в WebMSX MSX1E и PAL ROM; проверка вектора поведение не охватывает'
+    web='WebMSX MSX1E заменяет кассетный вектор драйвером образа; проверка патча не охватывает работу ленты' if name in cassette else 'Байты вектора совпали в WebMSX MSX1E и PAL ROM; проверка вектора поведение не охватывает'
     writer.writerow([name,addr,target,cls,'; '.join(js) or 'Не найдено по имени и литералу входа', '; '.join(tests) or 'Не найдено по имени и литералу входа',verified.get(name, 'Не установлено; нужен разбор кода и проверок'),web,
         'Текстовое совпадение может быть данными или границей; другие имена и косвенные вызовы не охвачены',
         '; '.join('http://localhost:8080/work_packages/'+task for task in ['3445', *tasks])])
