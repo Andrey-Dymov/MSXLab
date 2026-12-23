@@ -598,3 +598,60 @@
 | `$76EA–$7725`, очередь | [basic-play-parameters.mjs](../../src/rom/basic-play-parameters.mjs), 120 этапов до BIOS; есть связанный трёхголосный случай с заглушками | Реальная очередь, звук, время и IRQ |
 
 `$73C1/$73D4/$7436` — параметры SYNCHR, не самостоятельные процедуры. Данные таблиц нот `$755F–$7585` выделены в разделе `$7500–$75FF`.
+
+## Сверка событий, клавиатуры и запуска `$7700–$78FF`, `$7C00–$7CFF`
+
+Сопоставлены реестры и аудиты [7700](accept-7700.md), [7800](accept-7800.md), [7C00](accept-7c00.md). Проверки ранее выполнены выборочно; сейчас не перезапускались. Соседний `$79CC–$7C07` разобран выше; привязка остатка уточняется в [#3438](http://localhost:8080/work_packages/3438).
+
+| Диапазон / роль | Перенос и свидетельство | Остаток |
+|---|---|---|
+| `$76EA–$7753`, очередь PLAY | [basic-play-parameters.mjs](../../src/rom/basic-play-parameters.mjs), формирование нот до BIOS | Реальная очередь, IRQ и звук |
+| `$7754–$7757`, константа PAL | [Данные ROM](../rom-data.md), 12000 single | Данные, не процедура |
+| `$7758–$7765`, PUT/GET | [basic-put-get-entry.mjs](../../src/rom/basic-put-get-entry.mjs), 96 этапов | Файловые и графические вызовы |
+| `$7766–$77A4`, LOCATE | [basic-locate.mjs](../../src/rom/basic-locate.mjs), 270 этапов и 3 случая с BIOS POSIT | Третий аргумент, VRAM и положение курсора |
+| `$77A5–$77D3`, команды ловушек | [basic-trap-statements.mjs](../../src/rom/basic-trap-statements.mjs), 144 этапа и 128 связанных | Реальные IRQ и устройства |
+| `$77D4–$780F`, клавиатурные ловушки | [basic-key-traps.mjs](../../src/rom/basic-key-traps.mjs), 231 этап | Реальная клавиатура и обработчики IRQ |
+| `$7810–$782F`, `$7838–$785B`, ON-события | [basic-on-trap-parse.mjs](../../src/rom/basic-on-trap-parse.mjs), 176 этапов | H_ONGO, выражение, реальные события |
+| `$7830–$7837`, возвраты | [parse-option-returns.mjs](../../src/rom/parse-option-returns.mjs), 2048 выборок стека/F | Физические флаги Z80 и все сочетания |
+| `$785C–$786B`, адрес обработчика | [basic-event-handler-address.mjs](../../src/rom/basic-event-handler-address.mjs), 64 случая и 256 индексов | Реальная регистрация событий |
+| `$786C–$78A5`, KEY LIST | [basic-key-list.mjs](../../src/rom/basic-key-list.mjs), 468 этапов | Экранный вывод и BIOS |
+| `$78A6–$78D6`, выбор клавиши | [basic-key-selection.mjs](../../src/rom/basic-key-selection.mjs), 189 этапов и 16 связанных | Выражение и клавиатура |
+| `$78D7–$78FF`, назначение клавиши | [basic-key-assignment.mjs](../../src/rom/basic-key-assignment.mjs), 240 этапов | Настоящий FNKSB и ошибки |
+| `$7BCB–$7C07`, доступ к VRAM | [basic-vram-access.mjs](../../src/rom/basic-vram-access.mjs), 320 этапов и выборочные VPOKE/VPEEK | Реальные режимы, CHGMOD, тайминги и выражения |
+| `$7C08–$7C15`, байтовый аргумент | [basic-byte-argument-bound.mjs](../../src/rom/basic-byte-argument-bound.mjs), 288 сравнений и все пары байтов логической проверки | Выражение, ошибки и хуки |
+| `$7C16–$7C75`, хуки расширений | [basic-extension-hooks.mjs](../../src/rom/basic-extension-hooks.mjs), 152 этапа и 38 связанных сравнений с RET-хуками | Настоящие расширения, слоты и ошибки |
+| `$7C76–$7C8E`, начало инициализации | [basic-init-start.mjs](../../src/rom/basic-init-start.mjs), 24 этапа и 3 случая до INIT32 | Холодный запуск, отсутствие RAM и IRQ |
+| `$7C8F–$7C9F`, системные переменные | [basic-init-system-variables.mjs](../../src/rom/basic-init-system-variables.mjs), 48 этапов | Полноценные слоты и аппаратура |
+| `$7CA0–$7CCE`, переменные | [basic-init-variables.mjs](../../src/rom/basic-init-variables.mjs), 48 этапов | Выделение каналов и границы памяти |
+| `$7CCF–$7D13`, старт | [basic-init-startup.mjs](../../src/rom/basic-init-startup.mjs), 240 этапов | VDP/PSG, заставка, прерывания и холодный старт |
+
+`$777B/$778C/$77B2/$77B4/$77B6/$77B8/$7840/$7842/$7844/$7846/$78D3/$7C0A/$7C13` — параметры SYNCHR, не процедуры.
+
+## Сверка запуска, расширений и данных `$7D00–$7FFF`
+
+Сопоставлены реестры и аудиты [7D00](accept-7d00.md), [7E00](accept-7e00.md), [7F00](accept-7f00.md). Проверки ранее выполнены выборочно; сейчас не перезапускались. Привязка остатка уточняется в [#3438](http://localhost:8080/work_packages/3438).
+
+| Диапазон / роль | Перенос и свидетельство | Остаток |
+|---|---|---|
+| `$7CCF–$7D13`, начальный запуск | [basic-init-startup.mjs](../../src/rom/basic-init-startup.mjs), 240 этапов | Настоящие IRQ и полный BIOS |
+| `$7D14–$7D28`, продолжение загрузки | [basic-boot-resume.mjs](../../src/rom/basic-boot-resume.mjs), 96 этапов | Расширения и холодная загрузка |
+| `$7D29–$7D5C`, начальный экран | [basic-boot-display.mjs](../../src/rom/basic-boot-display.mjs), 288 этапов до границ | VDP, вывод и ошибки |
+| `$7D5D–$7D70`, поиск RAM | [basic-ram-probe.mjs](../../src/rom/basic-ram-probe.mjs), 96 сравнений и 96 связанных | Полный проход, все слоты и IRQ |
+| `$7D71–$7D74`, следующая страница | [ram-search-next-page.mjs](../../src/rom/ram-search-next-page.mjs), выборочные H/флаги | Холодный старт и граница слотов |
+| `$7D75–$7DBD`, поиск расширений | [basic-init-extension-scan.mjs](../../src/rom/basic-init-extension-scan.mjs), 264 этапа | Реальные ROM расширений, вторичные слоты, косвенные вызовы, IRQ |
+| `$7DBE–$7E19`, завершение расширений | [basic-extension-boot-finish.mjs](../../src/rom/basic-extension-boot-finish.mjs), 240 этапов | Расширения, слоты, IRQ и холодный старт |
+| `$7E1A–$7E29`, чтение слота | [basic-expansion-slot-read.mjs](../../src/rom/basic-expansion-slot-read.mjs), 48 случаев до двух RDSLT | Реальные BIOS-чтения и переключения слотов |
+| `$7E2A–$7E4A`, адрес слота | [basic-expansion-slot-address.mjs](../../src/rom/basic-expansion-slot-address.mjs), 112 сравнений и 48 связанных до RDSLT | Настоящие расширенные слоты |
+| `$7E4B–$7E6A`, MAX FILES | [basic-max-files.mjs](../../src/rom/basic-max-files.mjs), 98 сравнений | Закрытие каналов и ошибки |
+| `$7E6B–$7ED7`, выделение каналов | [basic-channel-allocation-start.mjs](../../src/rom/basic-channel-allocation-start.mjs), [basic-channel-allocation-finish.mjs](../../src/rom/basic-channel-allocation-finish.mjs), этапные и 7 связанных путей с JS DCOMPR | Файловые устройства, нехватка памяти и полные MAX FILES |
+| `$7ED8–$7F26`, приветствие | [Данные ROM](../rom-data.md), строки версии | Реальный вывод при холодном старте |
+| `$7F27–$7F32`, первичный слот | [bios-primary-access.mjs](../../src/rom/bios-primary-access.mjs), 64 сравнения в нерасширенных RAM-слотах | IRQ, устройства, самомодификация |
+| `$7F33–$7F40`, вызов слота | [bios-primary-call.mjs](../../src/rom/bios-primary-call.mjs), 32 сравнения | Произвольные вызываемые процедуры, расширенные слоты, IRQ |
+| `$7F41–$7F92`, `$7F99–$7FB6`, образ RAM | [Данные ROM](../rom-data.md), локально проверено копирование 144 байтов образа | Потребители не подтверждены этим тестом WebMSX |
+| `$7F93–$7F98`, шаблоны MAXUPD/MINUPD | [basic-graphics-vector.mjs](../../src/rom/basic-graphics-vector.mjs), 48 сравнений и 16 LINE | Изменение кода и реальный вывод |
+| `$7FB7–$7FBD`, пустое имя | [empty-device-name.mjs](../../src/rom/empty-device-name.mjs), 1024 A/F с фиксированным B и дополнительно 2048 сравнений всех B × 4 A × 2 F | IRQ, слоты и хуки |
+| `$7FBE–$7FCA`, расширенный доступ | [bios-expanded-access.mjs](../../src/rom/bios-expanded-access.mjs), 160 случаев только `$0123`/RAM | Другие адреса, устройства и IRQ |
+| `$7FCB–$7FDD`, выбор расширения | [bios-expanded-select.mjs](../../src/rom/bios-expanded-select.mjs), 80 случаев | Полные RDSLT/WRSLT и IRQ |
+| `$7FDE–$7FFF`, заполнение | [Данные ROM](../rom-data.md), нули PAL | Не процедуры |
+
+`$7D00` — середина инструкции; `$7E4C/$7E4E` — параметры SYNCHR, не самостоятельные процедуры.
