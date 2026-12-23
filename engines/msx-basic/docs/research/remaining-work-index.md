@@ -163,3 +163,32 @@
 | `$7AAF–$7B36`, PUT SPRITE | [basic-put-sprite-start.mjs](../../src/rom/basic-put-sprite-start.mjs), [basic-put-sprite-tail.mjs](../../src/rom/basic-put-sprite-tail.mjs), 312 и 288 этапов | Полная команда, VRAM и ошибки: [#3485](http://localhost:8080/work_packages/3485) |
 
 `$7A0A`, `$7A19`, `$7A25`, `$7AA1`, `$7AC9`, `$7AFA` — параметры SYNCHR, не самостоятельные процедуры. Отдельная [проверка SCREEN 1](../../tests/oracle/basic-source-webmsx-screen-check.mjs) использует подготовленную RAM и останавливается перед BIOS `$0567`.
+
+
+## Сверка токенизации, FOR и файловых входов `$4300`, `$4500`, `$6A00`
+
+Сопоставлены листинг, [разбор `$4300`](accept-4300.md), [разбор `$4500`](accept-4500.md), [разбор `$6A00`](accept-6a00.md), реестры и имеющиеся свидетельства. Проверки сейчас не перезапускались; группы содержат внутренние и пересекающиеся входы.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$42E9–$4325`, DATA/REM/кавычки | [basic-tokenizer-literal.mjs](../../src/rom/basic-tokenizer-literal.mjs), 192 этапа и 40 связанных случаев | Края буфера и хуки: [#3457](http://localhost:8080/work_packages/3457) |
+| `$4326–$4355`, обычный символ | [basic-tokenizer-normal-start.mjs](../../src/rom/basic-tokenizer-normal-start.mjs), 512 случаев до H_CRUS/ветви | Хуки и полные строки: [#3457](http://localhost:8080/work_packages/3457) |
+| `$4356–$4365`, таблица слов | [basic-keyword-table-start.mjs](../../src/rom/basic-keyword-table-start.mjs), 512 случаев | Другие ROM и H_CRUS: [#3457](http://localhost:8080/work_packages/3457) |
+| `$4366–$437E`, `$4398–$43A1`, поиск | [basic-keyword-scan.mjs](../../src/rom/basic-keyword-scan.mjs), 64 случая до H_ISRE/несовпадения | Изменённые таблицы и адреса: [#3457](http://localhost:8080/work_packages/3457) |
+| `$437F–$4397`, результат поиска | [basic-keyword-match-result.mjs](../../src/rom/basic-keyword-match-result.mjs), 72 случая | Пересечения слов и имён, H_ISRE: [#3457](http://localhost:8080/work_packages/3457) |
+| `$43A2–$43B4`, `$43C4–$43CB`, классификация | [basic-statement-token-classify.mjs](../../src/rom/basic-statement-token-classify.mjs), 320 случаев | H_NTFN и полная токенизация: [#3457](http://localhost:8080/work_packages/3457) |
+| `$43B5–$43C3`, таблица токенов | [Данные ROM](../rom-data.md), байты проверены | Применение всех операторов; данные не считать процедурами |
+| `$43CC–$43DF`, вывод токена | [basic-statement-token-output.mjs](../../src/rom/basic-statement-token-output.mjs), 96 случаев | Полные операторы, границы KBUF, хуки: [#3457](http://localhost:8080/work_packages/3457) |
+| `$4514–$4523`, очистка пробелов | [trim-basic-line-end.mjs](../../src/rom/trim-basic-line-end.mjs), 512 случаев и 28 крайних адресов | Другие карты слотов и IRQ: [#3457](http://localhost:8080/work_packages/3457) |
+| `$4524–$4554`, FOR | [basic-for-start.mjs](../../src/rom/basic-for-start.mjs), 240 этапов и по 6 связанных случаев | Вычисление, ошибки, стек и хуки: [#3468](http://localhost:8080/work_packages/3468) |
+| `$4554–$458A`, рамка FOR | [basic-for-frame.mjs](../../src/rom/basic-for-frame.mjs), 360 этапов | Преобразования, стек и завершение: [#3468](http://localhost:8080/work_packages/3468) |
+| `$458B–$45C1`, FOR double | [basic-for-double.mjs](../../src/rom/basic-for-double.mjs), 108 этапов | Переполнение, STEP и полная точность: [#3468](http://localhost:8080/work_packages/3468), [#3450](http://localhost:8080/work_packages/3450) |
+| `$45C2–$4600`, FOR single | [basic-for-single-finish.mjs](../../src/rom/basic-for-single-finish.mjs), 96 этапов, три RUN и шесть вложенных случаев | Хуки, IRQ и ошибки: [#3468](http://localhost:8080/work_packages/3468) |
+| `$69F2–$6A0D`, FRE | [basic-free-memory.mjs](../../src/rom/basic-free-memory.mjs), 72 этапа и 30 связанных случаев | Сборка строк, GETYPR и рабочая память: [#3455](http://localhost:8080/work_packages/3455) |
+| `$6A0E–$6A69`, имя файла | [basic-filename.mjs](../../src/rom/basic-filename.mjs), 72 подготовки, 22 имени и 64 перекрытия | H_GETP, устройство и полная цепочка: [#3503](http://localhost:8080/work_packages/3503) |
+| `$6A6A–$6A9D`, канал | [basic-file-channel.mjs](../../src/rom/basic-file-channel.mjs), 72 этапа, 96 состояний и 40 возвратов хуков | H_GETP, ошибки и устройства: [#3503](http://localhost:8080/work_packages/3503) |
+| `$6A9E–$6AA9`, номер | [basic-channel-extra.mjs](../../src/rom/basic-channel-extra.mjs), часть 210 этапов | Разбор и поиск буфера: [#3503](http://localhost:8080/work_packages/3503) |
+| `$6AAA–$6AB6`, перенаправление | [redirect-file-channel.mjs](../../src/rom/redirect-file-channel.mjs), 96 случаев | H_SETF/H_GETP и устройство: [#3503](http://localhost:8080/work_packages/3503) |
+| `$6AB7–$6AF9`, OPEN | [basic-open-start.mjs](../../src/rom/basic-open-start.mjs), 432 этапа вместе с продолжением | H_NOFO, фактическое открытие и ошибки: [#3503](http://localhost:8080/work_packages/3503) |
+
+`$43B5–$43C3`, `$4566`, `$6AD1/$6AD3/$6AD5/$6AD7/$6ADE/$6AE5/$6AE7` — данные ROM; `$6AFA` — перекрывающийся вход. Доказательства в группе не означают, что все внутренние входы проверены.
