@@ -388,6 +388,11 @@
 | `$2F21`, `$2F5C`, `$2F83` | Сравнение чисел single и double | Сравнивают знак и значение чисел одинарной или двойной точности; `$2F83` дополнительно обрабатывает результат для оператора. | DAC, ARG, регистры, флаги, стек и состояние сравнения. | [Single](../src/rom/basic-single-compare.mjs), [double](../src/rom/basic-double-compare.mjs); по 384 сравнения WebMSX для [single](../tests/oracle/basic-single-compare-check.mjs), [double](../tests/oracle/basic-double-compare-check.mjs) и [обёртки](../tests/oracle/basic-double-compare-wrapper-check.mjs). Другие сочетания значений и состояния памяти отдельно. |
 | `$2F99`, `$2F9C` | Запись целого значения в DAC | Записывают целое из HL и устанавливают тип значения либо устанавливают только тип; указаны точки входа. | DAC, VALTYP, HL, A, стек. | [JS](../src/rom/basic-store-integer-dac.mjs), [36 сравнений трёх входов](../tests/oracle/basic-store-integer-dac-check.mjs) с WebMSX. HL в этих случаях фиксирован, другие значения и перекрытия памяти отдельно. |
 
+| `$5B0B, $5B11` | CIRCLE: подготовка | Этапы обработки; независимость входов не установлена. | $587B, $579C. | [JS](../src/rom/basic-graphics-circle-start.mjs); [WebMSX](../tests/oracle/basic-graphics-circle-start-check.mjs): 240 общих случаев. Вызываемые процедуры и построение окружности отдельно. |
+| `$5CCD, $5CDC` | CIRCLE: координаты | Этапы обработки; независимость входов не установлена. | $593C. | [JS](../src/rom/basic-graphics-circle-position.mjs); [WebMSX](../tests/oracle/basic-graphics-circle-position-check.mjs): 48 общих случаев. Вызываемые процедуры и построение окружности отдельно. |
+| `$5CEB, $5D0A` | CIRCLE: масштаб | Этапы обработки; независимость входов не установлена. | состояние координат и стек. | [JS](../src/rom/basic-graphics-circle-scale.mjs); [WebMSX](../tests/oracle/basic-graphics-circle-scale-check.mjs): 120 общих случаев. Вызываемые процедуры и построение окружности отдельно. |
+| `$5D17, $5D63` | CIRCLE: аргументы | Этапы обработки; независимость входов не установлена. | $2F21. | [JS](../src/rom/basic-graphics-circle-argument.mjs); [WebMSX](../tests/oracle/basic-graphics-circle-argument-check.mjs): 420 общих случаев. Вызываемые процедуры и построение окружности отдельно. |
+
 ## Контрольные байты в ROM
 
 | Адрес | Байты в шестнадцатеричном виде |
