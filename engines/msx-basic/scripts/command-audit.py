@@ -75,7 +75,9 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     status = ('Кандидат по адресу; вход и проверка всей команды не подтверждены' if names else
               'Адрес BIOS; связать с реализацией и проверкой' if address < 0x268c else
               'Не установлено; проверить семантическую реализацию и тесты')
-    if 'basic-extension-hooks.mjs' in names and 0x7c16 <= address <= 0x7c70 and (address - 0x7c16) % 5 == 0:
+    if keyword in {'ABS','ATN','COS','EXP','FIX','INT','LOG','RND','SGN','SQR','SIN','TAN'} and not names:
+        status = 'Прямой вход ограниченного runtime: BoundaryError; полная программа и WebMSX не проверены'
+    elif 'basic-extension-hooks.mjs' in names and 0x7c16 <= address <= 0x7c70 and (address - 0x7c16) % 5 == 0:
         status = 'Общий диспетчер расширений; реальный хук и результат команды не подтверждены'
     elif keyword == 'TROFF' and 'trace-off.mjs' in names:
         status = 'Семантический обработчик и выборочный oracle; полная трассировка не подтверждена'
