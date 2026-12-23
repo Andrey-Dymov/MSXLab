@@ -31,6 +31,8 @@
 | `411E–4133` | [basic-prompt.mjs](../src/rom/basic-prompt.mjs) | В составе 72 случаев WebMSX тёплого запуска и приглашения; регистры и вся RAM до системных вызовов или диспетчера устройства; $6D7B подключён. |
 | `4134–4172` | [basic-main-loop-entry.mjs](../src/rom/basic-main-loop-entry.mjs) | 72 случая WebMSX: прямой режим, авто-нумерация и выбор ввода; регистры и вся RAM. Остановка перед системными вызовами и следующим этапом разбора. |
 | `4173–41B3` | [basic-main-loop-line.mjs](../src/rom/basic-main-loop-line.mjs) | 336 случаев WebMSX: пустая/непустая строка, разбор номера и начальные этапы токенизации, регистры и вся RAM. Часть операторов и положительных целых токенизируется до H_DIRD; отрицательные, вещественные и внешние вызовы — границы. |
+| `41B4–41DD` | [basic-program-line-prepare.mjs](../src/rom/basic-program-line-prepare.mjs) | 240 случаев WebMSX: режим AUTO, номер и границы переполнения. |
+| `4295–42B1` | [basic-program-line-search.mjs](../src/rom/basic-program-line-search.mjs) | 96 случаев WebMSX: поиск существующих и отсутствующих строк, границы номеров. Связанная подготовка и поиск — 240 случаев. |
 | `4514–4523` | [trim-basic-line-end.mjs](../src/rom/trim-basic-line-end.mjs) | 512 случаев WebMSX: все 256 байтов с двумя значениями флагов и завершающими пробелом, табуляцией и LF. Переполнение адреса не проверено. |
 | `42B2–42D8` | [basic-tokenizer-boundaries.mjs](../src/rom/basic-tokenizer-boundaries.mjs) | 96 случаев WebMSX: четыре входа, инициализация, пустой ввод и завершение; регистры и вся RAM. Нестандартный H_CRUN и перекрытия ещё не проверены. |
 | `42D9–42E8` | [basic-tokenizer-classify.mjs](../src/rom/basic-tokenizer-classify.mjs) | 512 случаев WebMSX: все 256 байтов в обычном режиме и DATA; регистры и вся RAM. |
