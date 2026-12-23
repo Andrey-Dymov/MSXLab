@@ -41,6 +41,7 @@
 | `7C8F–7C9F` | [basic-init-system-variables.mjs](../src/rom/basic-init-system-variables.mjs) | 48 сравнений начального копирования системных переменных с WebMSX; RAM и слоты должны быть настроены. |
 | `7CA0–7CCE` | [basic-init-variables.mjs](../src/rom/basic-init-variables.mjs) | 48 сравнений подготовки переменных с WebMSX до выделения каналов; BIOS и слоты остаются границами. |
 | `7CCF–7D13` | [basic-init-startup.mjs](../src/rom/basic-init-startup.mjs) | 240 сравнений подготовки запуска и задержки с WebMSX: одна итерация задержки за вызов; синхронизация прерываний и BIOS не проверены. |
+| `7E6B–7E93` | [basic-channel-allocation-start.mjs](../src/rom/basic-channel-allocation-start.mjs) | 28 сравнений подготовки файловых каналов с WebMSX: регистры и RAM до DCOMPR; полное выделение памяти ещё не проверено. |
 | `7D5D–7D70` | [basic-ram-probe.mjs](../src/rom/basic-ram-probe.mjs) | 96 сравнений поиска RAM с WebMSX: одна проба байта за шаг; требуется отображение слотов с неизменяемым ROM. |
 | `7D29–7D5C` | [basic-boot-display.mjs](../src/rom/basic-boot-display.mjs) | 288 сравнений подготовки стартового экрана с WebMSX: регистры и RAM до вызываемых процедур; вывод на экран отдельно не проверен. |
 | `7D14–7D28` | [basic-boot-resume.mjs](../src/rom/basic-boot-resume.mjs) | 96 сравнений запуска и повторного входа с WebMSX; исполнение расширений и вывод остаются границами. |

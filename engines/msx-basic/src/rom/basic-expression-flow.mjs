@@ -1,3 +1,4 @@
+import { stepBasicChannelAllocationStart } from './basic-channel-allocation-start.mjs';
 import { stepBasicRamProbe } from './basic-ram-probe.mjs';
 import { ramSearchNextPage } from './ram-search-next-page.mjs';
 import { stepBasicInitStartup } from './basic-init-startup.mjs';
@@ -503,6 +504,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x72ba,0x72be,0x72cd,0x72d4,0x72da,0x72de,0x72e5,0x72e9,0x72f0,0x72f2,0x72f5,0x72f8,0x72ff,0x7300].includes(s.pc))s=stepBasicTapeBios(memory,s);
     else if([0x7281,0x728b,0x729b,0x72a1].includes(s.pc))s=stepBasicTapeBuffer(memory,s);
     else if([0x7196,0x71b6,0x71b9,0x71be,0x71c2,0x71c3].includes(s.pc))s=stepBasicScreenDevice(memory,s);
+    else if([0x7e6b,0x7e72].includes(s.pc))s=stepBasicChannelAllocationStart(memory,s);
     else if([0x7c08,0x7c0b,0x7c0e,0x7c14].includes(s.pc))s=stepBasicByteArgumentBound(memory,s);
     else if((s.pc>=0x7c16&&s.pc<=0x7c70&&(s.pc-0x7c16)%5===0)||(s.pc>=0x7c19&&s.pc<0x7c70&&(s.pc-0x7c19)%5===0)||s.pc===0x7c73)s=stepBasicExtensionHooks(memory,s);
     else if(s.pc===0x7c8f)s=stepBasicInitSystemVariables(memory,s);
