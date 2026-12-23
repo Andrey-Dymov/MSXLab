@@ -88,6 +88,7 @@
 | `4DC7–4DDB` | [basic-expression-factor-start.mjs](../src/rom/basic-expression-factor-start.mjs) | 456 случаев WebMSX: выбор числа, переменной или иной ветви; связка с PRINT — 40 случаев. |
 | `4A4E–4A54` | [basic-print-value-dispatch.mjs](../src/rom/basic-print-value-dispatch.mjs) | 28 случаев WebMSX: выбор строкового вывода или форматирования числа. |
 | `4A55–4A8B` | [basic-print-output-flow.mjs](../src/rom/basic-print-output-flow.mjs) | Подготовка и вывод строки PRINT: отдельные проверки и 12 связанных случаев WebMSX с заглушками BIOS. Реальный экран ещё не проверен. |
+| `4A8C–4A93` | [basic-print-after-output.mjs](../src/rom/basic-print-after-output.mjs) | 54 случая WebMSX: проверка результата, ветвь освобождения строки и восстановление указателя. Ещё 12 связанных случаев PRINT до границы перевода строки с заглушками BIOS. |
 | `4C93–4CE3` | [basic-expression-precedence.mjs](../src/rom/basic-expression-precedence.mjs), [basic-expression-operand-save.mjs](../src/rom/basic-expression-operand-save.mjs) | 192 + 144 случая WebMSX: приоритет, сохранение аргумента и подготовка следующего. |
 | `4D22–4D5F` | [basic-expression-operation-dispatch.mjs](../src/rom/basic-expression-operation-dispatch.mjs) | 192 случая WebMSX: выбор целой операции или границы преобразования типов. |
 | `4EA9–4EB2` | [uppercase.mjs](../src/rom/uppercase.mjs) | Все 256 байтов × 4 варианта F, регистры и RAM. |
