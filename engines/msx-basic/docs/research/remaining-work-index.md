@@ -192,3 +192,31 @@
 | `$6AB7–$6AF9`, OPEN | [basic-open-start.mjs](../../src/rom/basic-open-start.mjs), 432 этапа вместе с продолжением | H_NOFO, фактическое открытие и ошибки: [#3503](http://localhost:8080/work_packages/3503) |
 
 `$43B5–$43C3`, `$4566`, `$6AD1/$6AD3/$6AD5/$6AD7/$6ADE/$6AE5/$6AE7` — данные ROM; `$6AFA` — перекрывающийся вход. Доказательства в группе не означают, что все внутренние входы проверены.
+
+
+## Сверка выполнения и переходов `$4600–$48FF`
+
+Сопоставлены листинг, [разбор `$4600`](accept-4600.md), [разбор `$4700`](accept-4700.md), [разбор `$4800`](accept-4800.md), реестры и имеющиеся свидетельства. Проверки сейчас не перезапускались; группы содержат внутренние, пересекающиеся входы и переходят через страницы.
+
+| Диапазон / роль | Перенос и свидетельство | Остаток / существующая задача |
+|---|---|---|
+| `$45FD–$4600`, окончание FOR | [basic-for-single-finish.mjs](../../src/rom/basic-for-single-finish.mjs), часть 96 сравнений, 3 RUN и 6 вложенных случаев | `$4600` — байт инструкции; ошибки, стек и типы: [#3468](http://localhost:8080/work_packages/3468) |
+| `$4601–$463F`, следующий оператор | [basic-next-statement.mjs](../../src/rom/basic-next-statement.mjs), 144 этапа и 18 связанных двухстрочных случаев | H_NEWS, IRQ, трассировка и повреждённые ссылки: [#3460](http://localhost:8080/work_packages/3460) |
+| `$4640–$4665`, диспетчер | [basic-statement-dispatch.mjs](../../src/rom/basic-statement-dispatch.mjs), 450 случаев | Полные операторы, хуки и таблицы других ROM: [#3460](http://localhost:8080/work_packages/3460) |
+| `$4666–$4699`, `$46C0–$46DF`, чтение символа | [get-basic-character.mjs](../../src/rom/get-basic-character.mjs), 2048 выборочных сравнений для двух входов | H_CHRG, перекрытия памяти и весь контекст: [#3463](http://localhost:8080/work_packages/3463) |
+| `$469A–$46B7`, числовой литерал | [numeric-token-literal.mjs](../../src/rom/numeric-token-literal.mjs), по 1024 случая для двух входов | Перекрытие стека с CONLO не проверено WebMSX; полные контексты: [#3453](http://localhost:8080/work_packages/3453) |
+| `$46B8–$46BF`, числовой фактор | [basic-numeric-factor.mjs](../../src/rom/basic-numeric-factor.mjs), 240 и 48 случаев | Все форматы и вызываемые процедуры: [#3453](http://localhost:8080/work_packages/3453) |
+| `$46E0–$46E5`, символ числа | [numeric-token-character.mjs](../../src/rom/numeric-token-character.mjs), 256 байтов × 4 F | Прочие флаги и процессоры: [#3453](http://localhost:8080/work_packages/3453) |
+| `$46E6–$46E7`, числовые токены | [Данные ROM](../rom-data.md), байты проверены | Контексты и другие ROM; данные не считать инструкциями |
+| `$46E8–$4717`, числовая константа | [numeric-constant-dispatch.mjs](../../src/rom/numeric-constant-dispatch.mjs), 1280 случаев до `$3236/$2F08` | Вызываемые преобразования и ошибки: [#3453](http://localhost:8080/work_packages/3453) |
+| `$4718–$475E`, тип по умолчанию | [basic-default-type.mjs](../../src/rom/basic-default-type.mjs), 270 сравнений | Символы, выражения, хуки, полная арифметика: [#3454](http://localhost:8080/work_packages/3454) |
+| `$475F–$479D`, номер строки | [collect-basic-line-number.mjs](../../src/rom/collect-basic-line-number.mjs), 224 и [208 дополнительных случаев](../../tests/oracle/collect-basic-line-number-long-check.mjs) | H_CHRG, перекрытия и использование номера: [#3459](http://localhost:8080/work_packages/3459) |
+| `$479E–$47CE`, RUN/GOSUB | [basic-run-gosub-start.mjs](../../src/rom/basic-run-gosub-start.mjs), 336 этапов и 27 случаев подготовки кадра, связанные проверки RUN/IF/READ/PRINT | RUN с номером/файлом, стек, нехватка памяти и события: [#3460](http://localhost:8080/work_packages/3460), [#3466](http://localhost:8080/work_packages/3466) |
+| `$47CF–$4820`, GOSUB/GOTO | [basic-gosub-goto.mjs](../../src/rom/basic-gosub-goto.mjs), 270 этапов | Нестандартные хуки/стек, ловушки и ошибки поиска: [#3466](http://localhost:8080/work_packages/3466) |
+| `$4821–$485A`, RETURN | [basic-return.mjs](../../src/rom/basic-return.mjs), 210 этапов и связанные случаи; 4 программы с вложенным GOSUB/RETURN | H_RETU, IRQ, ошибки и слоты: [#3466](http://localhost:8080/work_packages/3466) |
+| `$485B–$487A`, пропуск оператора | [skip-basic-statement.mjs](../../src/rom/skip-basic-statement.mjs), 108 случаев | Перекрывающиеся входы и нестандартный H_CHRG: [#3465](http://localhost:8080/work_packages/3465) |
+| `$487B–$487F`, продолжение LET | [basic-small-entries.mjs](../../src/rom/basic-small-entries.mjs), часть 240 этапов | Полный вызывающий путь и стек: [#3461](http://localhost:8080/work_packages/3461) |
+| `$4880–$48E3`, LET | [basic-let-assignment.mjs](../../src/rom/basic-let-assignment.mjs), [basic-let-string.mjs](../../src/rom/basic-let-string.mjs); этапы и по 6 присваиваний | Сборка мусора, ошибки преобразования, перекрытия и хуки: [#3461](http://localhost:8080/work_packages/3461) |
+| `$48E4–$490C`, ON ERROR | [basic-on-error.mjs](../../src/rom/basic-on-error.mjs), 360 этапов, 12 выключений и 36 поисков | Полный обработчик, стек и хуки: [#3469](http://localhost:8080/work_packages/3469) |
+
+`$4884` и `$48EA` — параметры SYNCHR. Проверки программ использовали подготовленные состояния и частичные заглушки BIOS; они не подтверждают полную совместимость.
