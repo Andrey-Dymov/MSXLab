@@ -184,6 +184,21 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     # Direct entry tests and their limits were inspected individually; these
     # statuses are selective evidence, not acceptance of the full statement.
     checked_entries = {
+        'CIRCLE': ('Проверен вход и подготовка радиуса; дальнейший разбор и рисование отдельно', 'basic-graphics-circle-start-check.mjs'),
+        'DRAW': ('Проверены вход, режим и выбор вектора; рисование и обработка ошибок отдельно', 'basic-graphics-draw-direction-check.mjs'),
+        'INP': ('Проверены этапы и подготовленный адрес с перехваченным портом; реальное устройство отдельно', 'basic-small-entries-check.mjs'),
+        'LOCATE': ('Проверены этапы и выборочные случаи с BIOS POSIT; VRAM и третий аргумент отдельно', 'basic-locate-check.mjs'),
+        'OUT': ('Проверены этапы и подготовленные аргументы с перехваченным портом; реальное устройство отдельно', 'basic-out-wait-check.mjs'),
+        'POKE': ('Проверены этапы, выборочные записи и доступ к шине; слоты и ошибки полностью не исчерпаны', 'basic-peek-poke-check.mjs'),
+        'PEEK': ('Проверены этапы чтения; полные выражения, слоты и ошибки отдельно', 'basic-peek-poke-check.mjs'),
+        'PSET': ('Проверены этапы и выборочные случаи до тестовых видеовызовов; реальное рисование отдельно', 'basic-graphics-pset-check.mjs'),
+        'PRESET': ('Проверены этапы и выборочные случаи до тестовых видеовызовов; реальное рисование отдельно', 'basic-graphics-pset-check.mjs'),
+        'PAINT': ('Проверены вход и подготовка параметров; заливка и видеовызовы отдельно', 'basic-graphics-paint-start-check.mjs'),
+        'TIME': ('Проверены этапы чтения и записи до вызываемых процедур; течение времени отдельно', 'basic-time-csrlin-check.mjs'),
+        'VDP': ('Проверены этапы до вызовов BIOS; аппаратный VDP отдельно', 'basic-vdp-access-check.mjs'),
+        'VPOKE': ('Проверены этапы и выборочные записи с моделью BIOS/VRAM; режимы и аппаратное поведение отдельно', 'basic-vram-access-check.mjs'),
+        'VPEEK': ('Проверены этапы и выборочные чтения с моделью BIOS/VRAM; режимы и аппаратное поведение отдельно', 'basic-vram-access-check.mjs'),
+        'WIDTH': ('Проверены этапы и выборочные случаи с BIOS; все состояния экрана и вывод отдельно', 'basic-width-check.mjs'),
         'FOR': ('Проверены этапы входа и подготовка цикла; вычисление, ошибки и хуки отдельно', 'basic-for-start-check.mjs'),
         'GOTO': ('Проверены этапы перехода; разбор и поиск строки, ошибки и хуки отдельно', 'basic-gosub-goto-check.mjs'),
         'GO TO': ('Проверены этапы общего входа GOTO; разбор и поиск строки, ошибки и хуки отдельно', 'basic-gosub-goto-check.mjs'),
