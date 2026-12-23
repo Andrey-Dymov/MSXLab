@@ -1,4 +1,5 @@
 import { stepBasicOnGoto } from './basic-on-goto.mjs';
+import { trimBasicLineEnd } from './trim-basic-line-end.mjs';
 import { stepBasicIf } from './basic-if.mjs';
 import { stepBasicReadScan } from './basic-read-scan.mjs';
 import { stepBasicStringConcat } from './basic-string-concat.mjs';
@@ -535,6 +536,7 @@ export function continueBasicExpression(memory, registers, options = {}) {
     else if([0x3fe2,0x3fe6,0x3ff9].includes(s.pc))s=stepBasicFindForFrame(memory,s);
     else if([0x4601,0x4604,0x460b,0x4612,0x4620,0x4638,0x463b,0x463e,0x463f].includes(s.pc))s=stepBasicNextStatement(memory,s);
     else if([0x485b,0x485d,0x4861].includes(s.pc)){if(!options.onCharacterHook&&memory.read(0xff48)!==0xc9)return s;s=skipBasicStatement(memory,s,{entry:s.pc,onCharacterHook:options.onCharacterHook});}
+    else if(s.pc===0x4514)s=trimBasicLineEnd(memory,s);
     else if([0x4524,0x452c,0x4531,0x4538,0x453b,0x454a].includes(s.pc))s=stepBasicForStart(memory,s);
     else if([0x4554,0x4555,0x455b,0x4567,0x4568,0x456f,0x4579,0x4583,0x4589].includes(s.pc))s=stepBasicForFrame(memory,s);
     else if([0x458b,0x458e,0x4598,0x45a4,0x45a7,0x45ab,0x45ae,0x45b2,0x45be].includes(s.pc))s=stepBasicForDouble(memory,s);
