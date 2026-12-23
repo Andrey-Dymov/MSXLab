@@ -14,13 +14,14 @@ single_re = re.compile(r'(?<![A-F0-9])\$?([A-F0-9]{4})(?![A-F0-9])', re.I)
 file_re = re.compile(r'src/(?:rom|core)/([\w.-]+\.mjs)')
 task_re = re.compile(r'work_packages/(\d+)')
 
+# Fixed line numbers in the evolving work index go stale; cite the file only.
 # These tokens are outside the two direct-dispatch tables in 3444.  Addresses
 # below identify related code, not necessarily a token's exact entry point.
 special = {
     **{k: ('логический оператор', 'basic-logical-operation-dispatch.mjs, logic-word.mjs', 'rom-addresses.md:429–430', '3448', 'Ранее проверены отдельные этапы и PRINT ERL с логическими операциями; полные выражения и ошибки отдельно') for k in ('AND', 'OR', 'XOR', 'EQV', 'IMP')},
     'NOT': ('логический оператор', 'basic-logical-not.mjs', 'rom-addresses.md:431', '3448', '80 этапов и выборочный PRINT NOT ERL; полные выражения отдельно'),
-    'MOD': ('арифметический оператор', 'basic-logical-operation-dispatch.mjs', 'rom-inventory.md:46; remaining-work-index.md:287', '3448, 3449', 'Диспетчер MOD проверен поэтапно; сама операция, ошибки и полные выражения остаются открыты'),
-    'FN': ('вызов функции', 'basic-fn-call-start.mjs', 'remaining-work-index.md:304–309', '3471', 'Этапы и выборочные вызовы; типы, ошибки, хуки и рекурсия отдельно'),
+    'MOD': ('арифметический оператор', 'basic-logical-operation-dispatch.mjs', 'rom-inventory.md:46; remaining-work-index.md', '3448, 3449', 'Диспетчер MOD проверен поэтапно; сама операция, ошибки и полные выражения остаются открыты'),
+    'FN': ('вызов функции', 'basic-fn-call-start.mjs', 'remaining-work-index.md', '3471', 'Этапы и выборочные вызовы; типы, ошибки, хуки и рекурсия отдельно'),
     'INSTR': ('функция', 'basic-string-instr-start.mjs, basic-string-instr-search.mjs, basic-string-instr-loop.mjs', 'rom-addresses.md:355–356', '3451', 'Проверены этапы и 8 полных выражений с WebMSX; остальные случаи отдельно'),
     'STRING$': ('функция', 'basic-string-repeat-arguments.mjs, basic-string-fill.mjs', 'rom-addresses.md:318–319', '3451', 'Проверены этапы и 8 связанных случаев с WebMSX; остальные случаи отдельно'),
     'INKEY$': ('функция', 'basic-inkey.mjs', 'rom-addresses.md:352', '3491', 'Этапы и переходы в BIOS проверены с WebMSX; ввод и возврат BIOS остаются границами'),
@@ -32,10 +33,10 @@ special = {
     **{k: ('функция вывода', 'basic-print-tab-spc.mjs', 'rom-addresses.md:299', '3477', 'Этапы TAB/SPC проверены; вещественное преобразование остаётся границей') for k in ('TAB(', 'SPC(')},
     'USING': ('синтаксис PRINT', 'basic-print-using-start.mjs', 'rom-addresses.md:377', '3477', 'Начало PRINT USING проверено; дальнейший разбор формата и вывод отдельно'),
     'OFF': ('служебное слово', 'basic-key-traps.mjs, basic-trap-statements.mjs', 'rom-inventory.md:40–41', '3491, 3500', 'Выбор ON/OFF/STOP проверен поэтапно; ввод, устройства и обработка ошибок отдельно'),
-    'STEP': ('служебное слово', 'basic-for-double.mjs, basic-graphics-coordinates.mjs', 'rom-addresses.md (STEP); remaining-work-index.md:193', '3468, 3478', 'Циклы с положительным и отрицательным STEP и координаты проверены выборочно; полная точность и края отдельно'),
+    'STEP': ('служебное слово', 'basic-for-double.mjs, basic-graphics-coordinates.mjs', 'rom-addresses.md (STEP); remaining-work-index.md', '3468, 3478', 'Циклы с положительным и отрицательным STEP и координаты проверены выборочно; полная точность и края отдельно'),
     'THEN': ('служебное слово', 'basic-if.mjs', 'rom-addresses.md:122', '3465', 'Проверены этапы IF и 16 присваиваний в THEN/ELSE; вложенность, другие условия и полный запуск отдельно'),
     'TO': ('служебное слово', 'basic-for-frame.mjs', 'rom-data.md; rom-addresses.md (операнд TO)', '3468', 'Токен TO указан в данных процедуры FOR; проверить полный разбор диапазона, шагов и ошибок'),
-    **{k: ('функция расширения', 'basic-extension-hooks.mjs', 'remaining-work-index.md:276', '3505', 'Переход к хуку проверен; реализация расширения и результат функции не подтверждены') for k in ('ATTR$', 'DSKI$')},
+    **{k: ('функция расширения', 'basic-extension-hooks.mjs', 'remaining-work-index.md', '3505', 'Переход к хуку проверен; реализация расширения и результат функции не подтверждены') for k in ('ATTR$', 'DSKI$')},
 }
 
 # Token comparisons in basic-system-function-dispatch.mjs were checked against
@@ -146,10 +147,10 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
     evidence = ' / '.join(f'rom-addresses.md:{line}: {text}' for line, _, text in matches)
     if keyword == 'LINE':
         names.add('basic-graphics-line-start.mjs')
-        evidence += ' / remaining-work-index.md:378: 96 этапов и 12 связанных случаев графического LINE; рисование отдельно'
+        evidence += ' / remaining-work-index.md: 96 этапов и 12 связанных случаев графического LINE; рисование отдельно'
     elif keyword == 'READ':
         names.add('basic-input-assignment.mjs')
-        evidence += ' / remaining-work-index.md:256: 352 общих этапа и READ с подготовленным DATA; устройства и ошибки отдельно'
+        evidence += ' / remaining-work-index.md: 352 общих этапа и READ с подготовленным DATA; устройства и ошибки отдельно'
     status = ('Кандидат по адресу; вход и проверка всей команды не подтверждены' if names else
               'Адрес BIOS; связать с реализацией и проверкой' if address < 0x268c else
               'Не установлено; проверить семантическую реализацию и тесты')
@@ -287,16 +288,16 @@ for _, cells in table(root / 'docs/research/3444-keyword-handlers.md'):
             for line, span, files, ids, detail in remaining
             if address in span and names & files and tasks & ids]
     if keyword == 'LINE':
-        work.append('remaining-work-index.md:378: графическое рисование отдельно; #3482, #3475')
+        work.append('remaining-work-index.md: графическое рисование отдельно; #3482, #3475')
     elif keyword == 'READ':
-        work.append('remaining-work-index.md:256: устройства, другие форматы и дескрипторы; #3467, #3477')
+        work.append('remaining-work-index.md: устройства, другие форматы и дескрипторы; #3467, #3477')
     elif keyword in {'ABS','ATN','COS','EXP','FIX','INT','LOG','RND','SGN','SQR','SIN','TAN'} and not names:
-        work.append('remaining-work-index.md:793,795,807: подключить ограниченный runtime и проверить результат и ошибки с WebMSX; ' + ', '.join('#' + t for t in sorted(tasks)))
+        work.append('remaining-work-index.md: подключить ограниченный runtime и проверить результат и ошибки с WebMSX; ' + ', '.join('#' + t for t in sorted(tasks)))
         if keyword == 'SIN':
             work.append('sin-webmsx-trace.md: исследовать наблюдавшиеся вызовы и ветви, затем сравнить с JS; #3446, #3449')
     elif keyword in {'BEEP', 'CLS'} and not names:
-        work.append('remaining-work-index.md:809: передать BIOS-вход из runtime и проверить звук/экран; ' + ', '.join('#' + t for t in sorted(tasks)))
+        work.append('remaining-work-index.md: передать BIOS-вход из runtime и проверить звук/экран; ' + ', '.join('#' + t for t in sorted(tasks)))
     elif 'basic-extension-hooks.mjs' in names and 0x7c16 <= address <= 0x7c70:
-        work.append('remaining-work-index.md:630,801: проверить настоящие расширения, слоты и ошибки; ' + ', '.join('#' + t for t in sorted(tasks)))
+        work.append('remaining-work-index.md: проверить настоящие расширения, слоты и ошибки; ' + ', '.join('#' + t for t in sorted(tasks)))
     related_work = ' / '.join(work) if work else 'Не сопоставлено; уточнить по существующей задаче'
     writer.writerow([keyword, group, f'${address:04X}', ', '.join(sorted(names)), literal_evidence, evidence, ', '.join(sorted(tasks, key=int)), status, related_work])
