@@ -2,6 +2,7 @@
 // VDP and exact angle-boundary rounding have not yet been established.
 import {TOKENS,ERROR_CODES} from './tables.mjs';
 import {setGraphicsPosition,setScreen2Pixel} from './msx-graphics.mjs';
+import {createMsxStatementRunner,createMsxArgumentStep} from './msx-statement-runner.mjs';
 
 export function tryMsxCircle(state,services,onChange) {
   if(!services?.IS_MSX || state.A!==67)return false;
@@ -19,16 +20,8 @@ export function tryMsxCircle(state,services,onChange) {
   };
   let relative=false;
   if(services.CHRGOT()===TOKENS.STEPTK){relative=true;services.CHRGET();}
-  expect(40);let x=integer(services.FRMEVL_C(),-32768,32767,true);expect(44);
-  let y=integer(services.FRMEVL_C(),-32768,32767,true);expect(41);expect(44);
-  const radius=integer(services.FRMEVL_C(),0,32767,true);
-  const optional=[];
-  while(services.CHRGOT()===44){
-    if(optional.length===4)error('SNERR');
-    services.CHRGET();
-    if(state.Z||services.CHRGOT()===58)error('SNERR');
-    optional.push(services.CHRGOT()===44?undefined:services.FRMEVL_C());
-  }
+  expect(40);let x,y,radius,phase='x';const optional=[];
+  const draw=()=>{
   services.expr_require_end();
   const color=optional[0]===undefined?(state.colors?.[0]??15):integer(optional[0],0,15);
   const aspect=optional[3]===undefined?1:optional[3];
@@ -71,5 +64,25 @@ export function tryMsxCircle(state,services,onChange) {
     if(rawStart<0)line(first);if(rawEnd<0)line(last);
   }
   if(changed)onChange?.(video);
+  return true;
+  };
+  const nextStep=()=>{
+    if(phase==='done')return null;
+    if(phase==='options')return ()=>{
+      if(services.CHRGOT()!==44){draw();phase='done';return;}
+      if(optional.length===4)error('SNERR');services.CHRGET();
+      if(state.Z||services.CHRGOT()===58)error('SNERR');
+      if(services.CHRGOT()===44)optional.push(undefined);else phase='option';
+    };
+    const current=phase;
+    return createMsxArgumentStep(state,services,{kind:'number',options:{allowListSeparators:current!=='y',stopAtRightParen:current==='y'},accept(value){
+      if(current==='x'){x=integer(value,-32768,32767,true);expect(44);phase='y';return;}
+      if(current==='y'){y=integer(value,-32768,32767,true);expect(41);expect(44);phase='radius';return;}
+      if(current==='radius'){radius=integer(value,0,32767,true);phase='options';return;}
+      optional.push(value);phase='options';
+    }});
+  };
+  const runner=createMsxStatementRunner(nextStep);
+  if(!runner.resume())services.msxSuspendStatement(runner);
   return true;
 }

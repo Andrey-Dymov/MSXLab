@@ -1,4 +1,5 @@
 import {TOKENS} from './tables.mjs';
+import {createMsxStatementRunner,createMsxArgumentStep} from './msx-statement-runner.mjs';
 
 // Cassette data is supplied by a host adapter as already-decoded tokenized
 // BASIC bytes; no audio or tape signalling is performed by this interpreter.
@@ -8,10 +9,13 @@ export function tryMsxCload(state, services) {
   services.CHRGET();services.CHRGET();
   if(services.CHRGOT()===TOKENS.PRINTK)throw new Error('CLOAD?: проверка кассеты пока не поддерживается');
   let name=null;
-  if(services.CHRGOT()!==0 && services.CHRGOT()!==58) {
-    if(!services.expr_next_is_string())services.SNERR();
-    const bytes=services.expr_string_value();if(bytes.length>6)services.FCERR();
-    name=String.fromCharCode(...bytes);
-  }
-  services.expr_require_end();services.msxCload(name);return true;
+  const runner=createMsxStatementRunner([
+    ()=>{
+      if(services.CHRGOT()===0||services.CHRGOT()===58)return;
+      if(!services.expr_next_is_string())services.SNERR();
+      return createMsxArgumentStep(state,services,{kind:'string',accept:bytes=>{if(bytes.length>6)services.FCERR();name=String.fromCharCode(...bytes);}})();
+    },
+    ()=>{services.expr_require_end();services.msxCload(name);},
+  ]);
+  if(!runner.resume())services.msxSuspendStatement(runner);return true;
 }

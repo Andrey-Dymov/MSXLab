@@ -15,6 +15,10 @@ export function runApplicationBasic(source, host = {}) {
   const options = { maxStatements: 100000 };
   if (lines.length === 1 && !/^\s*\d/.test(lines[0])) machine.processLine(lines[0], options);
   else { machine.loadText(lines.join('\n')); machine.run(options); }
+  if(machine.hasPendingStatement?.()) {
+    machine.cancelPendingStatement();
+    throw new Error('INPUT$: ожидание клавиатуры доступно только при асинхронном запуске');
+  }
   return decodeOutput(machine.getOutput());
 }
 
@@ -56,6 +60,20 @@ export async function runApplicationBasicAsync(source, host = {}, { signal, yiel
   if (!Number.isFinite(frameRate) || frameRate <= 0) throw new RangeError('Частота кадров должна быть положительной');
   let running=false;
   let machine, nextFrame=now()+1000/frameRate, beepUntil=null;
+  const stopped=()=>{machine?.cancelPendingStatement?.();return new DOMException('Выполнение остановлено','AbortError');};
+  // A suspended requestAnimationFrame may never fire in a background tab.
+  // Let cancellation settle immediately even while the host yield is pending.
+  const yieldOrAbort=()=>{
+    if(!signal)return Promise.resolve().then(yieldControl);
+    if(signal.aborted)return Promise.reject(stopped());
+    return new Promise((resolve,reject)=>{
+      const abort=()=>{signal.removeEventListener('abort',abort);reject(stopped());};
+      signal.addEventListener('abort',abort,{once:true});
+      Promise.resolve().then(yieldControl).then(value=>{signal.removeEventListener('abort',abort);resolve(value);},error=>{signal.removeEventListener('abort',abort);reject(error);});
+      if(signal.aborted)abort();
+    });
+  };
+  if(signal?.aborted)throw stopped();
   // Approximate MSX1 PAL pace, calibrated against the displayed SCREEN 2
   // workload. The credit uses monotonic time, not the browser refresh rate.
   // It is not a Z80 cycle model. Hidden graphics and text stay unrestricted.
@@ -99,24 +117,24 @@ export async function runApplicationBasicAsync(source, host = {}, { signal, yiel
   }});
   machine.initialize(); machine.clearOutput(); running=true;
   if(lines.length===1 && !/^\s*\d/.test(lines[0])) {
-    try { machine.processLine(lines[0],{maxStatements:sliceSize??1000}); return decodeOutput(machine.getOutput()); }
+    try { const complete=machine.processLine(lines[0],{maxStatements:sliceSize??1000}); if(complete!==false&&!machine.hasPendingStatement?.())return decodeOutput(machine.getOutput()); }
     catch(error) { if(error!==beepYield)throw error; }
   } else { machine.loadText(lines.join('\n')); machine.prepareRun(); }
   for(;;) {
-    if(signal?.aborted) throw new DOMException('Выполнение остановлено','AbortError');
+    if(signal?.aborted) throw stopped();
     if(beepUntil!==null) {
       while(now()<beepUntil) {
-        if(signal?.aborted) throw new DOMException('Выполнение остановлено','AbortError');
-        await yieldControl();
+        if(signal?.aborted) throw stopped();
+        await yieldOrAbort();
       }
       beepUntil=null;
-      if(signal?.aborted) throw new DOMException('Выполнение остановлено','AbortError');
+      if(signal?.aborted) throw stopped();
     }
     const budget=nextBudget();
-    if(!budget) { await yieldControl(); continue; }
+    if(!budget) { await yieldOrAbort(); continue; }
     try { if(machine.runSlice(budget)) break; }
     catch(error) { if(error!==beepYield)throw error; continue; }
-    await yieldControl();
+    await yieldOrAbort();
   }
   return decodeOutput(machine.getOutput());
 }

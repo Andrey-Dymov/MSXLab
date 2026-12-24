@@ -2,6 +2,7 @@
 // Pixel writes share the PSET/BIOS SETC model; no audio or browser side effects.
 import {TOKENS,ERROR_CODES} from './tables.mjs';
 import {setGraphicsPosition,setScreen2Pixel,setScreen2Span} from './msx-graphics.mjs';
+import {createMsxStatementRunner,createMsxArgumentStep} from './msx-statement-runner.mjs';
 
 export function createMsxLine({services,state,video,onChange}) {
   if(!services || !state || !video) throw new TypeError('LINE requires parser, state and video');
@@ -13,33 +14,7 @@ export function createMsxLine({services,state,video,onChange}) {
     if(!Number.isFinite(n)||n < -32768 || n > 32767) {state.X=ERROR_CODES.ERROV;services.ERROR();throw new Error('ERROR returned');}
     return n;
   }
-  function point(anchor) {
-    let relative=false;
-    if(services.CHRGOT()===TOKENS.STEPTK) {relative=true;services.CHRGET();}
-    expect(40);const x=coordinate(services.FRMEVL_C());expect(44);
-    const y=coordinate(services.FRMEVL_C());expect(41);
-    return relative ? {x:signedWord(anchor.x+x),y:signedWord(anchor.y+y)} : {x,y};
-  }
-  function execute() {
-    const previous=state.graphicsCursor??{x:0,y:0};
-    const c=services.CHRGOT();
-    const first=(c===TOKENS.MINUTK || c===45) ? previous : point(previous);
-    if(services.CHRGOT()!==TOKENS.MINUTK && services.CHRGOT()!==45) error('SNERR');
-    services.CHRGET(); const last=point(first);
-    let color=state.colors?.[0]??15, shape='LINE';
-    if(services.CHRGOT()===44) {
-      services.CHRGET();
-      if(services.CHRGOT()!==44) {
-        if(state.Z) error('SNERR');
-        const value=services.FRMEVL_C(); if(!Number.isFinite(value)) error('FCERR');
-        color=Math.trunc(value);if(color<0 || color>15) error('FCERR');
-      }
-      if(services.CHRGOT()===44) {
-        services.CHRGET(); if(services.CHRGOT()!==66) error('SNERR');
-        services.CHRGET();shape='B';
-        if(services.CHRGOT()===70) {services.CHRGET();shape='BF';}
-      }
-    }
+  function draw(first,last,color,shape) {
     services.expr_require_end();
     if((state.screenMode??0)!==2) error('FCERR');
     setGraphicsPosition(state,last.x,last.y);
@@ -79,7 +54,39 @@ export function createMsxLine({services,state,video,onChange}) {
         for(let y=top;y<=bottom;y++)changed=setScreen2Span(video,left,right,y,color)||changed;
       }
     }
-    if(changed)onChange?.(video);
+    if(changed)onChange?.(video);return true;
+  }
+  function execute() {
+    const previous=state.graphicsCursor??{x:0,y:0};
+    let first,last,color,shape='LINE',phase,pointAnchor,pointRelative=false,pointX;
+    const beginPoint=(anchor,which)=>{
+      pointAnchor=anchor;pointRelative=false;
+      if(services.CHRGOT()===TOKENS.STEPTK){pointRelative=true;services.CHRGET();}
+      expect(40);phase=which+'X';
+    };
+    const c=services.CHRGOT();
+    if(c===TOKENS.MINUTK||c===45){first=previous;services.CHRGET();beginPoint(first,'last');}
+    else beginPoint(previous,'first');
+    const nextStep=()=>{
+      if(phase==='done')return null;
+      if(phase==='shape')return ()=>{if(services.CHRGOT()===44){services.CHRGET();if(services.CHRGOT()!==66)error('SNERR');services.CHRGET();shape='B';if(services.CHRGOT()===70){services.CHRGET();shape='BF';}}draw(first,last,color,shape);phase='done';};
+      const current=phase;
+      return createMsxArgumentStep(state,services,{kind:'number',options:{allowListSeparators:current.endsWith('X')||current==='color',stopAtRightParen:current.endsWith('Y')},accept(value){
+        if(current.endsWith('X')){pointX=coordinate(value);expect(44);phase=current==='firstX'?'firstY':'lastY';return;}
+        if(current.endsWith('Y')){
+          const y=coordinate(value);expect(41);
+          const result=pointRelative?{x:signedWord(pointAnchor.x+pointX),y:signedWord(pointAnchor.y+y)}:{x:pointX,y};
+          if(current==='firstY'){first=result;if(services.CHRGOT()!==TOKENS.MINUTK&&services.CHRGOT()!==45)error('SNERR');services.CHRGET();beginPoint(first,'last');return;}
+          last=result;color=state.colors?.[0]??15;
+          if(services.CHRGOT()!==44){phase='draw';return;}
+          services.CHRGET();if(services.CHRGOT()===44){phase='shape';return;}
+          if(state.Z)error('SNERR');phase='color';return;
+        }
+        if(!Number.isFinite(value))error('FCERR');color=Math.trunc(value);if(color<0||color>15)error('FCERR');phase='shape';
+      }});
+    };
+    const runner=createMsxStatementRunner(()=>phase==='draw'?()=>{draw(first,last,color,shape);phase='done';}:nextStep());
+    if(!runner.resume())services.msxSuspendStatement(runner);
   }
   return {execute};
 }

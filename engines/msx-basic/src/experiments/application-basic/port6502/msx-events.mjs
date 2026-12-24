@@ -18,12 +18,16 @@ export function createMsxEvents() {
     if (event.mode !== 'off') event.pending = true;
   }
   function watching(kind,index=0) { return entry(kind,index).mode !== 'off'; }
-  function next() { return [...events.values()].find(e => e.pending && e.mode === 'on' && e.line && !e.active); }
+  function next(kind) { return [...events.values()].find(e => (!kind || e.kind===kind) && e.pending && e.mode === 'on' && e.line && !e.active); }
   function returned(sp) {
     const event = [...events.values()].find(e => e.active && e.frameSP === ((sp - 1) & 255));
     if (event) { event.active = false; event.frameSP = null; }
+    return event;
+  }
+  function cancelActive(kind) {
+    for(const event of events.values())if(event.kind===kind && event.active){event.active=false;event.frameSP=null;}
   }
   function reset() { events.clear(); }
   function hasRegisteredTargets() { return [...events.values()].some(event=>event.line!==0); }
-  return {register, setMode, signal, watching, next, returned, reset, hasRegisteredTargets};
+  return {register, setMode, signal, watching, next, returned, cancelActive, reset, hasRegisteredTargets};
 }

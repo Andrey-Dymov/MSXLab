@@ -1,5 +1,6 @@
 // Initial SCREEN 2 DRAW subset. Unsupported GML is rejected before drawing.
 import {setGraphicsPosition,setScreen2Pixel} from './msx-graphics.mjs';
+import {createMsxStatementRunner,createMsxArgumentStep} from './msx-statement-runner.mjs';
 
 export function tryMsxDraw(state,services,onChange) {
   if(!services?.IS_MSX || state.A!==68)return false;
@@ -9,7 +10,8 @@ export function tryMsxDraw(state,services,onChange) {
   for(let i=0;i<4;i++)services.CHRGET();
   if(!services.expr_next_is_string()){state.X=24;services.ERROR();}
   const normalizeGml=text=>text.toUpperCase().replace(/ /g,'');
-  let input=normalizeGml(String.fromCharCode(...services.expr_string_value()));
+  const finish=value=>{
+  let input=normalizeGml(String.fromCharCode(...value));
   services.expr_require_end();
   if((state.screenMode??0)!==2)services.FCERR();
   const steps=[];let i=0,blank=false,stay=false,expansions=0;
@@ -101,5 +103,8 @@ export function tryMsxDraw(state,services,onChange) {
   }
   state.msxDrawColor=color;state.msxDrawScale=scale;state.msxDrawAngle=angle;setGraphicsPosition(state,x,y);
   if(changed)onChange?.(video);
+  };
+  const runner=createMsxStatementRunner([createMsxArgumentStep(state,services,{kind:'string',accept:finish})]);
+  if(!runner.resume())services.msxSuspendStatement(runner);
   return true;
 }

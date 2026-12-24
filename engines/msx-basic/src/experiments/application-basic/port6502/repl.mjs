@@ -129,6 +129,12 @@ export function createRepl(s, deps = {}) {
     // a true branch, ELSE has the same skip-to-end behavior as REM.
     if (s.services?.IS_MSX && s.A === 0xf0) { while(MEM[B.TXTPTR]!==0)B.TXTPTR=word(B.TXTPTR+1);return; }
     if (s.services?.IS_MSX && s.A === 201) { chrget(); assignMsxMid(s, s.services); return; }
+    // A bare RUN in a STOP handler abandons the suspended statement and
+    // starts the program again; it must not resume the old INPUT$ later.
+    if(s.services?.IS_MSX && s.msxPendingStopEvent && s.A===TOKENS.RUNTK) {
+      let p=word(B.TXTPTR+1);while(MEM[p]===32||MEM[p]===9)p=word(p+1);
+      if(MEM[p]===0||MEM[p]===58||MEM[p]===0xf0)s.services.msxCancelPendingStatement();
+    }
     const extension = s.services?.MSX_STATEMENTS?.[s.A];
     if (extension) { chrget(); extension(); return; }
     const t = s.A - TOKENS.ENDTK;
@@ -138,31 +144,61 @@ export function createRepl(s, deps = {}) {
       chrget(); if (s.A !== TOKENS.TOTK) snerr();
       chrget(); call('GOTO'); return;
     }
+    // RETURN with a line number leaves the STOP handler for another
+    // statement, so it cannot also resume the interrupted INPUT$ expression.
+    // Wait until RETURN succeeds and confirms that it popped the STOP frame.
+    const pendingReturn=s.services?.IS_MSX && s.msxPendingStopEvent && s.A===TOKENS.RETURTK ? s.msxPendingStatement : null;
+    const pendingRun=s.services?.IS_MSX && s.msxPendingStopEvent && s.A===TOKENS.RUNTK ? s.msxPendingStatement : null;
     chrget();
+    const returnHasTarget=!!pendingReturn && s.A!==0 && s.A!==58 && s.A!==0xf0;
     const handler = deps.STMDSP?.[t];
     if (typeof handler !== 'function') throw new Error(`Missing BASIC statement handler: ${t}`);
     handler();
+    if(returnHasTarget && !s.msxPendingStopEvent && s.msxPendingStatement===pendingReturn)s.services.msxCancelPendingStatement();
+    // A successful RUN with a line number or filename also abandons the
+    // interrupted statement. On an error the old continuation stays intact.
+    if(pendingRun && s.msxPendingStatement===pendingRun)s.services.msxCancelPendingStatement();
   }
   function NEWSTT({ maxStatements = 1000000, yieldOnLimit = false } = {}) {
     for (let steps = 0; steps < maxStatements; steps++) {
-      call('ISCNTC');
+      try { call('ISCNTC'); }
+      catch(error) { s.services?.msxCancelPendingStatement?.(); throw error; }
+      if(s.services?.IS_MSX && s.msxPendingStatement && !s.msxPendingStopEvent){
+        const pending=s.msxPendingStatement;let complete;
+        try {
+          if(s.services.msxDispatchEvent?.({onlyKind:'stop',breakIfUnhandled:true})) {s.msxPendingStopEvent=true;continue;}
+        } catch(error) {s.services.msxCancelPendingStatement();throw error;}
+        try { complete=pending.resume(); }
+        catch(error) { s.services.msxCancelPendingStatement(); if(error?.msxErrorTrap===true)continue; throw error; }
+        if(s.msxPendingStatement!==pending) {
+          if(complete===true && s.msxPendingStatement)continue;
+          s.services.msxCancelPendingStatement();throw new Error('Suspended BASIC statement changed during resume');
+        }
+        if(complete===false)return false;
+        if(complete!==true){s.services.msxCancelPendingStatement();throw new TypeError('BASIC continuation must return a boolean');}
+        s.msxPendingStatement=null;
+        continue;
+      }
       if (high(B.TXTPTR) !== 2) B.OLDTXT = B.TXTPTR;
       if (s.services?.IS_MSX && pollMsxWait(s)) continue;
       if (s.services?.msxDispatchEvent?.()) continue;
       let c = MEM[B.TXTPTR];
       if (s.services?.IS_MSX && c === 0xf0) { while (MEM[B.TXTPTR] !== 0) B.TXTPTR = word(B.TXTPTR + 1); c = 0; }
       if (c === 0) {
-        if (MEM[word(B.TXTPTR + 2)] === 0) return true;
+        // A direct command ends in the input buffer, which has no next-line
+        // link. Bytes after its terminator may belong to an older command.
+        if(s.services?.IS_MSX && isDirectMode(s) && high(B.TXTPTR)===2) { if(s.msxPendingStopEvent)s.services?.msxCancelPendingStatement?.(); return true; }
+        if (MEM[word(B.TXTPTR + 2)] === 0) { if(s.msxPendingStopEvent)s.services?.msxCancelPendingStatement?.(); return true; }
         B.CURLIN = rd16(word(B.TXTPTR + 3));
         B.TXTPTR = word(B.TXTPTR + 4);
         emitMsxTraceLine(s, s.services);
       } else if (c !== 58) snerr();
-      try { execOne(); } catch(error) { if(error?.msxErrorTrap===true) continue; throw error; }
+      try { execOne(); } catch(error) { if(error?.msxErrorTrap===true) continue; if(s.msxPendingStopEvent)s.services?.msxCancelPendingStatement?.(); throw error; }
     }
     if (yieldOnLimit) return false;
     throw new RangeError('BASIC statement limit reached');
   }
-  function GONE(options) { execOne(); NEWSTT(options); }
+  function GONE(options) { execOne(); return NEWSTT(options); }
   function SCRATH() { if (s.Z) { if(s.services?.IS_MSX){s.msxErrorHandler=0;s.msxErrorActive=false;} call('SCRTCH'); } }
   function storeLine(rejectLong = false) {
     LINGET(); crunch(); B.COUNT = s.Y;
@@ -227,6 +263,7 @@ export function createRepl(s, deps = {}) {
   function READY() { call('outs', READY_MSG); }
   // The host drives this REPL one input at a time; it owns exception recovery.
   function processLine(input, options) {
+    if(s.services?.IS_MSX)s.services.msxCancelPendingStatement();
     const bytes = encodeMsxText(input);
     if (bytes.length > (s.services?.IS_MSX ? 255 : BUFLEN - 1)) throw new RangeError('Input line too long');
     for (let i = 0; i < bytes.length; i++) MEM[BUF + i] = bytes[i];
@@ -234,9 +271,9 @@ export function createRepl(s, deps = {}) {
     const c = chrget(); if (c === 0) return;
     setDirectMode(s);
     if (!s.C) storeLine(false);
-    else { crunch(); GONE(options); }
+    else { crunch(); return GONE(options); }
   }
-  function prepareRun() { if(s.services?.IS_MSX){s.msxErrorHandler=0;s.msxErrorActive=false;s.msxErrorNumber=0;s.msxErrorLine=0;s.msxWaitPending=null;} call('CLEARC'); if(s.services?.IS_MSX)call('msxResetRandom'); call('STXTPT'); }
+  function prepareRun() { if(s.services?.IS_MSX){s.services.msxCancelPendingStatement();s.msxErrorHandler=0;s.msxErrorActive=false;s.msxErrorNumber=0;s.msxErrorLine=0;s.msxWaitPending=null;} call('CLEARC'); if(s.services?.IS_MSX)call('msxResetRandom'); call('STXTPT'); }
   function autorun(options) { prepareRun(); return NEWSTT(options); }
   return { LINGET, execOne, NEWSTT, GONE, SCRATH, storeLine, LOADBAS, SAVEBAS, READY, processLine, prepareRun, autorun };
 }

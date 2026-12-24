@@ -7,7 +7,7 @@ const BUF = 0x0200, BUFLEN = 240, ERRFD = 28;
 export function createIO(state, host = {}) {
   const channels = new Array(256);
   let pendingBreak = false;
-  let printerOutput = false, printerColumn = 0, printerSaved = null;
+  let printerOutput = false, printerColumn = 0, printerSaved = null, printerWrites = 0;
   // The virtual printer has its own paper width. SCREEN/WIDTH changes only
   // the display; they must never insert line breaks into LPRINT output.
   const printerWidth = host.printerWidth ?? 80;
@@ -47,6 +47,10 @@ export function createIO(state, host = {}) {
       (mode==='rb'&&entry.mode==='rb' ? entry.path===key : !(['rb','random'].includes(mode)&&['rb','random'].includes(entry.mode))));
   }
   function io_channel_readable(channel) { return !!channels[channel & 255]?.readable; }
+  function io_capture_suspended_input(channel) {
+    channel &= 255;const entry=channels[channel],reads=entry?.locReads,pending=entry?.pending;
+    return {isCurrent:()=>channels[channel]===entry && entry?.locReads===reads && entry?.pending===pending};
+  }
   function io_channel_lof(channel) {
     const entry=channels[channel & 255];if(!channel||!entry)return null;
     if(entry.mode==='random'&&typeof entry.stream.size==='function')return entry.stream.size();
@@ -78,6 +82,20 @@ export function createIO(state, host = {}) {
   }
   function io_close_all() { if(state.msxPreserveChannels)return;for (let channel = 1; channel < 256; channel++) io_close_channel(channel); state.B.CHANNL = 0; }
   function io_select_output(channel) { channel &= 255; if (channel && !channels[channel]?.writable && channels[channel]?.mode!=='random') return false; state.B.CHANNL = channel; const entry=channels[channel]; if(entry?.isGrp) { entry.savedColumn=state.B.TRMPOS; state.B.TRMPOS=Math.max(0,Math.trunc((state.graphicsCursor?.x??0)/8)); } else if(entry?.isPrinter){entry.savedColumn=state.B.TRMPOS;state.B.TRMPOS=printerColumn;printerOutput=true;} return true; }
+  // A suspended PRINT# must not resume into a later OPEN using the same number.
+  // Printer writes are tracked globally because LPRINT and PRN/LST share a
+  // device. Display leases also check their actual text or graphics cursor.
+  function io_capture_suspended_output(channel) {
+    channel &= 255;const entry=channels[channel];
+    if(!channel||!entry||!['wb','ab'].includes(entry.mode))return null;
+    if(entry.isScreen && typeof state.msxTextBuffer?.cursorState!=='function')return null;
+    const position=()=>{
+      if(entry.isScreen){const c=state.msxTextBuffer.cursorState(),t=state.textCursor??{};return JSON.stringify([state.screenMode,state.B.LINWID,state.B.TRMPOS,c.x,c.y,c.columns,t.x,t.y]);}
+      if(entry.isGrp){const c=state.graphicsCursor??{};return JSON.stringify([state.screenMode,c.x,c.y,entry.locWrites]);}
+      return entry.isPrinter?printerWrites:entry.locWrites;
+    };
+    return {isCurrent:()=>channels[channel]===entry,position,sharedText:!!entry.isScreen};
+  }
   function io_release_channel() { const entry=channels[state.B.CHANNL]; if(entry?.isPrinter){printerColumn=state.B.TRMPOS;printerOutput=false;} if((entry?.isGrp||entry?.isPrinter) && entry.savedColumn!==undefined) { state.B.TRMPOS=entry.savedColumn; delete entry.savedColumn; } state.B.CHANNL = 0; }
   function io_begin_printer() {
     if (typeof host.writePrinter !== 'function') throw new Error('Виртуальный принтер недоступен');
@@ -93,7 +111,7 @@ export function createIO(state, host = {}) {
   // line breaks. Track the printable column for subsequent LPRINT calls.
   function io_raw_printer_byte(value) {
     if(!printerOutput)throw new Error('Виртуальный принтер не выбран');
-    const byte=value&255;host.writePrinter(byte);
+    const byte=value&255;printerWrites++;host.writePrinter(byte);
     if(byte===13)state.B.TRMPOS=0;
     else if(byte===8)state.B.TRMPOS=Math.max(0,state.B.TRMPOS-1);
     else if(byte>=32){if(state.B.TRMPOS>=printerWidth)state.B.TRMPOS=0;state.B.TRMPOS++;}
@@ -177,7 +195,7 @@ export function createIO(state, host = {}) {
     return Number.isInteger(ch) && ch >= 0 && ch <= 255 ? ch : -1;
   }
   function OUTCH(c) {
-    c &= 255; if (printerOutput) return host.writePrinter?.(c); if (!state.B.CHANNL) return writeChar(c);
+    c &= 255; if (printerOutput) {printerWrites++;return host.writePrinter?.(c);} if (!state.B.CHANNL) return writeChar(c);
     const entry = channels[state.B.CHANNL];
     if(entry?.isScreen)return writeChar(c);
     if(entry?.mode==='random') {
@@ -204,5 +222,5 @@ export function createIO(state, host = {}) {
   function outs(text) { for (const c of text) { const code = c.charCodeAt(0); if (!code) break; OUTDO(code); } }
   function out_uint(value) { outs(String(value & 65535)); }
   function ISCNTC() { if (!pendingBreak) return; pendingBreak = false; state.B.OLDTXT = state.B.TXTPTR; state.B.OLDLIN = state.B.CURLIN; outs('BREAK'); if (!isDirectMode(state)) host.inprt?.(); if (state.RECOVER_ARMED) host.recover?.(); }
-  return { io_open_channel, io_close_channel, io_channel_open, io_standard_path_open, io_channel_readable, io_channel_lof, io_channel_loc, io_channel_random, io_field_detach, io_field_move, io_field_forget_range, io_field_update, io_close_all, io_select_output, io_release_channel, io_begin_printer, io_end_printer, io_raw_printer_byte, io_printer_column: () => printerOutput ? state.B.TRMPOS : printerColumn, io_read_channel_line, io_read_channel_char, io_read_input_field, io_channel_eof, io_read_key, CHRGET, CHRGOT, INLIN, INCHR, OUTDO, OUTCH, OUTSPC, OUTQST, CRFIN, CRDO, outs, out_uint, ISCNTC, signalBreak() { pendingBreak = true; } };
+  return { io_open_channel, io_close_channel, io_channel_open, io_standard_path_open, io_channel_readable, io_capture_suspended_input, io_channel_lof, io_channel_loc, io_channel_random, io_field_detach, io_field_move, io_field_forget_range, io_field_update, io_close_all, io_select_output, io_capture_suspended_output, io_release_channel, io_begin_printer, io_end_printer, io_raw_printer_byte, io_mark_printer_changed(){printerWrites++;}, io_printer_column: () => printerOutput ? state.B.TRMPOS : printerColumn, io_read_channel_line, io_read_channel_char, io_read_input_field, io_channel_eof, io_read_key, CHRGET, CHRGOT, INLIN, INCHR, OUTDO, OUTCH, OUTSPC, OUTQST, CRFIN, CRDO, outs, out_uint, ISCNTC, signalBreak() { pendingBreak = true; } };
 }

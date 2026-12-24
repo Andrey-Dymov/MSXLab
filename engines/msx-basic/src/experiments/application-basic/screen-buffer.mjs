@@ -28,5 +28,7 @@ export function createScreenBuffer({video, isTextMode = () => true} = {}) {
   // Keep the delayed wrap internally: a following CR/LF must not scroll twice.
   // Visually the next input position is the start of the following row.
   function cursor() { return x >= columns ? {x: 0, y: Math.min(y + 1, 23)} : {x, y}; }
-  return {clear, locate, write, text, rows, cursor, setWidth};
+  // Unlike cursor(), this retains delayed wrap for suspend/resume checks.
+  function cursorState() { return {x,y,columns}; }
+  return {clear, locate, write, text, rows, cursor, cursorState, setWidth};
 }

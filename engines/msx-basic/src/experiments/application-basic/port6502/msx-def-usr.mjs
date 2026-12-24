@@ -1,4 +1,5 @@
 import {TOKENS,ERROR_CODES} from './tables.mjs';
+import {createMsxStatementRunner,createMsxArgumentStep} from './msx-statement-runner.mjs';
 
 // Registration only: this application interpreter does not execute Z80 code.
 export function tryMsxDefUsr(state, services) {
@@ -10,8 +11,14 @@ export function tryMsxDefUsr(state, services) {
   let index=0, c=services.CHRGOT();
   if(c>=48 && c<=57) {index=c-48;services.CHRGET();}
   if(services.CHRGOT()!==TOKENS.EQULTK) services.SNERR();
-  services.CHRGET();const value=services.FRMEVL_C();services.expr_require_end();
-  if(!Number.isFinite(value)||value < -32768||value > 32767) {state.X=ERROR_CODES.ERROV;services.ERROR();}
-  (state.msxUsrAddresses??=new Map()).set(index,Math.trunc(value)&65535);
+  services.CHRGET();
+  const runner=createMsxStatementRunner([
+    createMsxArgumentStep(state,services,{kind:'number',accept:value=>{
+      services.expr_require_end();
+      if(!Number.isFinite(value)||value < -32768||value > 32767){state.X=ERROR_CODES.ERROV;services.ERROR();}
+      (state.msxUsrAddresses??=new Map()).set(index,Math.trunc(value)&65535);
+    }}),
+  ]);
+  if(!runner.resume())services.msxSuspendStatement(runner);
   return true;
 }

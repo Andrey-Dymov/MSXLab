@@ -37,6 +37,13 @@ export function createDefFunctions(ctx) {
   return {
     def_clear() { for (const fn of functions) fn.used = false; },
     def_has_definitions() { return functions.some(fn=>fn.used); },
+    // Snapshot metadata only. Addresses refer to the current program image;
+    // callers must not retain them across program edits or a new RUN.
+    def_get_definition(n0,n1) {
+      const fn=functions.find(entry=>entry.used && entry.name0===n0 && entry.name1===n1);
+      if(!fn)return null;
+      return {name0:fn.name0,name1:fn.name1,parameters:fn.parameters.map(pair=>[...pair]),expression:fn.expression,line:fn.line};
+    },
     DEF() {
       if (isDirectMode(ctx)) { ctx.X = ERRID; s.ERROR(); }
       syntax(FNTK);

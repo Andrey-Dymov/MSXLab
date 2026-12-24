@@ -7,6 +7,7 @@
  * C strtod/printf are approximated in c-number.mjs, edge cases unverified.
  */
 import { strtod, formatGeneral } from './c-number.mjs';
+import { TOKENS } from './tables.mjs';
 import { formatMsxNumber } from './msx-number-format.mjs';
 import { msxCint } from './msx-cint.mjs';
 import { msxSpace } from './msx-string-functions.mjs';
@@ -15,6 +16,9 @@ import { msxCvs } from './msx-cvs.mjs';
 import { msxMkd } from './msx-mkd.mjs';
 import { msxCvd } from './msx-cvd.mjs';
 import { isMsxBase, MSX1_BASE_DEFAULTS } from './msx-base.mjs';
+import {createMsxKeyboardInput} from './msx-keyboard-input.mjs';
+import {compileMsxNumericFrames} from './msx-numeric-frame-parser.mjs';
+import {createMsxStatementRunner,createMsxArgumentStep} from './msx-statement-runner.mjs';
 
 export function createExpressionFunctions(ctx) {
   const { MEM, B, services: s } = ctx;
@@ -81,13 +85,17 @@ export function createExpressionFunctions(ctx) {
     const p = B.STREND; MEM.fill(0,p,p+total); MEM[p]=n0; MEM[u16(p+1)]=n1; write16(p+2,total); MEM[u16(p+4)]=extents.length;
     extents.forEach((v,i)=>write16(p+5+2*i,v)); B.STREND = newend; return p;
   }
-  function arrayElement(n0,n1,createDefault) {
+  function arrayElement(n0,n1,createDefault,captureIndices=null) {
     const indices = []; if (cur() !== 40) syntax(); s.CHRGET();
     for (;;) {
       if (indices.length === (s.IS_MSX?255:16)) err(E.BS); const v = parseOr();
       indices.push(arrayIndex(v));
       const c = cur(); if (c === 41) { s.CHRGET(); break; } if (c !== 44) syntax(); s.CHRGET();
     }
+    if(captureIndices)captureIndices.push(...indices);
+    return arrayAddress(n0,n1,indices,createDefault);
+  }
+  function arrayAddress(n0,n1,indices,createDefault) {
     let array = findArray(n0,n1);
     if (!array) { if (!createDefault) err(E.BS); array = createArray(n0,n1,indices.map(()=>11)); }
     const ndims = MEM[u16(array+4)]; if (indices.length !== ndims) err(E.BS);
@@ -98,11 +106,102 @@ export function createExpressionFunctions(ctx) {
   function exprParseAnyLvalue() {
     const {n0,n1,type}=parseName(); return { address: cur()===40 ? arrayElement(n0,n1,true) : findVariable(n0,n1,true), type };
   }
+  function exprParseSymbolicLvalue() {
+    const {n0,n1,type}=parseName();
+    if(cur()===40){const indices=[];const address=arrayElement(n0,n1,true,indices);return {address,type,resolve:()=>arrayAddress(n0,n1,indices,true)};}
+    const address=findVariable(n0,n1,true);return {address,type,resolve:()=>findVariable(n0,n1,true)};
+  }
+  // Only opt in for an array target whose index contains keyboard INPUT$.
+  // The target is symbolic: no array address is retained across an await.
+    // Follow statically named FN bodies without evaluating arguments or touching
+    // interpreter state. A visited set bounds direct and mutual recursion.
+    const containsKeyboardFn=(source,visited)=>{
+      let quoted=false;
+      for(let i=0;i<source.length;i++){
+        const c=source[i];if(c===34){quoted=!quoted;continue;}if(quoted)continue;
+        if(c===0xf6){let j=i+1;while(source[j]===32||source[j]===9)j++;if(source[j]!==40)continue;
+          let level=1,inner=false,channel=false;for(j++;j<source.length&&level;j++){const b=source[j];if(b===34){inner=!inner;continue;}if(inner)continue;if(b===40)level++;else if(b===41)level--;else if(b===44&&level===1)channel=true;}
+          if(level===0&&!channel)return true;
+        }
+        if(c!==T.FN)continue;
+        let j=i+1;while(source[j]===32||source[j]===9)j++;const first=source[j++];if(first<65||first>90)continue;
+        let second=0;if(isNameChar(source[j])){second=source[j++];while(isNameChar(source[j]))j++;}
+        const key=`${first},${second}`;if(visited.has(key))continue;
+        const def=s.def_get_definition?.(first,second);if(!def)continue;
+        visited.add(key);const body=[];let q=def.expression,inside=false;
+        for(let n=0;n<65536;n++,q=u16(q+1)){const b=MEM[q];if(!b||(!inside&&b===58))break;body.push(b);if(b===34)inside=!inside;}
+        if(containsKeyboardFn(body,visited))return true;
+      }
+      return false;
+    };
+
+  function exprTryKeyboardLvalue() {
+    if(!s.IS_MSX)return null;
+    cur();let p=B.TXTPTR;
+    if(!isNameChar(MEM[p]) || MEM[p]<65 || MEM[p]>90)return null;
+    do{p=u16(p+1);}while(isNameChar(MEM[p]));
+    if(MEM[p]===37||MEM[p]===36)p=u16(p+1);
+    while(MEM[p]===32||MEM[p]===9)p=u16(p+1);
+    if(MEM[p]!==40)return null;
+    const raw=[];let depth=1,quoted=false;p=u16(p+1);
+    for(let seen=0;seen<65536&&depth;seen++,p=u16(p+1)) {
+      const c=MEM[p];if(c===0)return null;
+      if(c===34){quoted=!quoted;raw.push(c);continue;}
+      if(!quoted){if(c===40)depth++;else if(c===41){depth--;if(!depth)break;}}
+      raw.push(c);
+    }
+    if(depth!==0||quoted)return null;
+    let keyboard=false,inQuote=false;
+    for(let i=0;i<raw.length;i++) {
+      if(raw[i]===34){inQuote=!inQuote;continue;}if(inQuote||raw[i]!==0xf6)continue;
+      let j=i+1;while(raw[j]===32||raw[j]===9)j++;if(raw[j]!==40)continue;
+      let nested=1,innerQuote=false,channel=false;
+      for(j++;j<raw.length&&nested;j++){const c=raw[j];if(c===34){innerQuote=!innerQuote;continue;}if(innerQuote)continue;if(c===40)nested++;else if(c===41)nested--;else if(c===44&&nested===1)channel=true;}
+      if(!nested&&!channel)keyboard=true;
+    }
+    if(!keyboard&&!containsKeyboardFn(raw,new Set()))return null;
+    const {n0,n1,type}=parseName();if(cur()!==40)syntax();s.CHRGET();
+    const indices=[];let waiting=null,cancelled=false;
+    return {
+      resume() {
+        if(cancelled)throw new Error('BASIC lvalue continuation cancelled');
+        for(;;) {
+          if(waiting){const result=waiting.resume();if(!result.done)return {done:false};indices.push(arrayIndex(result.value));waiting=null;}
+          else {
+            if(indices.length>=255)err(E.BS);
+            waiting=exprTryNumericKeyboardInput({allowListSeparators:true,stopAtRightParen:true});
+            if(waiting)continue;
+            indices.push(arrayIndex(parseOr()));
+          }
+          const c=cur();if(c===44){s.CHRGET();continue;}if(c!==41)syntax();s.CHRGET();
+          const captured=indices.slice();
+          return {done:true,value:{type,resolve:()=>arrayAddress(n0,n1,captured,true)}};
+        }
+      },
+      cancel(){cancelled=true;waiting?.cancel();waiting=null;indices.length=0;},
+    };
+  }
   function parseVariable() { const {address,type}=exprParseAnyLvalue(); if (type===2) err(E.TM); return {address,integer:type===1}; }
   function loadVariable() { const {address}=parseVariable(); return address ? readDouble(address) : 0; }
   function exprStoreVariable(p,integer,v) { if(integer) { if(s.IS_MSX)v=Math.trunc(v);if(!Number.isFinite(v)||v < -32768||v>32767){if(s.IS_MSX)err(E.OV);fc();}v=Math.trunc(v); } writeDouble(p,v); }
   function exprRequireEnd() { const c=cur(); if(c!==0 && c!==58 && !(s.IS_MSX && c===0xf0)) syntax(); }
   function exprDimArrays() {
+    if(s.IS_MSX){
+      let name=null,extents=[],done=false;
+      const accept=value=>{
+        const n=arrayIndex(value);if(n>=32767)err(E.BS);extents.push(n+1);
+        const c=cur();if(c===41){s.CHRGET();createArray(name.n0,name.n1,extents);name=null;if(cur()!==44){exprRequireEnd();done=true;return;}s.CHRGET();}
+        else {if(c!==44)syntax();s.CHRGET();}
+      };
+      const runner=createMsxStatementRunner(()=>{
+        if(done)return null;
+        if(!name){name=parseName();if(cur()!==40)syntax();s.CHRGET();extents=[];}
+        if(extents.length===255)err(E.BS);
+        return createMsxArgumentStep(ctx,s,{kind:'number',options:{allowListSeparators:true,stopAtRightParen:true},accept});
+      });
+      if(!runner.resume())s.msxSuspendStatement(runner);
+      return;
+    }
     for (;;) {
       const {n0,n1}=parseName(); if(cur()!==40) syntax(); s.CHRGET(); const extents=[];
       for (;;) { if(extents.length===(s.IS_MSX?255:16)) err(E.BS); const n=arrayIndex(parseOr()); if(n>=32767) err(E.BS); extents.push(n+1);
@@ -165,40 +264,60 @@ export function createExpressionFunctions(ctx) {
     ctx.A=value.length; s.GETSPA(); MEM.set(value,B.FRESPC); MEM[d]=value.length; write16(u16(d+1),B.FRESPC);
   }
   function expectClose() { if(cur()!==41) syntax(); s.CHRGET(); }
+  function evalStringNumeric(token,value) {
+    if(token===T.CHR) {const n=s.IS_MSX?Math.trunc(value):value;if(!Number.isFinite(n)||n<0||n>255)fc();return Uint8Array.of(Math.trunc(n));}
+    if(token===0xd2) {const n=Math.trunc(value);if(!Number.isFinite(n)||n<0||n>255)fc();return msxSpace(n);}
+    return Uint8Array.from(`${value>=0?' ':''}${s.IS_MSX?formatMsxNumber(value):formatGeneral(value)}`,ch=>ch.charCodeAt(0));
+  }
+  function evalStringRepeat(count,value) {
+    count=Math.trunc(count);if(!Number.isFinite(count)||count<0||count>255)fc();
+    let code;if(value instanceof Uint8Array){if(!value.length)fc();code=value[0];}
+    else {code=Math.trunc(value);if(!Number.isFinite(code)||code<0||code>255)fc();}
+    return new Uint8Array(count).fill(code);
+  }
+  function evalStringPacked(kind,number) {
+    if(kind==='MKI$'){const n=Math.trunc(number);if(!Number.isFinite(n)||n< -32768||n>32767)err(E.OV);return Uint8Array.of(n&255,(n>>8)&255);}
+    try{return kind==='MKS$'?msxMks(number):msxMkd(number);}catch(error){if(error instanceof RangeError)err(E.OV);throw error;}
+  }
+  function evalStringRadix(token,value) {
+    if(!Number.isFinite(value))err(E.OV);const n=Math.trunc(value);if(n< -32768||n>65535)err(E.OV);
+    const base=token===0xdc?16:token===0xdd?8:2;return Uint8Array.from((n&65535).toString(base).toUpperCase(),ch=>ch.charCodeAt(0));
+  }
+  function evalDski(drive,sector) {
+    if(!Number.isFinite(drive)||Math.trunc(drive)<0||Math.trunc(drive)>8){ctx.msxNextErrorNumber=62;err(28);}
+    if(!Number.isFinite(sector)||sector< -32768||sector>65535)fc();
+    return ctx.msxSectorReader.read(Math.trunc(drive),Math.trunc(sector)&65535);
+  }
   function parseStringTerm() {
     const c=cur();
     if(isAttrFunction()) fc();
     if(isDskiFunction()) {
       for(let i=0;i<6;i++)s.CHRGET();
       const drive=parseOr();if(cur()!==44)syntax();s.CHRGET();const sector=parseOr();expectClose();
-      if(!Number.isFinite(drive)||Math.trunc(drive)<0||Math.trunc(drive)>8){ctx.msxNextErrorNumber=62;err(28);}
-      if(!Number.isFinite(sector)||sector< -32768||sector>65535)fc();
-      return ctx.msxSectorReader.read(Math.trunc(drive),Math.trunc(sector)&65535);
+      return evalDski(drive,sector);
     }
     if(isMkdFunction()) {
       s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();
       const number=parseOr();expectClose();
-      try { return msxMkd(number); } catch(error) { if(error instanceof RangeError) err(E.OV); throw error; }
+      return evalStringPacked('MKD$',number);
     }
     if(isMksFunction()) {
       s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();
       const number=parseOr();expectClose();
-      try { return msxMks(number); } catch(error) { if(error instanceof RangeError) err(E.OV); throw error; }
+      return evalStringPacked('MKS$',number);
     }
     if(isMkiFunction()) {
       s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();
       const number=Math.trunc(parseOr());expectClose();
-      if(!Number.isFinite(number)||number< -32768||number>32767)err(E.OV);
-      return Uint8Array.of(number&255,(number>>8)&255);
+      return evalStringPacked('MKI$',number);
     }
     if(s.IS_MSX && (c===0xdc || c===0xdd || c===0xde)) {
       take(); if(cur()!==40) syntax(); s.CHRGET(); const value=parseOr(); expectClose();
-      if(!Number.isFinite(value)) err(E.OV); const n=Math.trunc(value); if(n < -32768 || n > 65535) err(E.OV);
-      const base=c===0xdc?16:c===0xdd?8:2; return Uint8Array.from((n & 65535).toString(base).toUpperCase(), ch=>ch.charCodeAt(0));
+      return evalStringRadix(c,value);
     }
     if(s.IS_MSX && c===0xd2) {
       take(); if(cur()!==40) syntax(); s.CHRGET(); const value=Math.trunc(parseOr()); expectClose();
-      if(!Number.isFinite(value)||value<0||value>255) fc(); return msxSpace(value);
+      return evalStringNumeric(0xd2,value);
     }
     if(s.IS_MSX && c===0xff) {
       take(); if(cur()!==40) syntax(); s.CHRGET(); const index=parseOr(); expectClose();
@@ -210,20 +329,15 @@ export function createExpressionFunctions(ctx) {
       if(!Number.isFinite(count)||count<1||count>255) fc();
       if(cur()!==44) syntax(); s.CHRGET();
       if(cur()===35) s.CHRGET(); const channelValue=parseOr(); expectClose();
-      if(Number.isFinite(channelValue)&&Math.trunc(channelValue)===0){ctx.msxNextErrorNumber=59;err(28);}
-      if(Number.isFinite(channelValue)&&Math.trunc(channelValue)>(ctx.msxMaxFiles??1)){ctx.msxNextErrorNumber=52;err(28);}
-      if(!Number.isFinite(channelValue)||channelValue<1||channelValue>255) fc();
-      const bytes=new Uint8Array(count), channel=Math.trunc(channelValue);
-      for(let i=0;i<count;i++) { if(s.io_channel_eof(channel)===true){ctx.msxNextErrorNumber=55;err(28);}const byte=s.io_read_channel_char(channel); if(byte<0) {ctx.msxNextErrorNumber=s.io_channel_open(channel)?55:59;err(28);} bytes[i]=byte; }
-      return bytes;
+      return evalFileInput(count,channelValue);
     }
     if(s.IS_MSX && c===0xf5) {
       take(); if(cur()!==40) syntax(); s.CHRGET(); const count=Math.trunc(parseOr());
       if(!Number.isFinite(count)||count<0||count>255) fc();
-      if(cur()!==44) syntax(); s.CHRGET(); let code;
-      if(exprNextIsString()) { const text=parseStringExpression(); if(!text.length) fc(); code=text[0]; }
-      else { const value=Math.trunc(parseOr()); if(!Number.isFinite(value)||value<0||value>255) fc(); code=value; }
-      expectClose(); return new Uint8Array(count).fill(code);
+      if(cur()!==44) syntax(); s.CHRGET(); let value;
+      if(exprNextIsString()){value=parseStringExpression();if(!value.length)fc();}
+      else {value=Math.trunc(parseOr());if(!Number.isFinite(value)||value<0||value>255)fc();}
+      expectClose(); return evalStringRepeat(count,value);
     }
     if(c===34) {
       if (s.IS_MSX) B.TXTPTR=u16(B.TXTPTR+1); else s.CHRGET(); const data=[]; let value;
@@ -233,8 +347,7 @@ export function createExpressionFunctions(ctx) {
     if(c>=65&&c<=90) { const {address,type}=exprParseAnyLvalue(); if(type!==2) err(E.TM); return stringFromDescriptor(address); }
     if(c===T.STR||c===T.CHR) {
       const token=take(); if(cur()!==40) syntax(); s.CHRGET(); const value=parseOr(); expectClose();
-      if(token===T.CHR) { const n=s.IS_MSX?Math.trunc(value):value;if(!Number.isFinite(n)||n<0||n>255) fc(); return Uint8Array.of(Math.trunc(n)); }
-      return Uint8Array.from(`${value>=0?' ':''}${s.IS_MSX?formatMsxNumber(value):formatGeneral(value)}`, ch=>ch.charCodeAt(0));
+      return evalStringNumeric(token,value);
     }
     if(c===T.LEFT||c===T.RIGHT||c===T.MID) {
       const token=take(); if(cur()!==40) syntax(); s.CHRGET(); const source=parseStringExpression(); if(cur()!==44) syntax(); s.CHRGET();
@@ -257,6 +370,201 @@ export function createExpressionFunctions(ctx) {
     return result;
   }
   function exprStringValue() { B.VALTYP=255; return parseStringExpression(); }
+  function evalVal(text) {
+    const nul=text.indexOf(0); const value=String.fromCharCode(...text.slice(0,nul<0?text.length:nul));
+    if(s.IS_MSX && /^\s*&/.test(value)) {
+      const prefix=/^\s*&([HhBbOo])/.exec(value);if(!prefix)syntax();
+      const kind=prefix[1].toUpperCase(),rest=value.slice(prefix[0].length);
+      const digits=(kind==='B'?/^[01]+/:kind==='O'?/^[0-7]+/:/^[0-9A-Fa-f]+/).exec(rest)?.[0];
+      if(!digits)return 0;const n=parseInt(digits,kind==='B'?2:kind==='O'?8:16);
+      if(n>65535)err(E.OV);return n>32767?n-65536:n;
+    }
+    if(s.IS_MSX) {
+      const numeric=value.replace(/ /g,'').replace(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))[dD](?=[+-]?\d)/,'$1E');
+      const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(numeric);
+      if(!decimal)return 0;const parsed=Number(decimal[0]);if(!Number.isFinite(parsed))err(E.OV);return parsed;
+    }
+    const parsed=strtod(value);if(parsed.end===0)return 0;let end=parsed.end;while(value[end]===' ')end++;return end===value.length?parsed.value:0;
+  }
+  function evalFre(stringArgument) {
+    s.GARBA2();
+    if(s.IS_MSX && Number.isInteger(ctx.msxStringCapacity)) {
+      if(stringArgument)return Math.max(0,ctx.msxStringCapacity-(B.MEMSIZ-B.FRETOP));
+      return Math.max(0,Math.min(B.FRETOP,B.MEMSIZ-ctx.msxStringCapacity)-B.STREND);
+    }
+    return u16(B.FRETOP-B.STREND);
+  }
+  function evalInstr(start,source,needle) {
+    if(start>source.length||!source.length)return 0;if(!needle.length)return start;
+    outer:for(let i=start-1;i+needle.length<=source.length;i++){for(let j=0;j<needle.length;j++)if(source[i+j]!==needle[j])continue outer;return i+1;}return 0;
+  }
+  function checkedFileChannel(value) {
+    if(Number.isFinite(value)&&Math.trunc(value)===0){ctx.msxNextErrorNumber=59;err(28);}
+    if(Number.isFinite(value)&&Math.trunc(value)>(ctx.msxMaxFiles??1)){ctx.msxNextErrorNumber=52;err(28);}
+    if(!Number.isFinite(value)||value<1||value>255)fc();return Math.trunc(value);
+  }
+  function evalFileInput(count,value) {
+    count=Math.trunc(count);if(!Number.isFinite(count)||count<1||count>255)fc();
+    const channel=checkedFileChannel(value),bytes=new Uint8Array(count);
+    for(let i=0;i<count;i++){if(s.io_channel_eof(channel)===true){ctx.msxNextErrorNumber=55;err(28);}const byte=s.io_read_channel_char(channel);if(byte<0){ctx.msxNextErrorNumber=s.io_channel_open(channel)?55:59;err(28);}bytes[i]=byte;}return bytes;
+  }
+  function evalEof(value) {
+    const number=checkedFileChannel(value),end=s.io_channel_eof(number);
+    if(end===null){ctx.msxNextErrorNumber=s.io_channel_open(number)&&(!s.io_channel_readable(number)||s.io_channel_random?.(number))?61:59;err(28);}return end?-1:0;
+  }
+  function evalFilePosition(kind,value) {
+    const number=checkedFileChannel(value),result=kind==='LOC'?s.io_channel_loc(number):s.io_channel_lof(number);
+    if(result===null){ctx.msxNextErrorNumber=59;err(28);}
+    if(!Number.isSafeInteger(result)||result<0)throw new Error(kind==='LOC'?'LOC: режим или размер файла не поддерживается':'LOF: размер или режим файла не поддерживается');return result;
+  }
+  function evalInp(port){if(!Number.isFinite(port)||port<0||port>255)fc();return ctx.msxPorts.read(Math.trunc(port));}
+  // Opt in only for numeric assignment expressions containing keyboard INPUT$.
+  // Compilation is side-effect free; unsupported syntax fails before execution.
+  function exprTryNumericKeyboardInput({allowListSeparators=false,stopAtThen=false,stopAtRightParen=false,stopAtOnTarget=false,stopAtForTo=false,stopAtForStep=false,stopAtOpenLen=false,resultKind='number',stopAtOpenMode=false,stopAtNameAs=false,stopAtCopyTo=false,parameterEnv=null,force=false,sourceStart=null}={}) {
+    if(!s.IS_MSX)return null;
+    if(sourceStart===null)cur();let p=sourceStart===null?B.TXTPTR:sourceStart,depth=0,quoted=false;const raw=[];
+    for(let seen=0;seen<65536;seen++,p=u16(p+1)) {
+      const c=MEM[p];const last=raw.findLast(ch=>ch!==32&&ch!==9);const stringBoundary=(resultKind==='string'||stopAtNameAs)&&isStringArgumentBoundary(p,{stopAtOpenMode,stopAtNameAs,stopAtCopyTo});const openLen=stopAtOpenLen&&c===TOKENS.LENK&&last!==undefined&&(last===41||last===34||(last>=48&&last<=57)||(last>=65&&last<=90)||last===36||last===37);if(c===0 || (!quoted && depth===0 && (stringBoundary||openLen||c===58||c===0xf0||(allowListSeparators&&(c===44||c===59))||(stopAtThen&&(c===166||c===137))||(stopAtRightParen&&c===41)||(stopAtOnTarget&&(c===137||c===141))||(stopAtForTo&&c===163)||(stopAtForStep&&c===168))))break;
+      raw.push(c);if(c===34){quoted=!quoted;continue;}if(quoted)continue;
+      if(c===40)depth++;else if(c===41)depth--;
+    }
+    const bytes=Uint8Array.from(raw);let keyboard=false,inQuote=false;
+    for(let i=0;i<bytes.length;i++) {
+      const c=bytes[i];if(c===34){inQuote=!inQuote;continue;}if(inQuote||c!==0xf6)continue;
+      let j=i+1;while(bytes[j]===32||bytes[j]===9)j++;if(bytes[j]!==40)continue;
+      let nesting=1,innerQuote=false,hasChannel=false;
+      for(j++;j<bytes.length && nesting;j++) {
+        const b=bytes[j];if(b===34){innerQuote=!innerQuote;continue;}if(innerQuote)continue;
+        if(b===40)nesting++;else if(b===41)nesting--;else if(b===44&&nesting===1)hasChannel=true;
+      }
+      if(!nesting&&!hasChannel)keyboard=true;
+    }
+    if(!keyboard&&!force&&!containsKeyboardFn(bytes,new Set()))return null;
+    const compileAtom=(source,offset)=>{
+      const first=source[offset];if(first<65||first>90)return null;
+      let next=offset+1,second=0;
+      if(isNameChar(source[next])){second=source[next++];while(isNameChar(source[next]))next++;}
+      if(source[next]===36)return null;
+      const integer=source[next]===37;if(integer)next++;
+      const numericName=()=>{
+        if(ctx.msxDefaultString?.[first-65]&&!integer)err(E.TM);
+        return integer||ctx.msxDefaultInteger?.[first-65]?first|128:first;
+      };
+      return {next,run:()=>{
+        const name=numericName();
+        // FN parameters are symbolic scalar bindings; an inner call shadows
+        // its parent. Array accesses and unbound names use normal storage.
+        const key=`${name},${second}`;
+        for(let env=parameterEnv;env;env=env.parent){
+          if(env.bindings instanceof Map && env.bindings.has(key))return env.bindings.get(key);
+        }
+        return readDouble(findVariable(name,second,true));
+      },prepareArray:()=>{const name=numericName();return (...indices)=>readDouble(arrayAddress(name,second,indices,true));}};
+    };
+    const compileStringAtom=(source,offset)=>{
+      const first=source[offset];if(first<65||first>90)return null;
+      let next=offset+1,second=0;
+      if(isNameChar(source[next]))second=source[next++];
+      while(isNameChar(source[next]))next++;
+      const explicitString=source[next]===36;
+      if(explicitString)next++;
+      else if([35,37,33].includes(source[next]))return null;
+      return {next,isString:explicitString||!!ctx.msxDefaultString?.[first-65],run:()=>{
+        if(!explicitString&&!ctx.msxDefaultString?.[first-65])err(E.TM);
+        return stringFromDescriptor(findVariable(first,second|128,true));
+      },prepareArray:()=>{
+        if(!explicitString&&!ctx.msxDefaultString?.[first-65])err(E.TM);
+        return (...indices)=>stringFromDescriptor(arrayAddress(first,second|128,indices,true));
+      }};
+    };
+    let frames;
+    const random=value=>{B.FAC=value;s.RND();return B.FAC;};
+    const numericFunction=(token,value)=>{
+      if(token===0xd6)return s.msxReadStick(value);
+      if(token===0xe6)return s.msxReadTrigger(value);
+      if(token===0xdf){const n=msxCint(value);if(n===null)err(E.OV);return n;}
+      if(token===0xec||token===0xed)return s.msxReadVideo(token===0xec?'vpeek':'vdp',value);
+      if(token===0xf2)return evalEof(value);
+      B.FAC=value;s.FUNDSP[token-T.ONEFUN]();return B.FAC;
+    };
+    const systemValue=token=>token===0xd7?ctx.msxTextBuffer.cursor().y:token===0xd9?s.msxReadTime():token===0xfc?(ctx.msxErrorNumber??0):(ctx.msxErrorLine??0);
+    const scalarConversion=(name,value)=>{
+      if(name==='FIX')return Math.trunc(value);
+      try {return name==='CSNG'?msxCvs(msxMks(value)):msxCvd(msxMkd(value));}
+      catch(error){if(error instanceof RangeError)err(E.OV);throw error;}
+    };
+    const stringConversion=(name,value)=>{
+      const length=name==='CVI'?2:name==='CVS'?4:8;if(value.length!==length)fc();
+      if(name==='CVS')return msxCvs(value);if(name==='CVD')return msxCvd(value);
+      const n=value[0]|value[1]<<8;return n>=32768?n-65536:n;
+    };
+    const compileStringPointer=(source,offset)=>{
+      const atom=compileStringAtom(source,offset);if(!atom?.isString)return null;
+      const first=source[offset],nextByte=source[offset+1],second=isNameChar(nextByte)?nextByte:0;
+      return {next:atom.next,run:()=>{const address=findVariable(first,second|128,true);return (address<<16)>>16;},prepareArray:()=>(...indices)=>{const address=arrayAddress(first,second|128,indices,true);return (address<<16)>>16;}};
+    };
+    const diskFree=value=>{if(!Number.isFinite(value)||value<0||value>8)fc();return ctx.msxDiskInfo.freeClusters(Math.trunc(value));};
+    const usrCall=(index)=>{if(!ctx.msxUsrAddresses?.has(index))fc();throw new Error(`USR${index}: выполнение машинного кода Z80 не поддерживается`);};
+    const baseRead=value=>{if(!Number.isFinite(value)||value<0||value>19)fc();return (ctx.msxBaseTables??MSX1_BASE_DEFAULTS)[Math.trunc(value)];};
+    const stringInkey=()=>{const key=s.io_read_key();return key<0?new Uint8Array(0):Uint8Array.of(key);};
+    const fnPrepare=(first,second)=>{const def=s.def_get_definition(first,second);if(!def)err(34);return def;};
+    const fnCall=(def,args)=>{
+      if(args.length!==def.parameters.length)syntax();
+      // Match deffn's allocation even if the body only observes free memory.
+      for(const [n0,n1] of def.parameters)findVariable(n0,n1,true);
+      let nested;const savedText=B.TXTPTR,savedLine=B.CURLIN;
+      try { nested=exprTryNumericKeyboardInput({force:true,sourceStart:def.expression}); }
+      finally { B.TXTPTR=savedText;B.CURLIN=savedLine;s.CHRGOT(); }
+      let value,ready=false;
+      return {poll(){
+        if(ready)return true;
+        const oldLine=B.CURLIN,oldText=B.TXTPTR,saved=[];
+        try{
+          for(let i=0;i<args.length;i++){
+            const [n0,n1]=def.parameters[i],address=findVariable(n0,n1,true);
+            saved.push({n0,n1,value:readDouble(address)});writeDouble(address,args[i]);
+          }
+          B.CURLIN=def.line;const step=nested.resume();if(!step.done)return false;value=step.value;ready=true;return true;
+        }finally{
+          for(let i=saved.length-1;i>=0;i--){const item=saved[i];writeDouble(findVariable(item.n0,item.n1,false),item.value);}
+          B.CURLIN=oldLine;B.TXTPTR=oldText;s.CHRGOT();
+        }
+      },result(){if(!ready)throw new Error('FN is still waiting');return value;},cancel(){nested.cancel();}};
+    };
+    try { frames=compileMsxNumericFrames(bytes,{resultKind,readKey:s.io_read_key,compileAtom,compileStringAtom,compileStringPointer,validateIndex:arrayIndex,random,numericFunction,systemValue,stringVal:evalVal,stringInstr:evalInstr,stringInkey,stringNumeric:evalStringNumeric,stringRepeat:evalStringRepeat,stringPacked:evalStringPacked,stringRadix:evalStringRadix,stringDiskRead:evalDski,stringSprite:s.msxReadSpritePattern,stringAttr:fc,freeMemory:evalFre,scalarConversion,stringConversion,fileInput:evalFileInput,filePosition:evalFilePosition,portInput:evalInp,pointFunction:s.msxReadPoint,diskFree,printerPosition:s.io_printer_column,usrCall,baseRead,fnPrepare,fnCall,illegal:fc,divideByZero:()=>err(E.DV0),overflow:()=>err(E.OV),stringTooLong:()=>err(E.LS)}); }
+    catch(error) { if(error instanceof SyntaxError||error instanceof RangeError)throw new Error(`INPUT$: неподдерживаемое выражение: ${error.message}`,{cause:error});throw error; }
+    if(sourceStart===null){B.TXTPTR=p;s.CHRGOT();}return frames;
+  }
+  // One wrapper whose first argument is exactly INPUT$(n). No replay of n or
+  // of later numeric arguments; unsupported nested/compound forms fall back.
+  function isOpenModeBoundary(p) {
+    if(MEM[p]===129)return true;
+    if(MEM[p]!==65 || MEM[u16(p+1)]!==83)return false;
+    const before=MEM[u16(p-1)],after=MEM[u16(p+2)];
+    return (before===32||before===9||before===41||before===34) && (after===32||after===9||after===35||after===40||(after>=48&&after<=57));
+  }
+  function isStringArgumentBoundary(p,{stopAtOpenMode=false,stopAtNameAs=false,stopAtCopyTo=false}={}) {
+    if(stopAtOpenMode&&isOpenModeBoundary(p))return true;
+    if(stopAtCopyTo&&MEM[p]===163)return true;
+    if(stopAtNameAs&&MEM[p]===65&&MEM[u16(p+1)]===83){
+      const before=MEM[u16(p-1)],after=MEM[u16(p+2)];
+      return ([9,32,34,36,37,41].includes(before)||(before>=48&&before<=57)) && (after===9||after===32||after===34||after===0xf6||(after>=65&&after<=90));
+    }
+    return false;
+  }
+  function exprTryKeyboardInputAssignment({allowListSeparators=false,stopAtOpenMode=false,stopAtNameAs=false,stopAtCopyTo=false}={}) {
+    if(!s.IS_MSX) return null;
+    const frames=exprTryNumericKeyboardInput({resultKind:'string',allowListSeparators,stopAtOpenMode,stopAtNameAs,stopAtCopyTo});
+    if(frames){
+      let result=null,ready=false;
+      const input={poll(){if(ready)return true;const step=frames.resume();if(!step.done)return false;result=step.value;ready=true;return true;},result(){if(!ready)throw new Error('Expression is still waiting');return result;},cancel(){frames.cancel();}};
+      return {input,frames:true};
+    }
+    return null;
+  }
+  function exprFinishKeyboardInputAssignment(pending) {
+    return pending.input.result();
+  }
   function parsePrimary() {
     let c=cur();
     if(s.IS_MSX && c===0xdf) {take();if(cur()!==40)syntax();s.CHRGET();const value=parseOr();expectClose();const n=msxCint(value);if(n===null)err(E.OV);return n;}
@@ -292,20 +600,13 @@ export function createExpressionFunctions(ctx) {
     }
     if(s.IS_MSX && c===0xf2) {
       take(); if(cur()!==40) syntax(); s.CHRGET(); const channel=parseOr(); expectClose();
-      if(Number.isFinite(channel)&&Math.trunc(channel)===0){ctx.msxNextErrorNumber=59;err(28);}
-      if(Number.isFinite(channel)&&Math.trunc(channel)>(ctx.msxMaxFiles??1)){ctx.msxNextErrorNumber=52;err(28);}
-      if(!Number.isFinite(channel) || channel<1 || channel>255) fc();
-      const number=Math.trunc(channel),end=s.io_channel_eof(number); if(end===null) {ctx.msxNextErrorNumber=s.io_channel_open(number)&&(!s.io_channel_readable(number)||s.io_channel_random?.(number))?61:59;err(28);}
-      return end ? -1 : 0;
+      return evalEof(channel);
     }
     if(s.IS_MSX && c===0xf4) {
       take(); if(cur()!==40) syntax(); s.CHRGET(); let start=1;
       if(!exprNextIsString()) { const n=Math.trunc(parseOr()); if(!Number.isFinite(n)||n<1||n>255) fc(); start=n; if(cur()!==44) syntax(); s.CHRGET(); }
       const source=parseStringExpression(); if(cur()!==44) syntax(); s.CHRGET(); const needle=parseStringExpression(); expectClose();
-      if(start>source.length || !source.length) return 0;
-      if(!needle.length) return start;
-      outer: for(let i=start-1;i+needle.length<=source.length;i++) { for(let j=0;j<needle.length;j++) if(source[i+j]!==needle[j]) continue outer; return i+1; }
-      return 0;
+      return evalInstr(start,source,needle);
     }
     if(s.IS_MSX && (c===0xec || c===0xed)) {
       const token=take(); if(cur()!==40) syntax(); s.CHRGET(); const value=parseOr(); expectClose();
@@ -355,7 +656,7 @@ export function createExpressionFunctions(ctx) {
     let inpParen=u16(B.TXTPTR+3);if(isInp)while(MEM[inpParen]===32||MEM[inpParen]===9)inpParen=u16(inpParen+1);
     if(isInp && MEM[inpParen]===40) {
       s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();const port=parseOr();expectClose();
-      if(!Number.isFinite(port)||port<0||port>255)fc();return ctx.msxPorts.read(Math.trunc(port));
+      return evalInp(port);
     }
     // CDBL converts to the current approximation of fourteen BCD digits. The
     // Number-based engine does not preserve a decimal double type afterwards.
@@ -405,53 +706,23 @@ export function createExpressionFunctions(ctx) {
     let locParen=u16(B.TXTPTR+3);if(isLoc)while(MEM[locParen]===32||MEM[locParen]===9)locParen=u16(locParen+1);
     if(isLoc && MEM[locParen]===40) {
       s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();const value=parseOr();expectClose();
-      if(Number.isFinite(value)&&Math.trunc(value)===0){ctx.msxNextErrorNumber=59;err(28);}
-      if(Number.isFinite(value)&&Math.trunc(value)>(ctx.msxMaxFiles??1)){ctx.msxNextErrorNumber=52;err(28);}
-      if(!Number.isFinite(value)||value<1||value>255)fc();const position=s.io_channel_loc(Math.trunc(value));
-      if(position===null){ctx.msxNextErrorNumber=59;err(28);}
-      if(!Number.isSafeInteger(position)||position<0)throw new Error('LOC: режим или размер файла не поддерживается');
-      return position;
+      return evalFilePosition('LOC',value);
     }
     const isLof=s.IS_MSX && c===76 && MEM[u16(B.TXTPTR+1)]===79 && MEM[u16(B.TXTPTR+2)]===70;
     let lofParen=u16(B.TXTPTR+3);if(isLof)while(MEM[lofParen]===32||MEM[lofParen]===9)lofParen=u16(lofParen+1);
     if(isLof && MEM[lofParen]===40) {
       s.CHRGET();s.CHRGET();s.CHRGET();s.CHRGET();const value=parseOr();expectClose();
-      if(Number.isFinite(value)&&Math.trunc(value)===0){ctx.msxNextErrorNumber=59;err(28);}
-      if(Number.isFinite(value)&&Math.trunc(value)>(ctx.msxMaxFiles??1)){ctx.msxNextErrorNumber=52;err(28);}
-      if(!Number.isFinite(value)||value<1||value>255)fc();const size=s.io_channel_lof(Math.trunc(value));
-      if(size===null){ctx.msxNextErrorNumber=59;err(28);}
-      if(!Number.isSafeInteger(size)||size<0)throw new Error('LOF: размер или режим файла не поддерживается');
-      return size;
+      return evalFilePosition('LOF',value);
     }
     if(c>=65&&c<=90) return loadVariable();
     if(c===T.FN) return s.def_eval_call();
     if(c===T.LEN||c===T.VAL||c===T.ASC) {
       const tk=take(); if(cur()!==40) syntax(); s.CHRGET(); const text=parseStringExpression(); expectClose();
       if(tk===T.LEN) return text.length; if(tk===T.ASC) { if(!text.length) fc(); return text[0]; }
-      const nul=text.indexOf(0); const value=String.fromCharCode(...text.slice(0,nul<0?text.length:nul));
-      if(s.IS_MSX && /^\s*&/.test(value)) {
-        const prefix=/^\s*&([HhBbOo])/.exec(value);if(!prefix)syntax();
-        const kind=prefix[1].toUpperCase(),rest=value.slice(prefix[0].length);
-        const digits=(kind==='B'?/^[01]+/:kind==='O'?/^[0-7]+/:/^[0-9A-Fa-f]+/).exec(rest)?.[0];
-        if(!digits)return 0;const n=parseInt(digits,kind==='B'?2:kind==='O'?8:16);
-        if(n>65535)err(E.OV);return n>32767?n-65536:n;
-      }
-      if(s.IS_MSX) {
-        const numeric=value.replace(/ /g,'').replace(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))[dD](?=[+-]?\d)/,'$1E');
-        const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(numeric);
-        if(!decimal) return 0;
-        const parsed=Number(decimal[0]); if(!Number.isFinite(parsed)) err(E.OV); return parsed;
-      }
-      const parsed=strtod(value);
-      if(parsed.end===0) return 0; let end=parsed.end; while(value[end]===' ') end++; return end===value.length ? parsed.value : 0;
+      return evalVal(text);
     }
     if(c===T.FRE) {
-      take(); if(cur()!==40) syntax(); s.CHRGET(); const stringArgument=exprNextIsString(); if(stringArgument)parseStringExpression(); else parseOr(); expectClose(); s.GARBA2();
-      if(s.IS_MSX && Number.isInteger(ctx.msxStringCapacity)) {
-        if(stringArgument)return Math.max(0,ctx.msxStringCapacity-(B.MEMSIZ-B.FRETOP));
-        return Math.max(0,Math.min(B.FRETOP,B.MEMSIZ-ctx.msxStringCapacity)-B.STREND);
-      }
-      return u16(B.FRETOP-B.STREND);
+      take(); if(cur()!==40) syntax(); s.CHRGET(); const stringArgument=exprNextIsString(); if(stringArgument)parseStringExpression(); else parseOr(); expectClose(); return evalFre(stringArgument);
     }
     if(s.IS_MSX && c===T.FRE+1) {
       take(); if(cur()!==40) syntax(); s.CHRGET();
@@ -538,8 +809,8 @@ export function createExpressionFunctions(ctx) {
   function FRMEVL_C() { B.VALTYP=0; B.FAC=parseOr(); return B.FAC; }
   return {
     FRMEVL_C, expr_require_end:exprRequireEnd, expr_next_is_string:exprNextIsString, expr_string_has_relation:exprStringHasRelation,
-    expr_parse_any_lvalue:exprParseAnyLvalue, expr_parse_lvalue:parseVariable, expr_store_variable:exprStoreVariable,
-    expr_variable_by_name:findVariable, expr_dim_arrays:exprDimArrays, expr_string_value:exprStringValue, expr_store_string:exprStoreString,
+    expr_parse_any_lvalue:exprParseAnyLvalue, expr_parse_symbolic_lvalue:exprParseSymbolicLvalue, expr_parse_lvalue:parseVariable, expr_try_keyboard_lvalue:exprTryKeyboardLvalue, expr_store_variable:exprStoreVariable,
+    expr_variable_by_name:findVariable, expr_dim_arrays:exprDimArrays, expr_string_value:exprStringValue, expr_store_string:exprStoreString, expr_try_keyboard_input_assignment:exprTryKeyboardInputAssignment, expr_finish_keyboard_input_assignment:exprFinishKeyboardInputAssignment, expr_try_numeric_keyboard_input:exprTryNumericKeyboardInput,
     print_number(v) { if(v===0) v=0; if(v>=0) s.OUTSPC(); s.outs(s.IS_MSX?formatMsxNumber(v):formatGeneral(v)); s.OUTSPC(); },
     FADDT() { B.FAC=B.ARG+B.FAC; }, FSUBT() { B.FAC=B.ARG-B.FAC; }, FMULTT() { B.FAC=B.ARG*B.FAC; },
     FDIVT() { if(B.FAC===0) err(E.DV0); B.FAC=B.ARG/B.FAC; }, FPWRT() { B.FAC=Math.pow(B.ARG,B.FAC); },
