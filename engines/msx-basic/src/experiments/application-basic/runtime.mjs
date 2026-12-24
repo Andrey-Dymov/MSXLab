@@ -3,18 +3,37 @@ import { decodeMsxText } from './msx-encoding.mjs';
 import { decodeTokenizedProgram } from './tokenized-program.mjs';
 const decodeOutput = value => decodeMsxText(Uint8Array.from(value, char => char.charCodeAt(0))).replace(/\r\n/g, '\n');
 
-// Run in a new 6502 BASIC instance on each click. This is not MSX BASIC.
+// Synchronous hosts may provide readCharBlocking() for an INPUT$ wait. It must
+// return a character/byte or -1 when input cannot continue; unlike readChar,
+// it may block and therefore must not rely on the browser's main event loop.
+// INKEY$ always uses the nonblocking readChar callback.
 export function runApplicationBasic(source, host = {}) {
   const lines = String(source).split(/\r\n|\n|\r/).filter(line => line.trim());
   if (!lines.length) return '';
-  let running = false;
-  const machine = createMachine({ ...host, dialect: 'msx', writeChar(value) { if (running) host.writeChar?.(value); } });
+  let running = false, armed = false, unavailable = false;
+  const machine = createMachine({ ...host, dialect: 'msx', readInputChar() {
+    const value=host.readChar?.() ?? -1;
+    if(!armed)return value;
+    armed=false;
+    if((typeof value==='string' && value.length) || (Number.isInteger(value)&&value>=0&&value<=255))return value;
+    const next=host.readCharBlocking();
+    if(!((typeof next==='string' && next.length)||(Number.isInteger(next)&&next>=0&&next<=255)))unavailable=true;
+    return next;
+  }, writeChar(value) { if (running) host.writeChar?.(value); } });
   machine.initialize();
   machine.clearOutput();
   running = true;
   const options = { maxStatements: 100000 };
   if (lines.length === 1 && !/^\s*\d/.test(lines[0])) machine.processLine(lines[0], options);
   else { machine.loadText(lines.join('\n')); machine.run(options); }
+  while(machine.hasPendingStatement?.() && typeof host.readCharBlocking==='function' && !unavailable) {
+    armed=true;
+    try { machine.runSlice(100000); }
+    catch(error) { machine.cancelPendingStatement();throw error; }
+    finally { if(unavailable)armed=false; }
+    // A pending non-keyboard continuation must not create a busy loop.
+    if(armed){armed=false;break;}
+  }
   if(machine.hasPendingStatement?.()) {
     machine.cancelPendingStatement();
     throw new Error('INPUT$: нет доступных символов; используйте асинхронный запуск');

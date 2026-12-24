@@ -221,6 +221,12 @@ export function createIO(state, host = {}) {
   function OUTSPC() { OUTDO(32); } function OUTQST() { OUTDO(63); }
   function outs(text) { for (const c of text) { const code = c.charCodeAt(0); if (!code) break; OUTDO(code); } }
   function out_uint(value) { outs(String(value & 65535)); }
+  function io_read_input_key() {
+    if(typeof host.readInputChar!=='function')return io_read_key();
+    const ch=host.readInputChar();
+    if(typeof ch==='string')return ch.length?encodeMsxText(Array.from(ch)[0])[0]:-1;
+    return Number.isInteger(ch)&&ch>=0&&ch<=255?ch:-1;
+  }
   function ISCNTC() { if (!pendingBreak) return; pendingBreak = false; state.B.OLDTXT = state.B.TXTPTR; state.B.OLDLIN = state.B.CURLIN; outs('BREAK'); if (!isDirectMode(state)) host.inprt?.(); if (state.RECOVER_ARMED) host.recover?.(); }
-  return { io_open_channel, io_close_channel, io_channel_open, io_standard_path_open, io_channel_readable, io_capture_suspended_input, io_channel_lof, io_channel_loc, io_channel_random, io_field_detach, io_field_move, io_field_forget_range, io_field_update, io_close_all, io_select_output, io_capture_suspended_output, io_release_channel, io_begin_printer, io_end_printer, io_raw_printer_byte, io_mark_printer_changed(){printerWrites++;}, io_printer_column: () => printerOutput ? state.B.TRMPOS : printerColumn, io_read_channel_line, io_read_channel_char, io_read_input_field, io_channel_eof, io_read_key, CHRGET, CHRGOT, INLIN, INCHR, OUTDO, OUTCH, OUTSPC, OUTQST, CRFIN, CRDO, outs, out_uint, ISCNTC, signalBreak() { pendingBreak = true; } };
+  return { io_open_channel, io_close_channel, io_channel_open, io_standard_path_open, io_channel_readable, io_capture_suspended_input, io_channel_lof, io_channel_loc, io_channel_random, io_field_detach, io_field_move, io_field_forget_range, io_field_update, io_close_all, io_select_output, io_capture_suspended_output, io_release_channel, io_begin_printer, io_end_printer, io_raw_printer_byte, io_mark_printer_changed(){printerWrites++;}, io_printer_column: () => printerOutput ? state.B.TRMPOS : printerColumn, io_read_input_key, io_read_channel_line, io_read_channel_char, io_read_input_field, io_channel_eof, io_read_key, CHRGET, CHRGOT, INLIN, INCHR, OUTDO, OUTCH, OUTSPC, OUTQST, CRFIN, CRDO, outs, out_uint, ISCNTC, signalBreak() { pendingBreak = true; } };
 }
