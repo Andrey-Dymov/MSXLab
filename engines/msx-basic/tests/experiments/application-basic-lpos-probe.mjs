@@ -1,0 +1,2 @@
+import {createMachine} from '../../src/experiments/application-basic/port6502/machine.mjs';
+for(const source of ['10 A=LPOS(0):PRINT A:END','10 A=LPOS(1):PRINT A:END']) {const errors=[],m=createMachine({dialect:'msx',reportError:e=>errors.push(e)});try{m.initialize();m.loadText(source);m.run({maxStatements:1000});console.log(JSON.stringify({source,errors,output:m.getOutput()}));}catch(e){console.log(JSON.stringify({source,exception:e.message,errors}));}}

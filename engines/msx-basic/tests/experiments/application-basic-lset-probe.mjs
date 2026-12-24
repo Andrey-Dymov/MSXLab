@@ -1,0 +1,2 @@
+import {createMachine} from '../../src/experiments/application-basic/port6502/machine.mjs';
+for(const op of ['LSET','RSET']) {const errors=[],m=createMachine({dialect:'msx',reportError:e=>errors.push(e)});try{m.initialize();m.loadText(`10 A$=".....":${op} A$="AB":PRINT "<";A$;">":END`);m.run({maxStatements:1000});console.log(JSON.stringify({op,errors,output:m.getOutput()}));}catch(e){console.log(JSON.stringify({op,exception:e.message,errors}));}}

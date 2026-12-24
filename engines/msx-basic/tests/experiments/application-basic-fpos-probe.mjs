@@ -1,0 +1,2 @@
+import {createMachine} from '../../src/experiments/application-basic/port6502/machine.mjs';
+for(const arg of ['0','"A"','']) {const errors=[],m=createMachine({dialect:'msx',reportError:e=>errors.push(e)});try{m.initialize();m.loadText(`10 A=FPOS(${arg}):END`);m.run({maxStatements:1000});console.log(JSON.stringify({arg,errors,output:m.getOutput()}));}catch(e){console.log(JSON.stringify({arg,exception:e.message,errors}));}}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Прикладной BASIC</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header><div><h1>Прикладной BASIC</h1><p>Экспериментальная среда по мотивам MSX BASIC</p></div><div class="actions"><label class="file-button">Открыть BAS<input id="file" type="file" accept=".bas,.txt,text/plain"></label><button id="example" type="button">Пример: CrazyJump</button><button id="run" type="button">▶ Запустить</button></div></header>
+    <div class="workspace">
+      <section><label for="program">Исходный код</label><textarea id="program" spellcheck="false">PRINT 1+1</textarea></section>
+      <section class="screen-container"><h2>Экран</h2><div id="screen-frame"><canvas id="text-screen" aria-hidden="true"></canvas><pre id="screen" role="status" aria-live="polite">Готово</pre></div><canvas id="graphics" width="256" height="192" hidden aria-label="Графический экран MSX"></canvas><p id="run-error" role="alert" hidden></p></section>
+    </div>
+    <div class="files"><label class="file-button">Импорт файла<input id="data-import" type="file"></label><select id="data-files" aria-label="Файл BASIC"></select><button id="data-download" type="button">Скачать</button><span id="data-status" role="status"></span></div>
+    <details class="printer" id="printer"><summary>Виртуальный принтер</summary><div id="printer-output" aria-label="Документ принтера"></div><button id="printer-download" type="button">Скачать документ</button><button id="printer-clear" type="button">Очистить</button></details>
+    <p class="hint">Кнопки: пробел · джойстик 1 — Z/X · джойстик 2 — N/M.</p>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

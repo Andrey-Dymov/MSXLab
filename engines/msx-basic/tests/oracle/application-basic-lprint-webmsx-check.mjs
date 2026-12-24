@@ -1,0 +1,28 @@
+// Isolated MSX1 PAL/WebMSX observation of LPRINT. No user session/audio.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import {pathToFileURL} from 'node:url';
+for(const key of ['MSX_BASIC_ROM_PATH','MSX_BASIC_WEBMSX_PATH','MSX_BASIC_PLAYWRIGHT_PATH','MSX_BASIC_CHROME_PATH']) if(!process.env[key])throw Error(`Missing ${key}`);
+const rom=await readFile(process.env.MSX_BASIC_ROM_PATH);assert.equal(createHash('sha1').update(rom).digest('hex'),'e998f0c441f4f1800ef44e42cd1659150206cf79');
+const engine=await readFile(process.env.MSX_BASIC_WEBMSX_PATH);
+const html='<div id="wmsx"><div id="wmsx-screen"></div></div><script src="/wmsx.js"></script><script>WMSX.AUTO_START=false;WMSX.MACHINE="MSX1E";WMSX.PRESETS="NODISK";WMSX.SCREEN_FULLSCREEN_MODE=-2;WMSX.SCREEN_CONTROL_BAR=0;WMSX.AUTO_POWER_ON_DELAY=0;WMSX.start();</script>';
+const server=createServer((req,res)=>{if(req.url==='/wmsx.js'){res.setHeader('content-type','text/javascript');res.end(engine);}else res.end(html);});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+try {
+ const {chromium}=await import(pathToFileURL(process.env.MSX_BASIC_PLAYWRIGHT_PATH));browser=await chromium.launch({executablePath:process.env.MSX_BASIC_CHROME_PATH,headless:true});const page=await browser.newPage();
+ await page.goto(`http://127.0.0.1:${server.address().port}/`);await page.waitForFunction(()=>!!window.WMSX?.room?.machine?.powerIsOn,{timeout:30000});await page.waitForTimeout(2000);
+ const source=String.raw`NEW
+10 SCREEN 0:WIDTH 40:LPRINT STRING$(80,65);:LPRINT "B"
+20 POKE &HC1F0,1:END
+RUN`.replace(/\n/g,'\r')+'\r';
+ await page.evaluate(({source,expected})=>{const m=WMSX.room.machine,bus=m.eval('bus');for(let i=0x4000;i<0x8000;i++)if(bus.read(i)!==expected[i])throw Error('Different mapped ROM');bus.write(0xc1f0,0);bus.write(0xc300,0);bus.write(0xc301,0xc4);
+ const stub=[0x2a,0x00,0xc3,0x77,0x23,0x22,0x00,0xc3,0xe1,0xe1,0xb7,0xe9];for(let i=0;i<stub.length;i++)bus.write(0xc310+i,stub[i]);
+ bus.write(0xffb6,0xc3);bus.write(0xffb7,0x10);bus.write(0xffb8,0xc3);m.eval('bios').getKeyboardExtension().typeString(source);},{source,expected:[...rom]});
+ let observed;
+ for(let step=0;step<300;step++) {
+  observed=await page.evaluate(()=>{const m=WMSX.room.machine;for(let i=0;i<50;i++)m.videoClockPulse();const b=m.eval('bus'),end=b.read(0xc300)|(b.read(0xc301)<<8);return {marker:b.read(0xc1f0),count:end>=0xc400&&end<=0xc500?end-0xc400:-1,bytes:end>=0xc400&&end<=0xc500?Array.from({length:end-0xc400},(_,i)=>b.read(0xc400+i)):[]};});
+  if(observed.marker===1)break;
+ }
+ console.log('LPRINT BIOS-hook observation:',JSON.stringify(observed));assert.equal(observed.marker,1,'Program did not finish');
+} finally {if(browser)await browser.close();await new Promise(r=>server.close(r));}

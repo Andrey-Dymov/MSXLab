@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Карта памяти MSX BASIC</title><link rel="stylesheet" href="./memory-map.css">
+</head>
+<body>
+  <main>
+    <header><span class="eyebrow">MSX BASIC 1.0</span><h1>Карта памяти</h1></header>
+    <div class="legend"><span><i class="swatch recent"></i> Обновлено за 5 минут</span><span><i class="swatch green"></i> Диапазон связан с JavaScript</span><span><i class="swatch blue"></i> Данные ROM</span><span><i class="swatch gray"></i> Нет в реестре</span></div>
+    <p id="coverage" class="coverage" aria-live="polite">Подсчёт учтённых байтов ROM BASIC…</p>
+    <p class="coverage">Учёт адресов не означает полного переноса и проверки всех ветвей; подробности — в реестре.</p>
+    <div class="layout">
+      <section id="regions" aria-label="Области памяти"></section>
+      <aside>
+        <section class="burndown" aria-label="График прогресса"><h2>Осталось учесть</h2><p id="forecast" class="forecast">Прогноз: —</p><div class="chart-legend"><span class="remaining">● Осталось, %</span><span class="speed">● Скорость, байт/мин</span></div><svg id="burndown" viewBox="0 0 300 150" role="img" aria-label="Оставшийся процент и скорость в байтах в минуту"></svg></section>
+        <div class="detail"><span class="eyebrow">АДРЕС</span><h2 id="address">Выберите клетку</h2><p id="status" role="status">Наведите указатель на карту или введите адрес.</p><div id="links"></div>
+          <form id="lookup"><label for="address-input">Найти адрес</label><div class="search"><span>$</span><input id="address-input" maxlength="4" placeholder="4000" autocomplete="off" spellcheck="false"><button>Найти</button></div><p id="error" class="error" aria-live="polite"></p></form>
+        </div>
+      </aside>
+    </div>
+    <p id="load-error" class="error" role="alert"></p>
+  </main><script type="module" src="./memory-map.mjs"></script>
+</body></html>

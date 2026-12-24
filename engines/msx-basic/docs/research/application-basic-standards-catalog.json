@@ -1,0 +1,3946 @@
+{
+  "title": "MSX BASIC 1 и Disk BASIC: каталог для аудита прикладного интерпретатора",
+  "method": "Индекс MSX Wiki + статические поисковые подсказки; не тест поддержки и не свидетельство соответствия. Некоторые слова Disk BASIC версии 2/3 перечислены в общем каталоге и требуют уточнения версии.",
+  "sources": [
+    "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+    "https://www.msx.org/wiki/Disk_BASIC",
+    "https://www.msx.org/wiki/Category:MSX-BASIC_Reserved_Words",
+    "https://www.msx.org/wiki/RND()"
+  ],
+  "entries": [
+    {
+      "instruction": "ATTR$()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Reserved Words"
+      ],
+      "description_url": "https://www.msx.org/wiki/ATTR$()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "не работает в прикладном интерпретаторе",
+      "behavior_audit": "PAL без расширений: ERR5 для аргумента 0, строки и пустого списка. Приложение возвращает значение для 0, TM или SN для остальных.",
+      "notes": "#3787: нужно правильно распознавать резервированную функцию; расширения не проверены. tests/oracle/application-basic-attr-webmsx-check.mjs."
+    },
+    {
+      "instruction": "CALL FORMAT",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Format, Partition and Mapping"
+      ],
+      "description_url": "https://www.msx.org/wiki/CALL_FORMAT",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "Не реализован; документация и исходники изучены статически, форматирование и переход в DOS не выполнялись.",
+      "notes": "Нет диспетчера CALL и соответствующего виртуального носителя/DOS; docs/research/application-basic-call-system-static-audit.md."
+    },
+    {
+      "instruction": "CMD",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Reserved Words"
+      ],
+      "description_url": "https://www.msx.org/wiki/CMD",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-cmd-webmsx-check.mjs",
+        "tests/experiments/application-basic-cmd.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: MSX CMD без расширений исправлен на ERR=5, WebMSX PAL совпал для CMD 1; 11 профильных тестов прошли.",
+      "notes": "Расширения через H.CMD не реализованы; другие параметры и аппаратные расширения не сверены."
+    },
+    {
+      "instruction": "COPY",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/COPY",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-copy-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не реализован. WebMSX PAL Disk BASIC скопировал синтетический OLD.TXT в NEW.TXT, байт 65 прочитан из копии.",
+      "notes": "Файловая форма требует токенизацию и host API; графические формы относятся к MSX2 и этим тестом не охвачены."
+    },
+    {
+      "instruction": "CVD()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/CVD()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: восемь нулей → 0, C1 15 и шесть нулей → −1.5; короткая строка ERR5, число ERR13. Приложение выдаёт TM.",
+      "notes": "#3757: нужны токенизация и точный формат двойной точности; другие значения не проверены. tests/oracle/application-basic-cvd-webmsx-check.mjs. Первичный проход: Восемь BCD-байтов; результат JS Number, числовая точность и ошибки не сверены. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "CVI()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/CVI()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: 34 12 → 4660, FF FF → −1, 00 80 → −32768; короткая строка ERR5, число ERR13. Приложение выдаёт TM на допустимом примере.",
+      "notes": "#3755: нужны токенизация и типы, полные границы не проверены. tests/oracle/application-basic-cvi-webmsx-check.mjs. Первичный проход: Двухбайтовое целое; граничные случаи не сверены. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "CVS()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/CVS()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: 00 00 00 00 → 0, C1 15 00 00 → −1.5; короткая строка ERR5, число ERR13. Приложение выдаёт TM.",
+      "notes": "#3756: нужны токенизация и точный формат одинарной точности; другие значения не проверены. tests/oracle/application-basic-cvs-webmsx-check.mjs. Первичный проход: Четыре BCD-байта; границы и ошибки не сверены. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "DSKF()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/DSKF()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-dskf-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован. PAL Disk BASIC на синтетическом диске подтвердил положительное свободное место и равенство DSKF(0)/DSKF(1).",
+      "notes": "Нужны расширенная токенизация и модель свободного места диска; точное значение зависит от геометрии, ошибки и смена дисков не проверены. Первичный проход: Требует предоставляемую хостом геометрию свободных кластеров. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "DSKI$()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/DSKI$()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: сектор 0 синтетического диска прочитан в буфер, возвращена пустая строка, неверный дисковод ERR62. Приложение печатает 0 без ошибок и секторного чтения.",
+      "notes": "#3781: нужно секторное устройство и управление буфером; остальные границы не проверены. tests/oracle/application-basic-dski-webmsx-check.mjs. Первичный проход: Секторный host и зарезервированный буфер; браузерный host не подключён. Предыдущее статическое состояние: не работает в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "DSKO$",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/DSKO$",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: байт 165 записан в сектор 700 синтетического диска и считан обратно, неверный дисковод ERR62. Приложение выдаёт SN.",
+      "notes": "#3781: нужно секторное устройство и управление буфером; остальные границы не проверены. tests/oracle/application-basic-dsko-webmsx-check.mjs. Первичный проход: Секторный host и буфер от DSKI$; браузерный host не подключён. Предыдущее статическое состояние: не работает в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "FIELD",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/FIELD",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-field-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован. WebMSX PAL Disk BASIC: FIELD #1,1 AS A$ при закрытом канале даёт ERR=59.",
+      "notes": "Зависит от модели записей random I/O и буфера FIELD, общей с GET/PUT; нужны расширенная токенизация и полноценные файловые тесты. Первичный проход: Связь с random-буфером, GET и LSET/RSET; дескрипторы и границы не сверены. Предыдущее статическое состояние: упоминания в исходниках."
+    },
+    {
+      "instruction": "FILES",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/FILES",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/experiments/application-basic-eof.test.mjs",
+        "tests/experiments/port6502-repl.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/application-basic-input-file.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/experiments/application-basic-line-input.test.mjs",
+        "tests/oracle/application-basic-files-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован. WebMSX PAL Disk BASIC вывел OLD     .TXT из синтетического диска.",
+      "notes": "browser-files.mjs предоставляет listFiles, но оно не передано интерпретатору; нужен токен/обработчик, маски, формат и ошибки. Первичный проход: Виртуальный каталог и маски; формат и ошибки не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "FPOS()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Reserved Words"
+      ],
+      "description_url": "https://www.msx.org/wiki/FPOS()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "не работает в прикладном интерпретаторе",
+      "behavior_audit": "PAL без расширений: FPOS(0) → ERR51, строка → ERR13, пустой аргумент → ERR2. Приложение выдаёт SN для всех трёх форм.",
+      "notes": "#3799: нужно распознавать резервированную функцию; расширения не проверены. tests/oracle/application-basic-fpos-webmsx-check.mjs."
+    },
+    {
+      "instruction": "GET",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/GET",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/state.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-russian.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/basic-6502-list.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/oracle/application-basic-get-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не соответствует Disk BASIC: PAL GET #1 на закрытом канале даёт ERR=59; текущая реализация требует GET #канал,строковая переменная и не читает записи произвольного доступа.",
+      "notes": "Disk BASIC GET работает с записью random-файла и буфером FIELD. Нужна отдельная модель random I/O; совместимость не заявлена."
+    },
+    {
+      "instruction": "IPL",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Reserved Words"
+      ],
+      "description_url": "https://www.msx.org/wiki/IPL",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "не работает в прикладном интерпретаторе",
+      "behavior_audit": "PAL без расширений: IPL без аргумента, с числом и с PRINT вызывают ERR5. Приложение выдаёт SN.",
+      "notes": "#3791: нужно распознавать резервированный оператор; расширения не проверены. tests/oracle/application-basic-ipl-webmsx-check.mjs."
+    },
+    {
+      "instruction": "KILL",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/KILL",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-kill-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован. WebMSX PAL Disk BASIC удалил синтетический файл; последующий OPEN дал ERR=53.",
+      "notes": "Нужны безопасная расширенная токенизация, host API удаления и отдельная политика пользовательских файлов; маски и ошибки не сверены. Первичный проход: Удаление и маски виртуального диска; ошибки и маски не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "LFILES",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Printer"
+      ],
+      "description_url": "https://www.msx.org/wiki/LFILES",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-lfiles-set-diagnostic.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "локально проверено: не реализовано",
+      "notes": "LFILES локально даёт SN, принтер пуст. По документации печатает каталог Disk BASIC; PAL-принтер не проверен. Первичный проход: Каталог на виртуальный принтер; поведение не сверено. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "LOC()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/LOC()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: для трёхбайтового последовательного файла LOC вернул 3 после открытия и двух чтений; закрытый канал ERR59. Приложение возвращает 0.",
+      "notes": "#3798: для последовательного файла требуется учёт дискового буфера; случайные файлы и запись не проверены. tests/oracle/application-basic-loc-webmsx-check.mjs. Первичный проход: Последовательные файлы и random-записи; границы не сверены. Предыдущее статическое состояние: не работает в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "LOF()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/LOF()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/io.mjs",
+        "src/experiments/application-basic/browser-files.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-lof.test.mjs",
+        "tests/oracle/application-basic-lof-webmsx-check.mjs",
+        "tests/oracle/application-basic-lof-existing-output-append-webmsx-check.mjs",
+        "tests/oracle/application-basic-lof-over-65536-webmsx-check.mjs"
+      ],
+      "static_status": "реализовано частично; см. проверки и ограничения",
+      "behavior_audit": "PAL и приложение совпали для INPUT до и после чтения, OUTPUT и APPEND на трёхбайтовом файле, ERR59 после CLOSE, а также для размеров INPUT 32767, 32768, 65535, 65536, 65537 и 131072; профиль LOF/files 52/52.",
+      "notes": "#3801: размер фиксируется при открытии; MAXFILES не реализован (PAL LOF(2) даёт ERR52 при обычном MAXFILES). Random, другие пробелы, границы каналов и верхняя граница размера PAL не сверены; хост без размера явно отклоняется."
+    },
+    {
+      "instruction": "LSET",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/LSET",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: LSET дополняет справа или обрезает, RSET дополняет слева; LSET с числом ERR13. Приложение оставляет строку без изменений без ошибки.",
+      "notes": "#3771: недопустимое ложное выполнение; нужны токенизация и связь с буфером FIELD. tests/oracle/application-basic-lset-webmsx-check.mjs. Первичный проход: Обычные строки и связь с FIELD; полная совместимость не сверена. Предыдущее статическое состояние: не работает в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "MKD$()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/MKD$()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: длина 8, 0 → восемь нулей, −1.5 → C1 15 00 00 00 00 00 00; строковый аргумент ERR13. Приложение выдаёт FC.",
+      "notes": "#3882: нужны токенизация и точный формат двойной точности; другие значения и границы не проверены. tests/oracle/application-basic-mkd-webmsx-check.mjs. Первичный проход: Ограничено представлением JS Number; округление не сверено. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "MKI$()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/MKI$()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: длина 2, значения 0 → 00 00, 4660 → 34 12, −1 → FF FF; 32768 → ошибка 6. Приложение выдаёт BS.",
+      "notes": "#3880: требуется токенизация и точное преобразование целых; не проверены дробные и прочие границы. tests/oracle/application-basic-mki-webmsx-check.mjs. Первичный проход: Кодирование двухбайтового целого; границы не сверены. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "MKS$()",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/MKS$()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: длина 4, 0 → 00 00 00 00, −1.5 → C1 15 00 00; строковый аргумент ERR13. Приложение выдаёт FC.",
+      "notes": "#3881: нужны токенизация и точный формат одинарной точности; другие значения и границы не проверены. tests/oracle/application-basic-mks-webmsx-check.mjs. Первичный проход: Границы и округление не сверены. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "NAME",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/NAME",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/state.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-music.test.mjs",
+        "tests/experiments/application-basic-graphics-pacing.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-input-file.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/oracle/application-basic-name-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не реализован. WebMSX PAL Disk BASIC переименовал синтетический OLD.TXT в NEW.TXT, сохранив байт 65.",
+      "notes": "Нужны безопасная расширенная токенизация и операция переименования файлов в host API; ошибки и ограничения имён не сверены."
+    },
+    {
+      "instruction": "PUT",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/PUT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/oracle/application-basic-vdp-frame-status-check.mjs",
+        "tests/oracle/application-basic-sprite-event-webmsx-check.mjs",
+        "tests/oracle/application-basic-put-file-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не реализован. WebMSX PAL Disk BASIC: PUT #1 на закрытом канале даёт ERR=59.",
+      "notes": "Зависит от модели записей random I/O и буфера FIELD, общей с GET; не путать с PUT SPRITE."
+    },
+    {
+      "instruction": "RSET",
+      "scope": "Disk BASIC (MSX1; версия уточняется)",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/RSET",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL Disk BASIC: LSET дополняет справа или обрезает, RSET дополняет слева; LSET с числом ERR13. Приложение оставляет строку без изменений без ошибки.",
+      "notes": "#3771: недопустимое ложное выполнение; нужны токенизация и связь с буфером FIELD. tests/oracle/application-basic-lset-webmsx-check.mjs. Первичный проход: Обычные строки и связь с FIELD; полная совместимость не сверена. Предыдущее статическое состояние: не работает в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "*",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Arithmetic Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-multiply-divide-webmsx-check.mjs",
+        "tests/experiments/application-basic-comparisons.test.mjs"
+      ],
+      "static_status": "реализовано и проверено выборочно",
+      "behavior_audit": "13 программ совпали с WebMSX MSX1 PAL: знаки, ноль, приоритет, целые переменные, /0, строковый тип, переполнение 1E62*100.",
+      "notes": "Исправлены ошибка типов со строкой в PRINT и явное переполнение MSX при |результат| ≥1E63. Точное BCD-округление, нижняя граница и граничные значения ещё не сверены."
+    },
+    {
+      "instruction": "+",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Arithmetic Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-add-subtract-webmsx-check.mjs",
+        "tests/oracle/application-basic-string-concat-screen-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично проверено по WebMSX: 10 примеров и конкатенация",
+      "notes": "Числовые значения, знаки, порядок и ошибки совпали на 9 синтетических примерах. Конкатенация AB/CD совпала в полном WebMSX; ERR14 синтетического зонда — артефакт окружения. Границы не исчерпаны."
+    },
+    {
+      "instruction": "-",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Arithmetic Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-add-subtract-webmsx-check.mjs",
+        "tests/oracle/application-basic-string-concat-screen-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично проверено по WebMSX: 10 примеров и конкатенация",
+      "notes": "Числовые значения, знаки, порядок и ошибки совпали на 9 синтетических примерах. Конкатенация AB/CD совпала в полном WebMSX; ERR14 синтетического зонда — артефакт окружения. Границы не исчерпаны."
+    },
+    {
+      "instruction": "/",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Arithmetic Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-multiply-divide-webmsx-check.mjs",
+        "tests/experiments/application-basic-comparisons.test.mjs"
+      ],
+      "static_status": "реализовано и проверено выборочно",
+      "behavior_audit": "13 программ совпали с WebMSX MSX1 PAL: знаки, ноль, приоритет, целые переменные, /0, строковый тип, переполнение 1E62*100.",
+      "notes": "Исправлены ошибка типов со строкой в PRINT и явное переполнение MSX при |результат| ≥1E63. Точное BCD-округление, нижняя граница и граничные значения ещё не сверены."
+    },
+    {
+      "instruction": ":",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-colon-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично проверено по WebMSX: 6 случаев",
+      "notes": "Шесть случаев: последовательность операторов, пустые позиции, конец строки, кавычки и REM совпали с ROM. Другие сочетания не исчерпаны."
+    },
+    {
+      "instruction": "<",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-comparisons-webmsx-check.mjs",
+        "tests/experiments/application-basic-comparisons.test.mjs",
+        "tests/oracle/application-basic-strings-compare-webmsx-check.mjs"
+      ],
+      "static_status": "реализовано и проверено выборочно",
+      "behavior_audit": "8 программ сравнения с WebMSX MSX1 PAL: числа, равенство, отрицательные, строки и пробелы; совпали численные результаты.; WebMSX MSX1 PAL совпал для равенства, префикса, регистра и CHR$(127)<CHR$(128).",
+      "notes": "PRINT строковых сравнений исправлен; CHR$(255)/CHR$(127) в синтетическом oracle вызывает ошибку оригинала, причина не установлена; высокие байты и полная семантика типов ещё не проверены."
+    },
+    {
+      "instruction": "<= or =<",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-comparisons-inclusive-webmsx-check.mjs"
+      ],
+      "static_status": "реализовано и проверено выборочно",
+      "behavior_audit": "10 программ WebMSX MSX1 PAL и прикладного BASIC: обе формы <=/=< и >=/=>, обычные и равные числа, отрицательные, строки и пробелы; результаты совпали.",
+      "notes": "Проверялись численные результаты сравнений; форматирование PRINT, смешанные типы, высокобайтовые символы и полная семантика типов не подтверждены."
+    },
+    {
+      "instruction": "<> or ><",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-equality-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично проверено по WebMSX: 10 случаев",
+      "notes": "Числовые/строковые сравнения =, <> и ><, значимые пробелы и смешанные типы совпали с ROM в 10 случаях; высокие байты и все сочетания не исчерпаны."
+    },
+    {
+      "instruction": "=",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions",
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-equality-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично проверено по WebMSX: 10 случаев",
+      "notes": "Числовые/строковые сравнения =, <> и ><, значимые пробелы и смешанные типы совпали с ROM в 10 случаях; высокие байты и все сочетания не исчерпаны."
+    },
+    {
+      "instruction": ">",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-comparisons-webmsx-check.mjs",
+        "tests/experiments/application-basic-comparisons.test.mjs"
+      ],
+      "static_status": "реализовано и проверено выборочно",
+      "behavior_audit": "8 программ сравнения с WebMSX MSX1 PAL: числа, равенство, отрицательные, строки и пробелы; совпали численные результаты.",
+      "notes": "PRINT строковых сравнений исправлен; CHR$(255)/CHR$(127) в синтетическом oracle вызывает ошибку оригинала, причина не установлена; высокие байты и полная семантика типов ещё не проверены."
+    },
+    {
+      "instruction": ">= or =>",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-comparisons-inclusive-webmsx-check.mjs"
+      ],
+      "static_status": "реализовано и проверено выборочно",
+      "behavior_audit": "10 программ WebMSX MSX1 PAL и прикладного BASIC: обе формы <=/=< и >=/=>, обычные и равные числа, отрицательные, строки и пробелы; результаты совпали.",
+      "notes": "Проверялись численные результаты сравнений; форматирование PRINT, смешанные типы, высокобайтовые символы и полная семантика типов не подтверждены."
+    },
+    {
+      "instruction": "ABS()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/ABS()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/msx-number-format.mjs",
+        "src/experiments/application-basic/port6502/c-number.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-music.test.mjs",
+        "tests/experiments/application-basic-graphics-pacing.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/oracle/application-basic-beep-webmsx-check.mjs",
+        "tests/oracle/application-basic-sign-abs-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для SGN(-3/0/3), ABS(-8) и ошибки типа ABS(\"x\") ERR=13.",
+      "notes": "Дробные и предельные значения, переполнение и прочие ошибки не сверены."
+    },
+    {
+      "instruction": "AND",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Logical Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/AND",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-bitwise-webmsx-check.mjs",
+        "tests/experiments/application-basic-bitwise.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: общие 11 случаев",
+      "notes": "Проверены знаки, дробь, граница, приоритеты, несовместимый тип и XOR; все 11 примеров совпали. Крайние округления и остальные комбинации не исчерпаны."
+    },
+    {
+      "instruction": "ASC()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/ASC()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stringfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-stringfn.test.mjs",
+        "tests/oracle/application-basic-asc-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для ASC(\"ABC\")=65, ASC(CHR$(31))=31 и ошибки пустой строки ERR=5.",
+      "notes": "Остальные коды управления, коды 128–255, ошибки типов и варианты локали не сверены."
+    },
+    {
+      "instruction": "ATN()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Trigonometric Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/ATN()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-atn-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: 8 случаев",
+      "notes": "Значения 0, ±1, 0.5, ±100 и ошибки для строки/пустого аргумента совпали с ROM; границы точности и типов не исчерпаны."
+    },
+    {
+      "instruction": "AUTO",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/AUTO",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-auto-screen-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL AUTO 100,10 предлагает номера 100 и 110; приложение выдаёт SN. Интерактивная генерация строк не поддержана."
+    },
+    {
+      "instruction": "BASE()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "VDP/VRAM Access"
+      ],
+      "description_url": "https://www.msx.org/wiki/BASE()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-text-patterns.test.mjs",
+        "tests/oracle/application-basic-text-names-webmsx-check.mjs",
+        "tests/oracle/application-basic-base-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не реализован. PAL подтвердил начальные значения BASE(0,2,5,10,13,14): 0,2048,6144,6144,6912,14336.",
+      "notes": "Нет свободного однобайтового токена; необходима безопасная расширенная токенизация, чтение/запись таблиц и привязка VDP."
+    },
+    {
+      "instruction": "BEEP",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Sound and Music"
+      ],
+      "description_url": "https://www.msx.org/wiki/BEEP",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-music.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/oracle/application-basic-beep-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Статическая сверка документации и исходников; запуск/генерация звука и совместимость аудио не проверялись.",
+      "notes": "Подробности docs/research/application-basic-audio-static-audit.md; PLAY() как функция статуса не найдена, PSG и тайминг требуют отдельной проверки."
+    },
+    {
+      "instruction": "BIN$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/BIN$()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-radix.test.mjs",
+        "tests/oracle/application-basic-radix-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для HEX$(255), HEX$(-1), OCT$(8), BIN$(5), дробного HEX$(1.9) и ошибки 65536 (ERR=6).",
+      "notes": "Отрицательные границы и прочие дробные значения, ошибки типов, другие модели не сверены."
+    },
+    {
+      "instruction": "BLOAD",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/BLOAD",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/msx-bload.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-bload.test.mjs",
+        "tests/oracle/application-basic-bload-webmsx-check.mjs"
+      ],
+      "static_status": "обнаружена реализация; см. ограничения и проверки",
+      "behavior_audit": "выборочно проверено с MSX1 PAL/WebMSX",
+      "notes": "BLOAD с флагом S частично поддержан для FE в VRAM; R и выполнение Z80 не поддержаны. Обработка короткого FE-файла намеренно отличается от оригинала: некорректный файл отклоняется до записи."
+    },
+    {
+      "instruction": "BSAVE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/BSAVE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-bsave-image.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/browser-files.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-bsave-ram.test.mjs",
+        "tests/experiments/application-basic-bsave-image.test.mjs",
+        "tests/oracle/application-basic-bsave-file-bytes-webmsx-check.mjs",
+        "tests/oracle/application-basic-bsave-vram-webmsx-check.mjs"
+      ],
+      "static_status": "реализовано частично; см. проверки и ограничения",
+      "behavior_audit": "PAL и приложение побайтно совпали для трёх байтов RAM с адресом исполнения по умолчанию и явным, а также для трёх байтов VRAM в форме ,S; профиль BSAVE/binary/syntax 37/37.",
+      "notes": "#3806: RAM и проверенная форма VRAM ,S реализованы. Обратный диапазон и часть адресных границ не установлены; ошибки носителя и отображение слотов/ROM не подтверждены. Данные не означают полной совместимости."
+    },
+    {
+      "instruction": "CALL or _",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "New BASIC Instructions/Machine Language Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/CALL",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-mid-assign.test.mjs",
+        "tests/experiments/basic-6502-stmt.test.mjs",
+        "tests/oracle/application-basic-color-screen-check.mjs",
+        "tests/oracle/application-basic-text-names-webmsx-check.mjs",
+        "tests/oracle/application-basic-call-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не реализован. PAL и приложение совпали только по ошибке ERR=2 для неизвестных CALL ABCXYZ/_ABCXYZ; имена расширений в приложении не распознаются.",
+      "notes": "Поддержка устройств/расширений, их диспетчеризация и X-BASIC CALL TURBO отсутствуют; совпадение ошибки не подтверждает совместимость."
+    },
+    {
+      "instruction": "CDBL()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/CDBL()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-cdbl-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL корректно возвращает ±1.5 и 32768, приложение даёт 0/FC/OV. Исправление связано с расширением токенизации и моделью типов. Первичный проход: Ограничено JS Number, тип и точность MSX double не реализованы полностью. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "CHR$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/CHR$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-strig-event-check.mjs",
+        "tests/oracle/application-basic-chr-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для кодов 0/31/255 и ошибок -1/256 (ERR=5).",
+      "notes": "Дробные аргументы, ошибки типов и отображение различных локалей не сверены."
+    },
+    {
+      "instruction": "CINT()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/CINT()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-cint.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-cint.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: усечение ±0,5 и ±1,5, границы 16 бит и ошибки проверены по PAL ROM.",
+      "notes": "Дробные пограничные значения и остальные случаи не исчерпаны. #3810."
+    },
+    {
+      "instruction": "CIRCLE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/CIRCLE",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL SCREEN 2: выборочно наблюдены окружность, нулевой радиус, STEP и aspect; приложение эти формы не выполнило (BS/SN).",
+      "notes": "#3811 остаётся открытой: требуются реализация, сравнение VRAM и проверка дуг, параметров и ошибок. tests/oracle/application-basic-circle-webmsx-check.mjs; tests/experiments/application-basic-circle-probe.mjs. Первичный проход: SCREEN 2: окружности, эллипсы и дуги; растр и углы не сверены. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "CLEAR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/CLEAR",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-clear-diagnostics.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "частично исследовано: параметры и строковая область не реализованы",
+      "notes": "CLEAR с параметрами вызывает SN в двух программах; отсутствие отдельной строковой памяти подтверждено FRE. Исправление отложено, #3812 открыта. Первичный проход: Начальные формы и ограниченная строковая область; границы, временные строки и память не сверены. Предыдущее статическое состояние: упоминания в исходниках."
+    },
+    {
+      "instruction": "CLOAD",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/CLOAD",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован: статическая сверка документации и прикладных исходников; запуск ленты и звук не выполнялись.",
+      "notes": "Нужны согласованный контракт виртуального носителя, токенизированный формат и ожидание ввода; docs/research/application-basic-cassette-static-audit.md. Первичный проход: Только токенизированная программа через host; кассетный тракт и UI не подключены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "CLOAD?",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/CLOAD%3F",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "Не реализован: статическая сверка документации и прикладных исходников; запуск ленты и звук не выполнялись.",
+      "notes": "Нужны согласованный контракт виртуального носителя, токенизированный формат и ожидание ввода; docs/research/application-basic-cassette-static-audit.md."
+    },
+    {
+      "instruction": "CLOSE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/CLOSE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/io.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/experiments/application-basic-eof.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/port6502-storage.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/experiments/application-basic-line-input.test.mjs",
+        "tests/oracle/application-basic-color-text-check.mjs",
+        "tests/oracle/application-basic-close-webmsx-check.mjs",
+        "tests/experiments/application-basic-close-error.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для CLOSE #1 устройства GRP и ошибки последующего PRINT# (ERR=59); 632 общих теста пройдены.",
+      "notes": "Файловые носители, CLOSE без номера/нескольких каналов, чтение из закрытого канала и неверные режимы с ROM не сверены."
+    },
+    {
+      "instruction": "CLS",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/CLS",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-screen2-init.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-text-names-webmsx-check.mjs",
+        "tests/oracle/application-basic-screen2-device-check.mjs",
+        "tests/experiments/application-basic-cls-audit.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "выборочно проверено по документации: очистка текста и SCREEN 2, сброс курсора, сохранение спрайта",
+      "notes": "Функциональные клавиши, другие режимы и точное поведение цветов остаются непроверенными; OpenProject #3815."
+    },
+    {
+      "instruction": "COLOR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/COLOR",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-color-webmsx-check.mjs",
+        "tests/experiments/application-basic-color-memory.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по экрану WebMSX: полное и частичное назначение",
+      "notes": "COLOR 2,3,4 и COLOR ,6,7: системные F3E9–F3EB и вывод совпали с ROM, 27 профильных тестов прошли. Обратная синхронизация POKE→COLOR и крайние случаи не проверены."
+    },
+    {
+      "instruction": "CONT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Debugging"
+      ],
+      "description_url": "https://www.msx.org/wiki/CONT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-cont-webmsx-check.mjs",
+        "tests/experiments/application-basic-cont.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по экрану WebMSX: STOP и CONT",
+      "notes": "STOP затем CONT продолжает с AFTER; исправлено слипание вывода, 13 профильных тестов прошли. Приглашение Ok/CONT, регистр и лишняя пустая строка отличаются; другие варианты не исчерпаны."
+    },
+    {
+      "instruction": "COS()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Trigonometric Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/COS()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-cos-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: 8 случаев, результат приближённый",
+      "notes": "Ошибки, 0 и 0.5 совпали; для ±1 и ±100 небольшие отличия в последних цифрах. Согласовано не тратить время на последние знаки; точность и диапазоны полностью не исследованы."
+    },
+    {
+      "instruction": "CSAVE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/CSAVE",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "Не реализован: статическая сверка документации и прикладных исходников; запуск ленты и звук не выполнялись.",
+      "notes": "Нужны согласованный контракт виртуального носителя, токенизированный формат и ожидание ввода; docs/research/application-basic-cassette-static-audit.md."
+    },
+    {
+      "instruction": "CSNG()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/CSNG()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-csng-webmsx-check.mjs",
+        "tests/experiments/application-basic-csng-probe.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Проверено: существенные расхождения с PAL MSX1 на выборке синтетических значений.",
+      "notes": "Одно совпадение и ERR13 не подтверждают поддержку; single/double и расширение токенизации отложены. #3819. Первичный проход: Округление до шести цифр; тип и арифметика single не сохранены. Предыдущее статическое состояние: не реализован."
+    },
+    {
+      "instruction": "CSRLIN",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/CSRLIN",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-csrlin-webmsx-check.mjs",
+        "tests/experiments/application-basic-csrlin.test.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично проверено по экрану WebMSX: 2 случая",
+      "notes": "Значения 10 и 15 после LOCATE совпадают с ROM; профиль 2/2. Прокрутка и графический режим пока не проверены."
+    },
+    {
+      "instruction": "DATA",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/DATA",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/stringfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/experiments/application-basic-flow-data.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/basic-6502-stmt.test.mjs",
+        "tests/experiments/application-basic-input-file.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/oracle/application-basic-restore-webmsx-check.mjs",
+        "tests/oracle/application-basic-data-read-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для чтения чисел, строк с пробелами и запятыми, а также ошибки исчерпания DATA (ERR=4).",
+      "notes": "Пустые поля, некорректные типы и другие краевые случаи не сверены."
+    },
+    {
+      "instruction": "DEF FN",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/DEF_FN",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-deffn.test.mjs",
+        "tests/experiments/port6502-storage.test.mjs",
+        "tests/experiments/application-basic-deffn-multiple.test.mjs",
+        "tests/oracle/application-basic-deffn-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал на двух числовых параметрах, локальности X/Y и ошибке при неправильном числе аргументов (ERR=2); существующий набор проверок пройден.",
+      "notes": "Строковые и пустые параметры, разные типы, вложенность и прочие ошибки не проверены; полная совместимость не подтверждена."
+    },
+    {
+      "instruction": "DEF USR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "New BASIC Instructions/Machine Language Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/DEF_USR",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-defusr-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не реализован. WebMSX PAL принимает DEF USR=&H156 и DEF USR1=&H156 без вызова машинного кода.",
+      "notes": "Текущий DEF разбирает только FN; регистрация адресов и исполнение машинного кода являются отдельным открытым ограничением."
+    },
+    {
+      "instruction": "DEFDBL",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/DEFDBL",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-defnumeric-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL выполняет присваивание при DEFDBL/DEFSNG и явных суффиксах, приложение выдаёт SN. Требуется отложенная модель типов и расширенная токенизация. Первичный проход: Изменение типа по умолчанию; полная арифметика MSX double отсутствует. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "DEFINT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/DEFINT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-defint.test.mjs",
+        "tests/oracle/application-basic-defint-webmsx-check.mjs"
+      ],
+      "static_status": "обнаружена реализация; см. ограничения и проверки",
+      "behavior_audit": "выборочно проверено с MSX1 PAL/WebMSX",
+      "notes": "Проверены типы по диапазону букв, переменные и массивы, CLEAR/RUN/NEW; суффиксы ! и # и полная совместимость не подтверждены."
+    },
+    {
+      "instruction": "DEFSNG",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/DEFSNG",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-defnumeric-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL выполняет присваивание при DEFDBL/DEFSNG и явных суффиксах, приложение выдаёт SN. Требуется отложенная модель типов и расширенная токенизация."
+    },
+    {
+      "instruction": "DEFSTR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/DEFSTR",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-defstr-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL DEFSTR A-C, A=\"OK\" выводит RESULTOK; приложение выдаёт SN. Требуется расширение токенов и типов переменных. Первичный проход: Типизация по первой букве; крайние случаи и сброс не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "DELETE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/DELETE",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-delete-screen-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL DELETE 20-30 удаляет диапазон, приложение выдаёт SN и не меняет программу. Нужна расширенная токенизация; прочие формы не проверены. Первичный проход: Номера и диапазоны в прямом режиме; выполнение из программы не поддержано. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "DIM",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/DIM",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-array-boundaries.test.mjs",
+        "tests/oracle/application-basic-data-dim-for-check.mjs",
+        "tests/oracle/application-basic-dim-for-boundary-check.mjs",
+        "tests/oracle/application-basic-compatibility-check.mjs",
+        "tests/oracle/application-basic-flow-webmsx-check.mjs",
+        "tests/oracle/application-basic-data-error-check.mjs",
+        "tests/oracle/application-basic-language-check.mjs",
+        "tests/oracle/application-basic-dim-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для двумерного массива, крайних и незаданных элементов и выхода за границы (ERR=9).",
+      "notes": "Строковые и целые массивы, повторный DIM, дробные индексы и нехватка памяти не сверены."
+    },
+    {
+      "instruction": "DRAW",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/DRAW",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-draw-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL DRAW BM/C/R/D создаёт точки 15/15/15/1; приложение выдаёт SN. Требуются токенизация и обработчик GML. Первичный проход: Часть GML; поведение и полнота не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "ELSE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/ELSE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/c-number.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-if-webmsx-check.mjs",
+        "tests/oracle/application-basic-if-goto-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: ветвления IF",
+      "notes": "Проверены ветвления IF с несколькими действиями и IF GOTO по сообщениям #3834/#3833; все формы ELSE и вложенность не исчерпаны."
+    },
+    {
+      "instruction": "END",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/END",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/c-number.mjs",
+        "src/experiments/application-basic/port6502/list.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-io.test.mjs",
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-locate.test.mjs",
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/experiments/application-basic-eof.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-instr-string.test.mjs",
+        "tests/oracle/application-basic-end-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для END между операторами, последующие действия строки и следующей строки не выполняются.",
+      "notes": "Закрытие файловых каналов и состояния после END с реальными носителями не сверены."
+    },
+    {
+      "instruction": "EOF()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/EOF()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/io.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/experiments/application-basic-eof.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/application-basic-input-file.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: Disk BASIC PAL и приложение совпали для пустого и однобайтового файла, повторного EOF, маркера 0x1A и ERR59 закрытого канала.",
+      "notes": "Другие устройства, режимы, чтение INPUT$ после EOF и крайние случаи не исчерпаны. #3826."
+    },
+    {
+      "instruction": "EQV",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Logical Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/EQV",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-logical-webmsx-check.mjs",
+        "tests/experiments/application-basic-bitwise.test.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично проверено по WebMSX: общие 10 случаев",
+      "notes": "NOT: 6 случаев значений и ошибок; EQV/IMP: 4 случая, включая приоритеты, совпали с ROM. Крайние округления и все сочетания не исчерпаны."
+    },
+    {
+      "instruction": "ERASE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/ERASE",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-erase-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован: PAL после ERASE и повторного DIM даёт ноль; ERASE несуществующего массива — ERR=5.",
+      "notes": "Нет свободного однобайтового токена; требуется безопасное расширение токенизации и реализация освобождения массивов, строк и сдвига памяти. Первичный проход: Удаление массива; сдвиг данных и сложные случаи не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "ERL",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Error Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/ERL",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-error-trap-webmsx-check.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: ERROR 5 и RESUME NEXT",
+      "notes": "Сценарий ERROR 5: ERR=5, ERL=20 и RESUME NEXT совпали с ROM. Другие номера, ошибки и формы возобновления проверены не полностью."
+    },
+    {
+      "instruction": "ERR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Error Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/ERR",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-error-trap-webmsx-check.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: ERROR 5 и RESUME NEXT",
+      "notes": "Сценарий ERROR 5: ERR=5, ERL=20 и RESUME NEXT совпали с ROM. Другие номера, ошибки и формы возобновления проверены не полностью."
+    },
+    {
+      "instruction": "ERROR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Error Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/ERROR",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-error-trap-webmsx-check.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: ERROR 5 и RESUME NEXT",
+      "notes": "Сценарий ERROR 5: ERR=5, ERL=20 и RESUME NEXT совпали с ROM. Другие номера, ошибки и формы возобновления проверены не полностью."
+    },
+    {
+      "instruction": "EXP()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/EXP()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-exp-webmsx-check.mjs",
+        "tests/oracle/application-basic-exp-bounds-webmsx-check.mjs",
+        "tests/experiments/application-basic-exp-bounds.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: значения, ошибки и измеренные границы",
+      "notes": "OV для ≥145.5 и ≤−150 после исправления совпадает с измеренными примерами; 145 и −147 проходят. Интервалы 145…145.5 и −150…−147 не проверены; точность приближённая."
+    },
+    {
+      "instruction": "FIX()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/FIX()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-fix-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL ROM отбрасывает дробную часть ±1.9 и 32768.9; приложение даёт иные результаты. Исправление зависит от расширения схемы занятых токенов. Первичный проход: Первичный обработчик; диапазоны не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "FN",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/FN",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-expr.test.mjs",
+        "tests/experiments/port6502-mathfn.test.mjs",
+        "tests/experiments/port6502-stringfn.test.mjs",
+        "tests/experiments/port6502-deffn.test.mjs",
+        "tests/experiments/application-basic-deffn-multiple.test.mjs",
+        "tests/oracle/application-basic-deffn-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал на двух числовых параметрах, локальности X/Y и ошибке при неправильном числе аргументов (ERR=2); существующий набор проверок пройден.",
+      "notes": "Строковые и пустые параметры, разные типы, вложенность и прочие ошибки не проверены; полная совместимость не подтверждена."
+    },
+    {
+      "instruction": "FOR...NEXT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Call/Return, Jump and Loop"
+      ],
+      "description_url": "https://www.msx.org/wiki/FOR...NEXT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/state.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-locate.test.mjs",
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/experiments/application-basic-eof.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-array-boundaries.test.mjs",
+        "tests/experiments/application-basic-russian.test.mjs",
+        "tests/oracle/application-basic-for-next-webmsx-check.mjs",
+        "tests/oracle/application-basic-for-nested-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для шагов +2/−2, входа цикла с началом за пределом, вложенных FOR и NEXT J,I, ошибки NEXT без FOR (ERR=1).",
+      "notes": "STEP 0, дробные границы и остальные ошибки не сверены."
+    },
+    {
+      "instruction": "FRE()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Debugging"
+      ],
+      "description_url": "https://www.msx.org/wiki/FRE()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-fre-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "проверено: существенное несовпадение, строковая память не отделена",
+      "notes": "PAL FRE(0)=28728, FRE(\"\")=200; приложение выдало 38315 для обоих. Общий объём зависит от среды; разделение памяти связано с CLEAR #3812."
+    },
+    {
+      "instruction": "GOSUB",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Call/Return, Jump and Loop"
+      ],
+      "description_url": "https://www.msx.org/wiki/GOSUB",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/errors.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-flow-data.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/basic-6502-stmt.test.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/oracle/application-basic-gosub-webmsx-check.mjs",
+        "tests/oracle/application-basic-return-line-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для вложенных GOSUB, возврата к следующему оператору, RETURN с номером и RETURN без GOSUB (ERR=3).",
+      "notes": "Переполнение стека и взаимодействие с событиями не сверены."
+    },
+    {
+      "instruction": "GOTO",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Call/Return, Jump and Loop"
+      ],
+      "description_url": "https://www.msx.org/wiki/GOTO",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/port6502-repl.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/application-basic-graphics-pacing.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/application-basic-undefined-line.test.mjs",
+        "tests/oracle/application-basic-goto-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для GOTO, GO TO и ошибки отсутствующей строки ERR=8.",
+      "notes": "Краевые номера строк и взаимодействие с событиями не сверены."
+    },
+    {
+      "instruction": "HEX$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/HEX$()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-radix.test.mjs",
+        "tests/oracle/application-basic-radix-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для HEX$(255), HEX$(-1), OCT$(8), BIN$(5), дробного HEX$(1.9) и ошибки 65536 (ERR=6).",
+      "notes": "Отрицательные границы и прочие дробные значения, ошибки типов, другие модели не сверены."
+    },
+    {
+      "instruction": "IF...GOTO...ELSE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/IF...GOTO...ELSE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-flow-data.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/basic-6502-list.test.mjs",
+        "tests/experiments/application-basic-graphics-pacing.test.mjs",
+        "tests/experiments/application-basic-inkey.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-if-goto-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для истинного GOTO и ложной ветви ELSE с продолжением программы.",
+      "notes": "Вложенные IF, отсутствующие строки и сложные условия не сверены."
+    },
+    {
+      "instruction": "IF...THEN...ELSE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/IF...THEN...ELSE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-flow-data.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/basic-6502-list.test.mjs",
+        "tests/experiments/application-basic-graphics-pacing.test.mjs",
+        "tests/experiments/application-basic-inkey.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-if-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для истинной и ложной ветвей с несколькими операторами.",
+      "notes": "Вложенные IF, переходы по номерам и выражения с побочными эффектами не сверены."
+    },
+    {
+      "instruction": "IMP",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Logical Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/IMP",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-logical-webmsx-check.mjs",
+        "tests/experiments/application-basic-bitwise.test.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично проверено по WebMSX: общие 10 случаев",
+      "notes": "NOT: 6 случаев значений и ошибок; EQV/IMP: 4 случая, включая приоритеты, совпали с ROM. Крайние округления и все сочетания не исчерпаны."
+    },
+    {
+      "instruction": "INKEY$",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/INKEY$",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/io.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-inkey-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по экрану WebMSX: пустой буфер",
+      "notes": "Пустой буфер выдаёт пустую строку как ROM. Реальное нажатие, раскладка и спецклавиши не проверены."
+    },
+    {
+      "instruction": "INP()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Input/Output Bus"
+      ],
+      "description_url": "https://www.msx.org/wiki/INP()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-inp-webmsx-check.mjs",
+        "tests/oracle/application-basic-out-inp-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован портовый контракт. PAL выполнил OUT 170,7 и INP(170)=7 на PPI в изолированном тесте.",
+      "notes": "Нужна модель портов/устройств и безопасное расширение токенизации; прочие порты и ошибки не сверены. Первичный проход: Через интерфейс портов хоста; PPI и границы не реализованы полностью. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "INPUT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage",
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/INPUT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/io.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-input-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: число и строка одной строкой",
+      "notes": "INPUT A,B$ с вводом 12,ABC совпал с PAL: число 12, длина строки 3, первый символ 65. Другие формы и ошибки ввода не проверены."
+    },
+    {
+      "instruction": "INPUT$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage",
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/INPUT$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/oracle/application-basic-input-key-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX PAL подтвердил, что INPUT$(1) ждёт клавишу и возвращает A; в нашей реализации форма без канала отсутствует.",
+      "notes": "Файловая форма существует; чтение с клавиатуры требует сохранения состояния выражения при ожидании ввода. Проверка файлов с ROM не проведена."
+    },
+    {
+      "instruction": "INSTR()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "String Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/INSTR()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/msx-string-functions.test.mjs",
+        "tests/experiments/application-basic-instr-string.test.mjs",
+        "tests/oracle/application-basic-instr-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для обеих форм поиска, пустого шаблона и позиции за концом строки: [2,4,1,0].",
+      "notes": "Остались старт 0/отрицательные/256, дробные значения, пустой источник и ошибки типов; полная совместимость не подтверждена."
+    },
+    {
+      "instruction": "INT()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/INT()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-int-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для INT(-1.9)=-2, INT(-0.1)=-1, INT(1.9)=1, INT(0)=0.",
+      "notes": "Большие значения, точность и ошибки типов не сверены; FIX отдельно не реализован."
+    },
+    {
+      "instruction": "INTERVAL",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Clock & Timing"
+      ],
+      "description_url": "https://www.msx.org/wiki/INTERVAL",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-interval.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-interval.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: ON/OFF/STOP, сигнал события и таймер кадров проверены профильными тестами; PAL подтвердил выбранные режимы.",
+      "notes": "Полное совпадение фазы, дробные значения, NTSC и длительные остановки вкладки не проверены. #3744."
+    },
+    {
+      "instruction": "KEY",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/KEY",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/init.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-text-names-webmsx-check.mjs",
+        "tests/oracle/application-basic-key-visibility-screen-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX PAL KEY ON/OFF с последующим PRINT совпал по VRAM и координатам; ранняя разница перевода строки — артефакт BIOS-заглушки.",
+      "notes": "Физические F-клавиши и текстовые назначения не подключены; прочие границы событий не исчерпаны."
+    },
+    {
+      "instruction": "KEY()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/KEY()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/init.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-text-names-webmsx-check.mjs",
+        "tests/oracle/application-basic-key-event-webmsx-check.mjs",
+        "tests/oracle/application-basic-key-visibility-screen-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX PAL подтверждены регистрация ON KEY GOSUB, пропуск адреса ,100 и ряд KEY(n) ON/OFF/STOP; 13 профильных тестов событий пройдены.",
+      "notes": "Физические F-клавиши и текстовые назначения не подключены; прочие границы событий не исчерпаны."
+    },
+    {
+      "instruction": "LEFT$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "String Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/LEFT$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-left-right-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для двухсимвольных LEFT$/RIGHT$, нулевой длины и длины более исходной.",
+      "notes": "Отрицательные и дробные значения, 255/256, ошибки типов и пустая исходная строка не сверены."
+    },
+    {
+      "instruction": "LEN()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "String Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/LEN()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stringfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-stringfn.test.mjs",
+        "tests/oracle/application-basic-len-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для пустой строки, ABC, CHR$(0) и ошибки числового типа ERR=13.",
+      "notes": "Длины 255 и ошибки нехватки строковой памяти, строки разных кодировок не сверены."
+    },
+    {
+      "instruction": "LET",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/LET",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-io.test.mjs",
+        "tests/experiments/port6502-expr.test.mjs",
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/port6502-errors.test.mjs",
+        "tests/experiments/port6502-stringfn.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/oracle/application-basic-let-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для явного/неявного LET, числовой/строковой переменной, элемента массива и ошибки типа ERR=13.",
+      "notes": "Явные типы !/#, границы чисел и распределение строковой памяти не сверены."
+    },
+    {
+      "instruction": "LINE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/LINE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-line.mjs",
+        "src/experiments/application-basic/port6502/msx-graphics.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-line.test.mjs",
+        "tests/oracle/application-basic-line-webmsx-check.mjs"
+      ],
+      "static_status": "обнаружена реализация; см. ограничения и проверки",
+      "behavior_audit": "выборочно проверено с MSX1 PAL/WebMSX: четыре формы SCREEN 2",
+      "notes": "Линия, B, BF и STEP: четыре случая совпали по VRAM pattern/color и конечному курсору. Все наклоны, clipping, цвета, границы и остальные режимы не исчерпаны; не заявлять полного соответствия."
+    },
+    {
+      "instruction": "LINE INPUT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage",
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/LINE_INPUT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/io.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-line-input-key-webmsx-check.mjs",
+        "tests/experiments/application-basic-line-input-key.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: одна строка клавиатуры",
+      "notes": "Ввод ` A,B ` совпал с PAL: начальный пробел и запятая сохранены, конечный пробел удалён; профиль 7/7. Подсказка, 240/255 символов, интерактивная оболочка и файловые варианты не проверены этим oracle."
+    },
+    {
+      "instruction": "LIST",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/LIST",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/list.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-list-screen-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по экрану WebMSX: LIST 20-30",
+      "notes": "Вывод диапазона строк 20 и 30 совпал по содержимому; отличаются пробелы окружения/CRLF. Синтетический oracle застрял в BIOS и не свидетельствует о дефекте LIST; остальные формы не проверены."
+    },
+    {
+      "instruction": "LLIST",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Printer"
+      ],
+      "description_url": "https://www.msx.org/wiki/LLIST",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-llist-diagnostic.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "локально проверено: не реализовано",
+      "notes": "LLIST 20–30 выдаёт SN, виртуальный принтер пуст. По руководству печатает диапазон программы; PAL принтер не проверен. Первичный проход: Вывод программы и диапазонов на принтер; края не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "LOAD",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/LOAD",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/oracle/application-basic-load-webmsx-check.mjs",
+        "tests/experiments/application-basic-load-test.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX PAL Disk BASIC и приложение отдельно выполнили прямой LOAD ASCII-файла, затем RUN, с одинаковыми результатами.",
+      "notes": "Загрузка из программы, бинарный формат, режимы и ошибки файлов/состояние памяти не сверены с ROM."
+    },
+    {
+      "instruction": "LOCATE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/LOCATE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-locate.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-screen.test.mjs",
+        "tests/oracle/application-basic-locate-check.mjs",
+        "tests/oracle/application-basic-text-names-webmsx-check.mjs",
+        "tests/oracle/application-basic-locate-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал при LOCATE 3,5 в SCREEN 0 и LOCATE 7,9 в SCREEN 1 по POS/CSRLIN.",
+      "notes": "Границы, пропущенные аргументы, WIDTH 80, курсор и ошибки не сверены."
+    },
+    {
+      "instruction": "LOG()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/LOG()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-log-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: 8 случаев, результат приближённый",
+      "notes": "6 из 8 совпали точно; для LOG(2) и LOG(0.5) отличаются последние цифры. По согласованию последние знаки не корректируются; диапазоны не исчерпаны."
+    },
+    {
+      "instruction": "LPOS()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Printer"
+      ],
+      "description_url": "https://www.msx.org/wiki/LPOS()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL: LPTPOS 37/200 читается через LPOS с аргументами 0, 1, −123; строковый аргумент также принят. Приложение выдаёт SN.",
+      "notes": "#3776: требуется токенизация и связь с позицией виртуального принтера; печать на реальном принтере не проверена. tests/oracle/application-basic-lpos-webmsx-check.mjs. Первичный проход: Позиция виртуального принтера; границы не сверены. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "LPRINT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Printer"
+      ],
+      "description_url": "https://www.msx.org/wiki/LPRINT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/io.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-printer.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: 5 локальных тестов виртуального принтера прошли. PAL BIOS-hook вывел 80 A, B, CR, LF, но зонд не завершился.",
+      "notes": "Эталонное поведение ширины и причина отсутствия маркера не подтверждены; полного сравнения нет. #3776."
+    },
+    {
+      "instruction": "MAXFILES",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/MAXFILES",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-maxfiles-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован. PAL Disk BASIC после MAXFILES=2 сбросил переменную и открыл синтетический файл по каналу 2.",
+      "notes": "Нужны расширенная токенизация, управление лимитом каналов и корректная очистка; границы и ошибки не сверены. Первичный проход: Лимит каналов и очистка; границы не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "MERGE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/MERGE",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-merge-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "Не реализован. PAL Disk BASIC слил синтетическую строку 20 с имеющимися строками 10 и 30 и выполнил обе записи.",
+      "notes": "Нужны безопасная расширенная токенизация и слияние ASCII-строк с заменой одинаковых номеров; ошибки и бинарные форматы отдельно не сверены. Первичный проход: Текстовые файлы, включая byte-массив; ошибки и границы не сверены. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "MID$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "String Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/MID$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/msx-mid-assignment.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-mid-assign.test.mjs",
+        "tests/oracle/application-basic-mid-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал при чтении с явной/опущенной длиной и присваивании двух символов.",
+      "notes": "Позиции 0 и за концом, длина 0/255, короткая замена и ошибки типов не сверены."
+    },
+    {
+      "instruction": "MOD",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Arithmetic Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/MOD",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-mod.test.mjs",
+        "tests/oracle/application-basic-mod-webmsx-check.mjs"
+      ],
+      "static_status": "реализован",
+      "behavior_audit": "базовые и граничные случаи сравнены с MSX1 PAL ROM",
+      "notes": "Проверены знаки, дроби, приоритет, пределы, деление на ноль, ERR и RESUME; полный перебор значений не проводился. OpenProject #3849."
+    },
+    {
+      "instruction": "MOTOR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/MOTOR",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-motor-diagnostic.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "локально проверено: не реализовано",
+      "notes": "MOTOR ON локально выдаёт SN; обработчик не найден. PAL и кассетное устройство не запускались. Первичный проход: Только вызовы управления явного кассетного host; реальный тракт не подключён. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "NEW",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/NEW",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/state.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-new-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: очистка программы и переменной",
+      "notes": "После RUN и NEW переменная A равна 0 как в ROM, приложение также удалило программу. Прочие формы и состояние файлов не проверены."
+    },
+    {
+      "instruction": "NOT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions",
+        "Logical Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/NOT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-logical-webmsx-check.mjs",
+        "tests/experiments/application-basic-bitwise.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: общие 10 случаев",
+      "notes": "NOT: 6 случаев значений и ошибок; EQV/IMP: 4 случая, включая приоритеты, совпали с ROM. Крайние округления и все сочетания не исчерпаны."
+    },
+    {
+      "instruction": "OCT$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/OCT$()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-radix.test.mjs",
+        "tests/oracle/application-basic-radix-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для HEX$(255), HEX$(-1), OCT$(8), BIN$(5), дробного HEX$(1.9) и ошибки 65536 (ERR=6).",
+      "notes": "Отрицательные границы и прочие дробные значения, ошибки типов, другие модели не сверены."
+    },
+    {
+      "instruction": "ON ERROR GOTO",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Error Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/ON_ERROR_GOTO",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-error-trap-webmsx-check.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: ERROR 5 и RESUME NEXT",
+      "notes": "Сценарий ERROR 5: ERR=5, ERL=20 и RESUME NEXT совпали с ROM. Другие номера, ошибки и формы возобновления проверены не полностью."
+    },
+    {
+      "instruction": "ON INTERVAL GOSUB",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Clock & Timing"
+      ],
+      "description_url": "https://www.msx.org/wiki/ON_INTERVAL_GOSUB",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-interval-webmsx-check.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: синтаксис, позитивные интервалы, выбранные границы и обработчик проверены; PAL дал ERR 5 для 0 и ERR 6 для 65536.",
+      "notes": "Пограничные отрицательные/дробные значения, фазы и NTSC не исчерпаны. #3744."
+    },
+    {
+      "instruction": "ON KEY GOSUB",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/ON_KEY_GOSUB",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/init.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-text-names-webmsx-check.mjs",
+        "tests/oracle/application-basic-key-event-webmsx-check.mjs",
+        "tests/oracle/application-basic-key-visibility-screen-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX PAL подтверждены регистрация ON KEY GOSUB, пропуск адреса ,100 и ряд KEY(n) ON/OFF/STOP; 13 профильных тестов событий пройдены.",
+      "notes": "Физические F-клавиши и текстовые назначения не подключены; прочие границы событий не исчерпаны."
+    },
+    {
+      "instruction": "ON SPRITE GOSUB",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Sprites"
+      ],
+      "description_url": "https://www.msx.org/wiki/ON_SPRITE_GOSUB",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-screen2-init.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/application-basic-sprite-oracle.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/oracle/application-basic-vdp-frame-status-check.mjs",
+        "tests/oracle/application-basic-sprite-modes-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал при регистрации ON SPRITE GOSUB и переключении SPRITE ON/STOP/OFF без коллизии.",
+      "notes": "Фактическое столкновение, отложенное событие, приоритеты и взаимодействие с экранной развёрткой не сверены."
+    },
+    {
+      "instruction": "ON STOP GOSUB",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/ON_STOP_GOSUB",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-input-file.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/experiments/application-basic-stop-key.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: 36 профильных тестов событий прошли, браузерное распознавание Ctrl+Escape/Ctrl+Pause добавлено; фактический ввод и ROM не сверены.",
+      "notes": "Физический ввод, поведение OFF и порядок событий относительно WebMSX открыты."
+    },
+    {
+      "instruction": "ON STRIG GOSUB",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/ON_STRIG_GOSUB",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/oracle/application-basic-input-ui-check.mjs",
+        "tests/oracle/application-basic-strig-event-check.mjs",
+        "tests/oracle/application-basic-strig-check.mjs",
+        "tests/oracle/application-basic-strig-modes-webmsx-check.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для регистрации ON STRIG GOSUB и переключения STRIG(0) ON/STOP/OFF без нажатия.",
+      "notes": "Физическое нажатие в сравнительном сценарии, очередь отложенного события и приоритеты не сверены."
+    },
+    {
+      "instruction": "ON...GOSUB",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/ON...GOSUB",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: 7 случаев списка ON GOTO/GOSUB с пропусками проверены на PAL ROM.",
+      "notes": "Отдельная полнота ON GOSUB, все выражения и границы не проверены. #3465."
+    },
+    {
+      "instruction": "ON...GOTO",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conditions"
+      ],
+      "description_url": "https://www.msx.org/wiki/ON...GOTO",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: 7 случаев списка с пропусками проверены на PAL ROM.",
+      "notes": "Не проверены все выражения, границы и списки переходов. #3465."
+    },
+    {
+      "instruction": "OPEN",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage",
+        "Display",
+        "Keyboard and/or Controllers",
+        "Printer"
+      ],
+      "description_url": "https://www.msx.org/wiki/OPEN",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/experiments/application-basic-eof.test.mjs",
+        "tests/experiments/application-basic-charset.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/basic-6502-stmt.test.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/oracle/application-basic-open-webmsx-check.mjs",
+        "tests/experiments/application-basic-open-error.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для OPEN GRP без FOR и ошибки повторного открытия канала ERR=54.",
+      "notes": "Файловые режимы и ошибки доступа с ROM, отсутствие файла, лимит каналов, бинарные форматы не сверены."
+    },
+    {
+      "instruction": "OR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Logical Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/OR",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-bitwise-webmsx-check.mjs",
+        "tests/experiments/application-basic-bitwise.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: общие 11 случаев",
+      "notes": "Проверены знаки, дробь, граница, приоритеты, несовместимый тип и XOR; все 11 примеров совпали. Крайние округления и остальные комбинации не исчерпаны."
+    },
+    {
+      "instruction": "OUT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Input/Output Bus"
+      ],
+      "description_url": "https://www.msx.org/wiki/OUT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/init.mjs",
+        "src/experiments/application-basic/port6502/errors.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-mathfn.test.mjs",
+        "tests/experiments/port6502-init.test.mjs",
+        "tests/experiments/port6502-errors.test.mjs",
+        "tests/experiments/port6502-repl.test.mjs",
+        "tests/experiments/port6502-boot.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs",
+        "tests/oracle/application-basic-out-inp-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не реализован портовый контракт. PAL выполнил OUT 170,7 и INP(170)=7 на PPI в изолированном тесте.",
+      "notes": "Нужна модель портов/устройств и безопасное расширение токенизации; прочие порты и ошибки не сверены."
+    },
+    {
+      "instruction": "PAD()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/PAD()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-pad-webmsx-check.mjs",
+        "tests/oracle/application-basic-pad-missing-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "Совпадение PAD(0)/PAD(4)=0 ложное: приложение считает PAD массивом; PAL отклоняет PAD(0)=9 (SN), приложение печатает 9. PAD(255): PAL FC, приложение BS. Нужны устройства и токенизация."
+    },
+    {
+      "instruction": "PAINT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/PAINT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-paint.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-paint-compare-webmsx-check.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: 4 сценария SCREEN 2 совпали с PAL ROM по VRAM и координатам; 6 профильных тестов PAINT/LINE.",
+      "notes": "Только SCREEN 2; нестандартные базы VDP, другие цвета, границы и сложные области не исчерпаны. #3852."
+    },
+    {
+      "instruction": "PDL()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/PDL()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-pdl-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "Без устройств PAL PDL(1)/PDL(2)=255/255, приложение 0/0; PDL не найден в обработчиках, вероятно распознаётся как массив. Нужны токенизация и модель устройств."
+    },
+    {
+      "instruction": "PEEK()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "RAM Access"
+      ],
+      "description_url": "https://www.msx.org/wiki/PEEK()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/io.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-mathfn.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/oracle/application-basic-sprite-event-webmsx-check.mjs",
+        "tests/oracle/application-basic-peek-poke-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для записи/чтения RAM байтов 0/255 и ошибок значений -1/256 (ERR=5).",
+      "notes": "Слоты и отображение памяти, отрицательные адреса, области ROM и дробные значения не сверены."
+    },
+    {
+      "instruction": "PLAY",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Sound and Music"
+      ],
+      "description_url": "https://www.msx.org/wiki/PLAY",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-music.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Статическая сверка документации и исходников; запуск/генерация звука и совместимость аудио не проверялись.",
+      "notes": "Подробности docs/research/application-basic-audio-static-audit.md; PLAY() как функция статуса не найдена, PSG и тайминг требуют отдельной проверки."
+    },
+    {
+      "instruction": "PLAY()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Sound and Music"
+      ],
+      "description_url": "https://www.msx.org/wiki/PLAY()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-music.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Статическая сверка документации и исходников; запуск/генерация звука и совместимость аудио не проверялись.",
+      "notes": "Подробности docs/research/application-basic-audio-static-audit.md; PLAY() как функция статуса не найдена, PSG и тайминг требуют отдельной проверки."
+    },
+    {
+      "instruction": "POINT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/POINT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-number-format.mjs",
+        "src/experiments/application-basic/port6502/c-number.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-point.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: цвет и фон SCREEN 2, STEP и выход за экран сравнены с PAL ROM.",
+      "notes": "SCREEN 0 в ROM возвращает цвет, а здесь пока ошибка; нестандартные базы VDP и дополнительные границы не сверены. #3853."
+    },
+    {
+      "instruction": "POKE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "RAM Access"
+      ],
+      "description_url": "https://www.msx.org/wiki/POKE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/basic-6502-stmt.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/oracle/application-basic-beep-webmsx-check.mjs",
+        "tests/oracle/application-basic-vdp-frame-status-check.mjs",
+        "tests/oracle/application-basic-vdp-status-webmsx-check.mjs",
+        "tests/oracle/application-basic-sprite-event-webmsx-check.mjs",
+        "tests/oracle/application-basic-peek-poke-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для записи/чтения RAM байтов 0/255 и ошибок значений -1/256 (ERR=5).",
+      "notes": "Слоты и отображение памяти, отрицательные адреса, области ROM и дробные значения не сверены."
+    },
+    {
+      "instruction": "POS()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/POS()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-pos-webmsx-check.mjs",
+        "tests/experiments/application-basic-pos.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: 6 случаев",
+      "notes": "Проверены числовые и строковый аргументы и отсутствие аргумента, все 6 совпали с ROM. Динамика курсора после PRINT/LOCATE и оставшиеся формы не проверены."
+    },
+    {
+      "instruction": "PRESET",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/PRESET",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-pset.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-pset-webmsx-check.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: 7 вариантов общей записи точки SCREEN 2 сравнены с PAL ROM по VRAM.",
+      "notes": "Все формы PRESET, режимы, ошибки и нестандартные базы VDP не исчерпаны. #3741."
+    },
+    {
+      "instruction": "PRINT or ?",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage",
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/PRINT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-input-string.test.mjs",
+        "tests/experiments/application-basic-eof.test.mjs",
+        "tests/experiments/application-basic-mid-assign.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-array-boundaries.test.mjs",
+        "tests/experiments/application-basic-instr-string.test.mjs",
+        "tests/oracle/application-basic-print-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для строк с ; и перевода строки по VRAM и координатам.",
+      "notes": "Формат чисел, зоны запятой, PRINT USING, управляющие коды, ? и другие экраны не сверены этим зондом."
+    },
+    {
+      "instruction": "PSET",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/PSET",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-pset.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-pset-webmsx-check.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: 7 вариантов записи точки SCREEN 2 сравнены с PAL ROM по VRAM.",
+      "notes": "Режимы, ошибки, координаты и нестандартные базы VDP не исчерпаны. #3741."
+    },
+    {
+      "instruction": "PUT SPRITE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Sprites"
+      ],
+      "description_url": "https://www.msx.org/wiki/PUT_SPRITE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/oracle/application-basic-vdp-frame-status-check.mjs",
+        "tests/oracle/application-basic-sprite-event-webmsx-check.mjs",
+        "tests/oracle/application-basic-put-sprite-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для PUT SPRITE 0,(10,20),6,1 по четырём байтам таблицы атрибутов в SCREEN 2.",
+      "notes": "Отрицательные и граничные координаты, размеры спрайтов, пропущенные аргументы, столкновения и визуальный вывод не сверены этим зондом."
+    },
+    {
+      "instruction": "READ",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/READ",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/errors.mjs",
+        "src/experiments/application-basic/port6502/io.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-io.test.mjs",
+        "tests/experiments/port6502-stringfn.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-text-patterns.test.mjs",
+        "tests/experiments/application-basic-charset.test.mjs",
+        "tests/experiments/application-basic-screen2-init.test.mjs",
+        "tests/experiments/application-basic-flow-data.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/oracle/application-basic-restore-webmsx-check.mjs",
+        "tests/oracle/application-basic-data-read-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для чтения чисел, строк с пробелами и запятыми, а также ошибки исчерпания DATA (ERR=4).",
+      "notes": "Пустые поля, некорректные типы и другие краевые случаи не сверены."
+    },
+    {
+      "instruction": "REM or '",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/REM",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-flow-data.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/basic-6502-stmt.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/experiments/basic-6502-tables.test.mjs",
+        "tests/oracle/application-basic-flow-webmsx-check.mjs",
+        "tests/oracle/application-basic-rem-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для REM/апострофа после оператора, двоеточия внутри комментария и апострофа в строке.",
+      "notes": "Комментарий после вложенных IF, длинные строки и редактирование/сохранение программы не сверены."
+    },
+    {
+      "instruction": "RENUM",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/RENUM",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-renum-screen-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL RENUM 100,10,10 перенумеровывает строки 10–40 в 100–130 и меняет цель GOTO; приложение выдаёт SN. Требуются расширение токенизации и обработка ссылок."
+    },
+    {
+      "instruction": "RESTORE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/RESTORE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-flow-data.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/basic-6502-stmt.test.mjs",
+        "tests/experiments/application-basic-undefined-line.test.mjs",
+        "tests/oracle/application-basic-compatibility-check.mjs",
+        "tests/oracle/application-basic-graphics-errors-ui-check.mjs",
+        "tests/oracle/application-basic-flow-webmsx-check.mjs",
+        "tests/oracle/application-basic-data-error-check.mjs",
+        "tests/oracle/application-basic-restore-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал при чтении двух чисел и RESTORE в начало и по номеру строки.",
+      "notes": "Строковые данные, пустые поля, исчерпание DATA и пропущенные номера строк не сверены."
+    },
+    {
+      "instruction": "RESUME",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Error Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/RESUME",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-error-trap-webmsx-check.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs",
+        "tests/oracle/application-basic-resume-line-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для деления на ноль, ERR=11, ERL=20 и RESUME с номером строки.",
+      "notes": "Повтор операции через RESUME без номера, вложенные обработчики и ошибки отсутствующих строк не сверены."
+    },
+    {
+      "instruction": "RETURN",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Call/Return, Jump and Loop"
+      ],
+      "description_url": "https://www.msx.org/wiki/RETURN",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/crunch.mjs",
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/state.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/deffn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-expr.test.mjs",
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/port6502-mathfn.test.mjs",
+        "tests/experiments/port6502-repl.test.mjs",
+        "tests/experiments/application-basic-flow-data.test.mjs",
+        "tests/experiments/application-basic-files.test.mjs",
+        "tests/experiments/basic-6502-list.test.mjs",
+        "tests/experiments/application-basic-graphics-pacing.test.mjs",
+        "tests/oracle/application-basic-gosub-webmsx-check.mjs",
+        "tests/oracle/application-basic-return-line-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для вложенных GOSUB, возврата к следующему оператору, RETURN с номером и RETURN без GOSUB (ERR=3).",
+      "notes": "Переполнение стека и взаимодействие с событиями не сверены."
+    },
+    {
+      "instruction": "RIGHT$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "String Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/RIGHT$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-left-right-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для двухсимвольных LEFT$/RIGHT$, нулевой длины и длины более исходной.",
+      "notes": "Отрицательные и дробные значения, 255/256, ошибки типов и пустая исходная строка не сверены."
+    },
+    {
+      "instruction": "RND()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/RND()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-mathfn.test.mjs",
+        "tests/experiments/application-basic-sprite-oracle.test.mjs",
+        "tests/oracle/application-basic-screen2-webmsx-check.mjs",
+        "tests/oracle/application-basic-sprite-webmsx-check.mjs",
+        "tests/oracle/application-basic-rnd-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал по повтору seed -1, RND(0), диапазону и смене значения при RND(1).",
+      "notes": "Точная последовательность, прочие seed, распределение и сравнение числовой точности не сверены; используется иной генератор."
+    },
+    {
+      "instruction": "RUN",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage",
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/RUN",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-text-patterns.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-error-trap.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/basic-6502-stmt-runtime.test.mjs",
+        "tests/experiments/port6502-machine.test.mjs",
+        "tests/experiments/application-basic-undefined-line.test.mjs",
+        "tests/oracle/application-basic-run-line-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для RUN с номером строки и сброса числовой переменной; отдельный сценарий загрузки ASCII проверен без ROM.",
+      "notes": "Файловый RUN с ROM, опция ,R, токенизированный файл, порядок очистки и состояние при ошибке не сверены."
+    },
+    {
+      "instruction": "SAVE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/SAVE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/storage.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-save-ascii-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично исследовано: PAL oracle не завершился",
+      "notes": "Поддержка текстового сохранения реализована в приложении; три попытки PAL Disk BASIC oracle не завершились. Совместимость ASCII и других форм не подтверждена, #3884 открыта."
+    },
+    {
+      "instruction": "SCREEN",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/SCREEN",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/io.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-screen-mode-webmsx-check.mjs",
+        "tests/experiments/application-basic-screen-mode-memory.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: режимы 0/1/2 и SCRMOD",
+      "notes": "SCREEN 0/1/2 обновляет SCRMOD как в PAL ROM; профиль 26/26. Обратная запись POKE→SCREEN и другие параметры не проверены."
+    },
+    {
+      "instruction": "SGN()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/SGN()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-mathfn.test.mjs",
+        "tests/oracle/application-basic-sign-abs-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для SGN(-3/0/3), ABS(-8) и ошибки типа ABS(\"x\") ERR=13.",
+      "notes": "Дробные и предельные значения, переполнение и прочие ошибки не сверены."
+    },
+    {
+      "instruction": "SIN()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Trigonometric Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/SIN()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-trig-observation-check.mjs",
+        "tests/oracle/application-basic-compatibility-check.mjs",
+        "tests/oracle/application-basic-sin-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для SIN(0), знаков и приблизительных диапазонов SIN(±1), максимума около π/2.",
+      "notes": "Точные последние знаки, большие аргументы и ошибки типов не сверены; используется Math.sin."
+    },
+    {
+      "instruction": "SOUND",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Sound and Music"
+      ],
+      "description_url": "https://www.msx.org/wiki/SOUND",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/msx-sound.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sound-registers.test.mjs",
+        "tests/oracle/application-basic-sound-webmsx-check.mjs"
+      ],
+      "static_status": "обнаружена реализация; см. ограничения и проверки",
+      "behavior_audit": "выборочно проверено с MSX1 PAL/WebMSX: 17 случаев записи регистров",
+      "notes": "Регистры совпали в 17 проверенных случаях; генерируемый звук и слышимый вывод от SOUND не подтверждены и не реализованы в этом объёме."
+    },
+    {
+      "instruction": "SPACE$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "String Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/SPACE$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/msx-string-functions.test.mjs",
+        "tests/experiments/application-basic-space.test.mjs",
+        "tests/oracle/application-basic-space-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для SPACE$(0), SPACE$(3), кода 32 и отрицательного аргумента (ERR=5); 4 профильные и 598 общих тестов пройдены.",
+      "notes": "Значение 255, дробные значения, 256 и ошибки нехватки строковой памяти с ROM не сверены."
+    },
+    {
+      "instruction": "SPC()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/SPC()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-spc-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: 8 случаев",
+      "notes": "8 случаев вывода, границ и ошибок совпали с ROM; режимы LPRINT/PRINT# и все сочетания ещё не проверены."
+    },
+    {
+      "instruction": "SPRITE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Sprites"
+      ],
+      "description_url": "https://www.msx.org/wiki/SPRITE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-screen2-init.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/experiments/application-basic-sprite-oracle.test.mjs",
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/oracle/application-basic-vdp-frame-status-check.mjs",
+        "tests/oracle/application-basic-sprite-modes-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал при регистрации ON SPRITE GOSUB и переключении SPRITE ON/STOP/OFF без коллизии.",
+      "notes": "Фактическое столкновение, отложенное событие, приоритеты и взаимодействие с экранной развёрткой не сверены."
+    },
+    {
+      "instruction": "SPRITE$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Sprites"
+      ],
+      "description_url": "https://www.msx.org/wiki/SPRITE$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-string.test.mjs",
+        "tests/oracle/application-basic-sprite-string-webmsx-check.mjs"
+      ],
+      "static_status": "обнаружена реализация; см. ограничения и проверки",
+      "behavior_audit": "выборочно проверено с MSX1 PAL/WebMSX",
+      "notes": "Запись/чтение 8 и 32 байт и дополнение короткой строки сверены с WebMSX; SCREEN 1 R6=7 подтверждён. Отображение спрайтов в SCREEN 1 и 16×16 для него не подтверждены; длинные строки и крайние случаи проверены не полностью."
+    },
+    {
+      "instruction": "SQR()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Mathematical Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/SQR()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-sqr-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: 8 случаев, результат приближённый",
+      "notes": "7 из 8 случаев совпали; SQR(2) отличается последним разрядом. По согласованию последние знаки не корректируются; диапазоны не исчерпаны."
+    },
+    {
+      "instruction": "STICK()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/STICK()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-stick.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: нейтральные контроллеры 0–2 и ошибки для −1/3 сверены с PAL ROM; направления 0–8 проверены на программном источнике.",
+      "notes": "Браузерные стрелки реализованы для STICK(0); физические джойстики, противоположные направления и браузерный UI не проверены. #3861."
+    },
+    {
+      "instruction": "STOP",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Programming"
+      ],
+      "description_url": "https://www.msx.org/wiki/STOP",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-cont-webmsx-check.mjs",
+        "tests/experiments/application-basic-cont.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по экрану WebMSX: STOP и CONT",
+      "notes": "STOP затем CONT продолжает с AFTER; исправлено слипание вывода, 13 профильных тестов прошли. Приглашение Ok/CONT, регистр и лишняя пустая строка отличаются; другие варианты не исчерпаны."
+    },
+    {
+      "instruction": "STR$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/STR$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-str-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для STR$(0), STR$(12), STR$(-12), STR$(1.5), включая пробел перед неотрицательным.",
+      "notes": "Большие/малые значения, экспоненциальная форма, ошибки типов и ограничения точности не сверены."
+    },
+    {
+      "instruction": "STRIG()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Keyboard and/or Controllers"
+      ],
+      "description_url": "https://www.msx.org/wiki/STRIG()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/stmt.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/oracle/application-basic-input-ui-check.mjs",
+        "tests/oracle/application-basic-strig-event-check.mjs",
+        "tests/oracle/application-basic-strig-check.mjs",
+        "tests/oracle/application-basic-strig-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для ненажатых STRIG(0)/STRIG(1) и ошибки STRIG(5) ERR=5.",
+      "notes": "Физический ввод, нажатия, другие номера триггеров и взаимодействие с ON STRIG не сверены."
+    },
+    {
+      "instruction": "STRING$()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "String Handling"
+      ],
+      "description_url": "https://www.msx.org/wiki/STRING$()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-string-functions.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/msx-string-functions.test.mjs",
+        "tests/experiments/application-basic-instr-string.test.mjs",
+        "tests/experiments/application-basic-width.test.mjs",
+        "tests/experiments/application-basic-printer.test.mjs",
+        "tests/oracle/application-basic-string-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал на числовом и строковом символе и длине 0/4: [4,65,66,0].",
+      "notes": "Границы длины 255/256, пустой шаблон, дробные значения, ошибки типов и нехватки строковой памяти с ROM не сверены."
+    },
+    {
+      "instruction": "SWAP",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Variable Settings"
+      ],
+      "description_url": "https://www.msx.org/wiki/SWAP",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-flow-webmsx-check.mjs",
+        "tests/oracle/application-basic-language-check.mjs",
+        "tests/oracle/application-basic-swap-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал на обмене числовых и строковых переменных и ошибке несовпадающих типов ERR=13.",
+      "notes": "Массивы, одинаковые переменные и явные типы !/# не сверены; полная совместимость не подтверждена."
+    },
+    {
+      "instruction": "TAB()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/TAB()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-tab-screen-webmsx-check.mjs",
+        "tests/experiments/application-basic-tab.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по экрану WebMSX: 4 случая",
+      "notes": "Экран совпал с ROM для позиций перед, на и после курсора и дробного аргумента; исправлен прежний лишний перенос. Границы и LPRINT/PRINT# не проверены."
+    },
+    {
+      "instruction": "TAN()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Trigonometric Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/TAN()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/mathfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-tan-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: 8 случаев, результат приближённый",
+      "notes": "5 из 8 совпали точно; для 0.5 и ±100 отличаются последние цифры. По согласованию последние знаки не корректируются; области около полюсов не исследованы."
+    },
+    {
+      "instruction": "TIME",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Clock & Timing"
+      ],
+      "description_url": "https://www.msx.org/wiki/TIME",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/msx-music.mjs",
+        "src/experiments/application-basic/port6502/repl.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-time-webmsx-check.mjs",
+        "tests/experiments/application-basic-time.test.mjs"
+      ],
+      "static_status": "частично реализован",
+      "behavior_audit": "Частично: чтение и запись JIFFY, 16-битный цикл и выбранные целочисленные значения сверены с PAL; 17 тестов с INTERVAL/событиями.",
+      "notes": "Дроби и большие значения, пропущенные кадры и NTSC не исчерпаны. Виртуальное время сканера не измеряет скорость. #3877."
+    },
+    {
+      "instruction": "TROFF",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Debugging"
+      ],
+      "description_url": "https://www.msx.org/wiki/TROFF",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL SCREEN 0: после TRON выведены номера [20] и [30], TROFF отключил трассировку; приложение сообщает SN.",
+      "notes": "#3764 остаётся открытой: нужна реализация и повторное сравнение, токены требуют отдельного решения. tests/oracle/application-basic-tron-webmsx-check.mjs. Первичный проход: Первичный обработчик; функционально не проверен. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "TRON",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Debugging"
+      ],
+      "description_url": "https://www.msx.org/wiki/TRON",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "PAL SCREEN 0: после TRON выведены номера [20] и [30], TROFF отключил трассировку; приложение сообщает SN.",
+      "notes": "#3764 остаётся открытой: нужна реализация и повторное сравнение, токены требуют отдельного решения. tests/oracle/application-basic-tron-webmsx-check.mjs. Первичный проход: Первичный обработчик; функционально не проверен. Предыдущее статическое состояние: не реализован в прикладном интерпретаторе."
+    },
+    {
+      "instruction": "USR()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "New BASIC Instructions/Machine Language Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/USR()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-usr-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX PAL совпал для USR(0) без DEF USR (ERR=5).",
+      "notes": "Выполнение машинного кода и вызовы заданных через DEF USR адресов не реализованы; поведение пользовательских расширений не сверено."
+    },
+    {
+      "instruction": "VAL()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Conversion Functions"
+      ],
+      "description_url": "https://www.msx.org/wiki/VAL()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/tables.mjs",
+        "src/experiments/application-basic/port6502/stringfn.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/port6502-stringfn.test.mjs",
+        "tests/experiments/application-basic-val-radix.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-val-radix-check.mjs",
+        "tests/oracle/application-basic-graphics-errors-ui-check.mjs",
+        "tests/oracle/application-basic-sprite-webmsx-check.mjs",
+        "tests/oracle/application-basic-language-check.mjs",
+        "tests/oracle/application-basic-val-webmsx-check.mjs",
+        "tests/oracle/application-basic-val-extra-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для шестнадцатеричных &H0F/&HF7/&HFFFF, десятичного 123X, отрицательной дроби, пробелов, пустой строки и двоичного &B1010.",
+      "notes": "Экспоненты, нечисловые строки, переполнение и прочие варианты не сверены."
+    },
+    {
+      "instruction": "VARPTR()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Data Storage",
+        "RAM Access"
+      ],
+      "description_url": "https://www.msx.org/wiki/VARPTR()",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-varptr-webmsx-check.mjs"
+      ],
+      "static_status": "первичная частичная реализация; функционально не проверена",
+      "behavior_audit": "проверено: существенное несовпадение, не реализовано",
+      "notes": "PAL VARPTR(A%) при A%=4660 указывает на байты 52/18; приложение выдаёт BS. VARPTR(1) — PAL SN, приложение 0. Нужны расширение токенов и согласованная модель памяти. Первичный проход: Только строковые дескрипторы; числовые переменные и каналы не поддержаны. Предыдущее статическое состояние: упоминание не обнаружено автоматически."
+    },
+    {
+      "instruction": "VDP()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "VDP/VRAM Access"
+      ],
+      "description_url": "https://www.msx.org/wiki/VDP()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/msx-events.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-text-patterns.test.mjs",
+        "tests/experiments/application-basic-graphics-pacing.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-screen2-oracle.test.mjs",
+        "tests/oracle/application-basic-color-text-check.mjs",
+        "tests/oracle/application-basic-strig-event-check.mjs",
+        "tests/oracle/application-basic-vdp-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для записи/чтения регистров 2 и 7 и ошибки чтения VDP(9) ERR=5.",
+      "notes": "Остальные регистры, статус, ошибки записи и модели MSX2+ не сверены."
+    },
+    {
+      "instruction": "VPEEK()",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "VDP/VRAM Access"
+      ],
+      "description_url": "https://www.msx.org/wiki/VPEEK()",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs",
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/oracle/application-basic-vpeek-range-webmsx-check.mjs",
+        "tests/oracle/application-basic-vpoke-webmsx-check.mjs",
+        "tests/experiments/application-basic-vpeek-range.test.mjs",
+        "tests/oracle/application-basic-vpoke-range-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для границ VRAM 0/16383, ошибок VPEEK и VPOKE адресов -1/16384/32767 (ERR=5), 65535 (ERR=6), и VPOKE значения 256 (ERR=5).",
+      "notes": "Дробные значения, края signed int16, другие модели и страницы VRAM не сверены."
+    },
+    {
+      "instruction": "VPOKE",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "VDP/VRAM Access"
+      ],
+      "description_url": "https://www.msx.org/wiki/VPOKE",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-sprite-clock.test.mjs",
+        "tests/experiments/application-basic-vdp-status.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-text-patterns.test.mjs",
+        "tests/experiments/application-basic-graphics-pacing.test.mjs",
+        "tests/experiments/application-basic-screendump.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-events.test.mjs",
+        "tests/oracle/application-basic-vpeek-range-webmsx-check.mjs",
+        "tests/oracle/application-basic-vpoke-webmsx-check.mjs",
+        "tests/experiments/application-basic-vpeek-range.test.mjs",
+        "tests/oracle/application-basic-vpoke-range-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для границ VRAM 0/16383, ошибок VPEEK и VPOKE адресов -1/16384/32767 (ERR=5), 65535 (ERR=6), и VPOKE значения 256 (ERR=5).",
+      "notes": "Дробные значения, края signed int16, другие модели и страницы VRAM не сверены."
+    },
+    {
+      "instruction": "WAIT",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Input/Output Bus"
+      ],
+      "description_url": "https://www.msx.org/wiki/WAIT",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/tables.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-audio.test.mjs",
+        "tests/oracle/application-basic-sprite-event-webmsx-check.mjs",
+        "tests/oracle/application-basic-wait-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Не соответствует MSX: WebMSX PAL завершил WAIT по I/O-порту, текущий FNWAIT опрашивает адрес RAM в синхронном цикле.",
+      "notes": "Нужны контракт чтения I/O-порта и неблокирующее ожидание с возможностью остановки. Зависание приложения не воспроизводилось."
+    },
+    {
+      "instruction": "WIDTH",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/WIDTH",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/machine.mjs",
+        "src/experiments/application-basic/port6502/io.mjs",
+        "src/experiments/application-basic/port6502/msx-video.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-text-raster.test.mjs",
+        "tests/experiments/application-basic-locate.test.mjs",
+        "tests/experiments/application-basic-text-names.test.mjs",
+        "tests/experiments/application-basic-text-patterns.test.mjs",
+        "tests/experiments/application-basic-screendump.test.mjs",
+        "tests/experiments/application-basic-msx.test.mjs",
+        "tests/experiments/application-basic-width.test.mjs",
+        "tests/experiments/application-basic-printer.test.mjs",
+        "tests/oracle/application-basic-width-webmsx-check.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для переноса через последний столбец SCREEN 0 WIDTH 40 и SCREEN 1 WIDTH 32.",
+      "notes": "WIDTH 80, другие значения, принтер, ошибки и полная проверка 24 строк не сверены этим зондом."
+    },
+    {
+      "instruction": "XOR",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Logical Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/XOR",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/stmt.mjs"
+      ],
+      "test_mentions": [
+        "tests/oracle/application-basic-bitwise-webmsx-check.mjs",
+        "tests/experiments/application-basic-bitwise.test.mjs"
+      ],
+      "static_status": "упоминания в исходниках",
+      "behavior_audit": "частично проверено по WebMSX: общие 11 случаев",
+      "notes": "Проверены знаки, дробь, граница, приоритеты, несовместимый тип и XOR; все 11 примеров совпали. Крайние округления и остальные комбинации не исчерпаны."
+    },
+    {
+      "instruction": "\\ or ¥ or ₩",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Arithmetic Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [
+        "src/experiments/application-basic/port6502/expr.mjs"
+      ],
+      "test_mentions": [
+        "tests/experiments/application-basic-integer-division.test.mjs",
+        "tests/oracle/application-basic-int-div-webmsx-check.mjs"
+      ],
+      "static_status": "обнаружена реализация; см. ограничения и проверки",
+      "behavior_audit": "выборочно проверено с MSX1 PAL/WebMSX",
+      "notes": "Для обратной косой черты сверены отсечение дроби и частного, приоритеты, знаки, ошибки деления на ноль и переполнения, в том числе граничные значения. Японский ¥ и корейский ₩ как ввод и полная совместимость не подтверждены."
+    },
+    {
+      "instruction": "^",
+      "scope": "MSX BASIC 1",
+      "groups": [
+        "Arithmetic Operators"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Instructions",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-power.test.mjs",
+        "tests/oracle/application-basic-precedence-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "Частично: WebMSX MSX1 PAL совпал для левоассоциативного 2^3^2=64 и приоритета -2^2=-4 после исправления.",
+      "notes": "Отрицательные показатели в цепочках, пограничные значения, ошибки области определения и переполнение не сверены с ROM."
+    },
+    {
+      "instruction": "CALL SYSTEM",
+      "scope": "Disk BASIC 1.0",
+      "groups": [
+        "MSX-DOS / Nextor Access"
+      ],
+      "description_url": "https://www.msx.org/wiki/CALL_SYSTEM",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "Не реализован; документация и исходники изучены статически, форматирование и переход в DOS не выполнялись.",
+      "notes": "Нет диспетчера CALL и соответствующего виртуального носителя/DOS; docs/research/application-basic-call-system-static-audit.md."
+    },
+    {
+      "instruction": "SET",
+      "scope": "MSX BASIC 1 (зарезервировано)",
+      "groups": [
+        "Reserved Words"
+      ],
+      "description_url": "https://www.msx.org/wiki/Category:MSX-BASIC_Reserved_Words",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/experiments/application-basic-lfiles-set-diagnostic.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "локально проверено: зарезервированное слово не распознано",
+      "notes": "Локально SET даёт SN. В MSX1 это зарезервированное слово, отдельно от SET атрибутов в SVI; PAL ошибка без расширений отдельно не измерялась."
+    },
+    {
+      "instruction": "PRINT USING",
+      "scope": "MSX BASIC 1 (форма PRINT)",
+      "groups": [
+        "Display"
+      ],
+      "description_url": "https://www.msx.org/wiki/PRINT",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-print-using-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично исследовано: форматирование не реализовано",
+      "notes": "Восемь PAL наблюдений; PRINT USING в приложении вызывает SN. Форматирование полей, знаков, переполнения и устройств не реализовано, #3891 открыта."
+    },
+    {
+      "instruction": "LPRINT USING",
+      "scope": "MSX BASIC 1 (форма LPRINT)",
+      "groups": [
+        "Printer"
+      ],
+      "description_url": "https://www.msx.org/wiki/LPRINT",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-print-using-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично исследовано: общий форматирующий обработчик отсутствует",
+      "notes": "Общий PRINT USING отсутствует и выдаёт SN; эти устройства отдельно не сравнивались с PAL. Зависят от реализации форматирования, #3892/#3893 открыты."
+    },
+    {
+      "instruction": "PRINT# USING",
+      "scope": "Disk BASIC 1 (форма PRINT#)",
+      "groups": [
+        "Data Storage"
+      ],
+      "description_url": "https://www.msx.org/wiki/PRINT",
+      "generation": "MSX1",
+      "source_mentions": [],
+      "test_mentions": [
+        "tests/oracle/application-basic-print-using-webmsx-check.mjs"
+      ],
+      "static_status": "упоминание не обнаружено автоматически",
+      "behavior_audit": "частично исследовано: общий форматирующий обработчик отсутствует",
+      "notes": "Общий PRINT USING отсутствует и выдаёт SN; эти устройства отдельно не сравнивались с PAL. Зависят от реализации форматирования, #3892/#3893 открыты."
+    }
+  ]
+}

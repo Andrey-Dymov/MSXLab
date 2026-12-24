@@ -1,5 +1,9 @@
 # Исследование MSX BASIC 1.0
 
+Отдельный прикладной интерпретатор: [каталог команд для аудита](application-basic-standards-catalog.md), [первичный ограниченный прогон программ](application-basic-corpus-results.json), [незавершённые вопросы](application-basic-open-issues.md). Совпадение имени или успешный запуск до остановки не означает полной совместимости.
+
+[Каталог проверки команд прикладного BASIC](application-basic-standards-catalog.md): список MSX1 и Disk BASIC, ссылки на описание и поисковые ориентиры в исходниках и тестах; подтверждение поведения ведётся отдельно.
+
 [Рабочий список сверки процедур и остатка](remaining-work-index.md): промежуточные доказательства и ограничения.
 
 Исследовательские материалы первоначально собраны в ветке `task/msx-basic-research` и перенесены в основную ветку; основное ТЗ — [SPEC.md](../SPEC.md). Реестр процедур ведётся отдельно в `docs/rom-inventory.md`.
@@ -64,3 +68,7 @@ python3 -B -m unittest discover -s engines/msx-basic/docs/research/tools -p 'tes
 
 - [Начальный образ рабочей области $7F27–$7FB6](rom-workarea-image.md): код, данные и копирование в RAM.
 - [Сопоставление с Microsoft BASIC 6502 и C-портом](microsoft-6502-comparison.md): отличия и сценарии проверки MSX.
+
+- [Эксперимент с C-версией BASIC 6502: классификация и план](../../src/experiments/basic-6502/README.md).
+
+- [Прикладной BASIC: отдельный интерпретатор и план](../../src/experiments/application-basic/README.md).
