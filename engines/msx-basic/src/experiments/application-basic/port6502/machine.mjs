@@ -46,17 +46,21 @@ export function createMachine(host = {}) {
   const services = {}, state = createState(services);
   services.msxSuspendStatement = continuation => {
     if(!continuation || typeof continuation.resume!=='function' || typeof continuation.cancel!=='function')throw new TypeError('Expected resumable BASIC statement');
-    if(state.msxPendingStatement && !state.msxPendingCanReplace)throw new Error('A BASIC statement is already suspended');
+    const frame=state.msxPendingEventStack?.at(-1);
+    if(state.msxPendingStatement && state.msxPendingStatement!==frame?.pending && !state.msxPendingCanReplace)throw new Error('A BASIC statement is already suspended');
     state.msxPendingCanReplace=false;
     state.msxPendingStatement=continuation;
   };
   services.msxCancelPendingStatement = () => {
     const continuation=state.msxPendingStatement;
-    if(state.msxPendingStopEvent)state.msxEvents?.cancelActive('stop');
+    const frames=state.msxPendingEventStack??[];
+    for(const frame of frames)state.msxEvents?.cancelActive(frame.kind,frame.index);
     state.msxPendingStatement=null;
+    state.msxPendingEventStack=[];
     state.msxPendingStopEvent=false;
     state.msxPendingCanReplace=false;
-    if(continuation){state.B.OLDTXT=0;continuation.cancel();}
+    const pending=[...new Set([continuation,...frames.map(frame=>frame.pending)].filter(Boolean))];
+    if(pending.length){state.B.OLDTXT=0;let failure;for(const item of pending)try{item.cancel();}catch(error){failure??=error;}if(failure)throw failure;}
   };
   let output = ''; state.textCursor={x:0,y:0};
   const io = createIO(state, {
@@ -256,7 +260,7 @@ export function createMachine(host = {}) {
     };
     const interval=createMsxInterval(events);
     state.msxInterval=interval;
-    services.msxEventReturn = () => { const event=events.returned(state.SP);if(event?.kind==='stop')state.msxPendingStopEvent=false; };
+    services.msxEventReturn = () => {const event=events.returned(state.SP),stack=state.msxPendingEventStack,frame=stack?.at(-1);if(event&&frame&&event.kind===frame.kind&&event.index===frame.index){stack.pop();state.msxPendingStopEvent=stack.length>0;}};
     services.msxDispatchEvent = ({onlyKind,breakIfUnhandled=false}={}) => {
       const incoming=host.pollEvents?.() ?? [];
       for (const event of incoming) events.signal(event.kind, event.index ?? 0);
@@ -272,7 +276,7 @@ export function createMachine(host = {}) {
       pushWord(state.B.CURLIN); pushWord(state.B.TXTPTR); state.PSHA(TOKENS.GOSUTK);
       event.active = true; event.pending = false; event.frameSP = state.SP;
       state.B.TXTPTR = (state.B.LOWTR - 1) & 65535;
-      return true;
+      return event;
     };
     const eventMode = () => {
       const token = services.CHRGOT();

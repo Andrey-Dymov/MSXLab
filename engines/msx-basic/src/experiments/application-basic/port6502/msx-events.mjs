@@ -24,8 +24,8 @@ export function createMsxEvents() {
     if (event) { event.active = false; event.frameSP = null; }
     return event;
   }
-  function cancelActive(kind) {
-    for(const event of events.values())if(event.kind===kind && event.active){event.active=false;event.frameSP=null;}
+  function cancelActive(kind,index) {
+    for(const event of events.values())if(event.kind===kind && (index===undefined||event.index===index) && event.active){event.active=false;event.frameSP=null;}
   }
   function reset() { events.clear(); }
   function hasRegisteredTargets() { return [...events.values()].some(event=>event.line!==0); }

@@ -17,7 +17,7 @@ export function runApplicationBasic(source, host = {}) {
   else { machine.loadText(lines.join('\n')); machine.run(options); }
   if(machine.hasPendingStatement?.()) {
     machine.cancelPendingStatement();
-    throw new Error('INPUT$: ожидание клавиатуры доступно только при асинхронном запуске');
+    throw new Error('INPUT$: нет доступных символов; используйте асинхронный запуск');
   }
   return decodeOutput(machine.getOutput());
 }

@@ -148,13 +148,14 @@ export function createRepl(s, deps = {}) {
     // statement, so it cannot also resume the interrupted INPUT$ expression.
     // Wait until RETURN succeeds and confirms that it popped the STOP frame.
     const pendingReturn=s.services?.IS_MSX && s.msxPendingStopEvent && s.A===TOKENS.RETURTK ? s.msxPendingStatement : null;
+    const pendingReturnDepth=s.msxPendingEventStack?.length??0;
     const pendingRun=s.services?.IS_MSX && s.msxPendingStopEvent && s.A===TOKENS.RUNTK ? s.msxPendingStatement : null;
     chrget();
     const returnHasTarget=!!pendingReturn && s.A!==0 && s.A!==58 && s.A!==0xf0;
     const handler = deps.STMDSP?.[t];
     if (typeof handler !== 'function') throw new Error(`Missing BASIC statement handler: ${t}`);
     handler();
-    if(returnHasTarget && !s.msxPendingStopEvent && s.msxPendingStatement===pendingReturn)s.services.msxCancelPendingStatement();
+    if(returnHasTarget && (s.msxPendingEventStack?.length??0)<pendingReturnDepth && s.msxPendingStatement===pendingReturn)s.services.msxCancelPendingStatement();
     // A successful RUN with a line number or filename also abandons the
     // interrupted statement. On an error the old continuation stays intact.
     if(pendingRun && s.msxPendingStatement===pendingRun)s.services.msxCancelPendingStatement();
@@ -163,10 +164,11 @@ export function createRepl(s, deps = {}) {
     for (let steps = 0; steps < maxStatements; steps++) {
       try { call('ISCNTC'); }
       catch(error) { s.services?.msxCancelPendingStatement?.(); throw error; }
-      if(s.services?.IS_MSX && s.msxPendingStatement && !s.msxPendingStopEvent){
+      if(s.services?.IS_MSX && s.msxPendingStatement && s.msxPendingStatement!==s.msxPendingEventStack?.at(-1)?.pending){
         const pending=s.msxPendingStatement;let complete;
         try {
-          if(s.services.msxDispatchEvent?.({onlyKind:'stop',breakIfUnhandled:true})) {s.msxPendingStopEvent=true;continue;}
+          const event=s.services.msxDispatchEvent?.({breakIfUnhandled:true});
+          if(event) {s.msxPendingEventStack??=[];s.msxPendingEventStack.push({kind:event.kind,index:event.index,pending});s.msxPendingStopEvent=true;continue;}
         } catch(error) {s.services.msxCancelPendingStatement();throw error;}
         try { complete=pending.resume(); }
         catch(error) { s.services.msxCancelPendingStatement(); if(error?.msxErrorTrap===true)continue; throw error; }
@@ -176,7 +178,7 @@ export function createRepl(s, deps = {}) {
         }
         if(complete===false)return false;
         if(complete!==true){s.services.msxCancelPendingStatement();throw new TypeError('BASIC continuation must return a boolean');}
-        s.msxPendingStatement=null;
+        s.msxPendingStatement=s.msxPendingEventStack?.at(-1)?.pending??null;
         continue;
       }
       if (high(B.TXTPTR) !== 2) B.OLDTXT = B.TXTPTR;
