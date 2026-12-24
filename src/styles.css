@@ -509,3 +509,18 @@
 .general-graph-node.general-node-data.general-node-priority>.general-node-card{fill:#493e29}[data-theme=light] .general-graph-node.general-node-data.general-node-priority>.general-node-card{fill:#fff2cd}.general-graph-node.general-node-data.general-node-priority.general-node-selected>.general-node-card{fill:#60502e}[data-theme=light] .general-graph-node.general-node-data.general-node-priority.general-node-selected>.general-node-card{fill:#ffe5a2}
 
 .general-batch-recognize[aria-disabled=true]{opacity:.5;cursor:default}
+
+.general-graph-details-preview{width:min(760px,calc(100% - 24px));max-height:60%;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;z-index:2}
+.general-graph-details-preview>button:first-child{position:absolute;right:8px;top:8px}
+.general-graph-details-preview>strong{padding-right:25px}
+.general-graph-details-preview>p{margin:4px 0}
+.general-graph-details-preview>button:not(:first-child){align-self:flex-start;float:none}
+.graph-block-preview{min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-top:8px;border-top:1px solid #8191a533;padding-top:6px}
+.graph-block-preview .assembly-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;max-height:38vh}
+.graph-block-preview .code-table{font-size:11px}
+.graph-block-preview .code-table td{padding:3px 6px}
+.graph-block-preview .assembly-block-description-row td{white-space:normal}
+.graph-block-preview-header{max-height:120px;overflow:auto;flex-shrink:0;padding:4px 0;overscroll-behavior:contain}
+.graph-block-preview-header strong{display:inline}
+
+.module-pseudocode-dialog{width:min(920px,calc(100vw - 40px))}.module-pseudocode-dialog textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.5;min-height:360px;tab-size:2;white-space:pre;overflow:auto;resize:vertical}.module-pseudocode-line-count{display:block;text-align:right;margin-top:4px;font-variant-numeric:tabular-nums}.module-pseudocode-line-count.over-limit{color:#f08080}.module-pseudocode-dialog .panel-tools{flex-wrap:wrap}

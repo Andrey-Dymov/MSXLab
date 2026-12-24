@@ -6,6 +6,7 @@ import { createBrowserFiles } from './browser-files.mjs';
 import { createVirtualPrinter } from './virtual-printer.mjs';
 import { encodeMsxText } from './msx-encoding.mjs';
 import { createCharset } from './charset.mjs';
+import { loadLocalRomFont, addCyrillicFallback } from './local-rom-font.mjs';
 import { rasterText, textCursorForDisplay } from './text-raster.mjs';
 import { isStopEventKey } from './stop-key.mjs';
 import { createGamepadTriggerEvents, gamepadStick, gamepadTrigger } from './gamepad-input.mjs';
@@ -28,6 +29,12 @@ const printerOutput = document.querySelector('#printer-output');
 const palette = ['#000000','#000000','#40b74a','#75cf7e','#5956d7','#8077ef','#b85f51','#66dbee','#d9665a','#fd8a7e','#ccc360','#ded088','#3ba142','#b667b4','#cccccc','#ffffff'];
 let display = createScreenBuffer();
 const fallbackCharset = createCharset();
+const characterPatternsReady = loadLocalRomFont().then(rom => {
+  if (!rom) return null;
+  const merged = addCyrillicFallback(rom.bytes, fallbackCharset.bytes(), rom.source);
+  fallbackCharset.setTable(merged); scheduleText();
+  return merged;
+});
 let textVideo = null, textMode = 0, textWidth = 40, textFg = 15, textBg = 4, textFramePending = false, textCursorVisible = false;
 const rgb = value => [1,3,5].map(offset => parseInt(palette[value].slice(offset, offset + 2), 16));
 function drawText() {
@@ -140,7 +147,9 @@ runButton.addEventListener('click', async () => {
       context.putImageData(frame,0,0);
     };
     const scheduleDraw = () => { if (!framePending) { framePending=true; requestAnimationFrame(draw); } };
+    const characterPatterns = await characterPatternsReady;
     const result = await runApplicationBasicAsync(source.value, {
+      ...(characterPatterns ? { characterPatterns } : {}),
       openChannel: disk.openChannel,
       diskPathError: disk.diskPathError,
       listFiles: disk.listFiles,

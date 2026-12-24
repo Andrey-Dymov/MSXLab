@@ -37,6 +37,10 @@ export function createDefFunctions(ctx) {
   return {
     def_clear() { for (const fn of functions) fn.used = false; },
     def_has_definitions() { return functions.some(fn=>fn.used); },
+    def_plan_renum(resolve) {
+      const updates=functions.filter(fn=>fn.used).map(fn=>({fn,...resolve(fn.line,fn.expression)}));
+      return ()=>{for(const update of updates){update.fn.line=update.line;update.fn.expression=update.expression;}};
+    },
     // Snapshot metadata only. Addresses refer to the current program image;
     // callers must not retain them across program edits or a new RUN.
     def_get_definition(n0,n1) {

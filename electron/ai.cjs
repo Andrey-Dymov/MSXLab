@@ -67,10 +67,10 @@ async function chat(config, messages, { apiKey, fetchImpl = fetch, onDiagnostic 
   const serialized = JSON.stringify(messages);
   if (serialized.length > 200000) throw Error('AI context too large');
   const checked = validate(config);
-  const sizes = { requestChars: serialized.length, requestBytes: Buffer.byteLength(serialized), messageSizes: messages.map(m => ({ role: m.role, chars: m.content.length, bytes: Buffer.byteLength(m.content) })) };
+  const sizes = { chatCallId: crypto.randomUUID(), requestChars: serialized.length, requestBytes: Buffer.byteLength(serialized), messageSizes: messages.map(m => ({ role: m.role, chars: m.content.length, bytes: Buffer.byteLength(m.content) })) };
   const emit = async entry => { try { await onDiagnostic?.(require('./ai-log.cjs').clean(entry, [apiKey])); } catch {} };
   for (let i = 0; i < checked.models.length; i++) {
-    const started = Date.now(), detail = () => ({ ...sizes, model: checked.models[i], attempt: i + 1, elapsedMs: Date.now() - started });
+    const started = Date.now(), detail = () => ({ ...sizes, model: checked.models[i], requestedModel: checked.models[i], attempt: i + 1, elapsedMs: Date.now() - started });
     let response;
     try {
       response = await fetchImpl(checked.baseUrl + '/chat/completions', {

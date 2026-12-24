@@ -15,7 +15,7 @@ function safeStatement(body) {
   const expression=(depth=0)=>{
     if(depth>32)return false;
     const operand=()=>{
-      skip();while(body[i]===TOKENS.PLUSTK||body[i]===TOKENS.MINUTK){i++;skip();}
+      skip();while(body[i]===TOKENS.PLUSTK||body[i]===TOKENS.MINUTK||body[i]===TOKENS.NOTTK){i++;skip();}
       if(body[i]===40){i++;if(!expression(depth+1))return false;skip();if(body[i++]!==41)return false;return true;}
       if(body[i]===34){i++;while(i<body.length&&body[i]!==34)i++;if(body[i++]!==34)return false;return true;}
       if(body[i]>=48&&body[i]<=57){number();if(body[i]===46){i++;while(body[i]>=48&&body[i]<=57)i++;}return true;}
@@ -24,7 +24,7 @@ function safeStatement(body) {
     if(!operand())return false;
     for(;;){
       skip();const first=body[i];
-      if(![TOKENS.PLUSTK,TOKENS.MINUTK,TOKENS.MULTK,TOKENS.DIVK,TOKENS.GREATK,TOKENS.EQULTK,TOKENS.LESSTK].includes(first))return true;
+      if(![TOKENS.PLUSTK,TOKENS.MINUTK,TOKENS.MULTK,TOKENS.DIVK,TOKENS.POWK,TOKENS.ANDK,TOKENS.ORK,TOKENS.GREATK,TOKENS.EQULTK,TOKENS.LESSTK].includes(first))return true;
       i++;const second=body[i];
       if((first===TOKENS.LESSTK&&(second===TOKENS.EQULTK||second===TOKENS.GREATK))||(first===TOKENS.GREATK&&second===TOKENS.EQULTK))i++;
       if(!operand())return false;
@@ -36,6 +36,21 @@ function safeStatement(body) {
     let quoted=false;
     for(;i<body.length;i++){if(body[i]===34)quoted=!quoted;else if(body[i]===58&&!quoted)return false;}
     return true;
+  }
+  // These statements have no line-number operands. Preserve their arguments
+  // verbatim, but reject control-flow tokens rather than guessing their role.
+  if([TOKENS.INPUTNTK,TOKENS.INPUTK,TOKENS.DIMK,TOKENS.READK,TOKENS.WAITK,
+      TOKENS.LOADTK,TOKENS.SAVETK,TOKENS.POKEN,TOKENS.PRINTNTK,TOKENS.CONTK,
+      TOKENS.LISTK,TOKENS.CLEARK,TOKENS.CMDTK,TOKENS.SYSTK,TOKENS.OPENTK,
+      TOKENS.CLOSETK,TOKENS.GETK,TOKENS.SCRATK,TOKENS.DEFK].includes(op)) {
+    let quoted=false;
+    for(;i<body.length;i++) {
+      const c=body[i];
+      if(c===34){quoted=!quoted;continue;}
+      if(!quoted && [TOKENS.IFK,TOKENS.ONK,TOKENS.GOTOTK,TOKENS.GOSUTK,
+          TOKENS.GOTK,TOKENS.THENTK,TOKENS.RESTOREK,TOKENS.RUNK,0xf0,0xfb].includes(c))return false;
+    }
+    return !quoted;
   }
   skip();
   if([TOKENS.ENDTK,TOKENS.STOPK,TOKENS.RETURTK].includes(op))return i===body.length;

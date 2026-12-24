@@ -144,7 +144,13 @@ export function createIO(state, host = {}) {
       if(n+2>=buffer.length)return -3;buffer[n++]=c;c=channelRead(entry);
     }
     // The observed MSX numeric INPUT# rejects a bare LF following digits.
-    if(state.services?.IS_MSX && !isString && n>0 && c===10 && buffer.subarray(0,n).every(byte=>byte>=48&&byte<=57))return -4;
+    if(state.services?.IS_MSX && !isString && n>0 && c===10 && buffer.subarray(0,n).every(byte=>byte>=48&&byte<=57)){
+      if(entry.mode!=='rb')return -4;
+      // A final LF may terminate a numeric field; a bare LF followed by
+      // further data is rejected. Preserve the lookahead for error recovery.
+      const next=channelRead(entry);entry.pending=next;
+      if(next!==-1 && next!==26)return -4;
+    }
     if(quoted){if(c===-1||c===26){if(c===26)entry.pending=c;buffer[n++]=34;}else{if(c!==34)return -1;buffer[n++]=c;let next=channelRead(entry);while(next===32||next===9)next=channelRead(entry);if(next===44)entry.inputAfterComma=true;else if(next===13){const lf=channelRead(entry);if(lf!==10&&lf>=0)entry.pending=lf;}else if(next>=0&&next!==10)entry.pending=next;}}
     else if(c===26) entry.pending=c;
     else if(c===13){const next=channelRead(entry);if(next!==10&&next>=0)entry.pending=next;}

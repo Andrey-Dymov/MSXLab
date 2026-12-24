@@ -12,7 +12,7 @@ const extended = new Map(Object.entries({
   0x81:'LEFT$',0x82:'RIGHT$',0x83:'MID$',0x84:'SGN',0x85:'INT',0x86:'ABS',0x87:'SQR',0x88:'RND',0x89:'SIN',0x8a:'LOG',0x8b:'EXP',0x8c:'COS',0x8d:'TAN',0x8e:'ATN',0x8f:'FRE',0x90:'INP',0x91:'POS',0x92:'LEN',0x93:'STR$',0x94:'VAL',0x95:'ASC',0x96:'CHR$',0x97:'PEEK',0x98:'VPEEK',0x99:'SPACE$',0x9a:'OCT$',0x9b:'HEX$',0x9c:'LPOS',0x9d:'BIN$',0x9e:'CINT',0x9f:'CSNG',0xa0:'CDBL',0xa1:'FIX',0xa2:'STICK',0xa3:'STRIG',0xa4:'PDL',0xa5:'PAD',0xa6:'DSKF',0xa7:'FPOS',0xa8:'CVI',0xa9:'CVS',0xaa:'CVD',0xab:'EOF',0xac:'LOC',0xad:'LOF',0xae:'MKI$',0xaf:'MKS$',0xb0:'MKD$'
 }).map(([key,value])=>[Number(key),value]));
 
-export function decodeMsxTokenizedLine(body, {resolveLinePointer, displayDouble=false} = {}) {
+export function decodeMsxTokenizedLine(body, {resolveLinePointer, formatLinePointer, displayDouble=false} = {}) {
   if (!(body instanceof Uint8Array)) throw new TypeError('Expected Uint8Array line body');
   let text='', quoted=false, literal=null;
   const need=(i,n)=>{if(i+n>body.length)throw new RangeError(`Truncated token at ${i-1}`);};
@@ -32,7 +32,11 @@ export function decodeMsxTokenizedLine(body, {resolveLinePointer, displayDouble=
       need(i,2);const word=body[i]|body[i+1]<<8;i+=2;
       if(b===0x0b)text+='&O'+word.toString(8).toUpperCase();
       else if(b===0x0c)text+='&H'+word.toString(16).toUpperCase();
-      else if(b===0x0d) {if(typeof resolveLinePointer!=='function')throw new Error(`Unresolved line pointer $${word.toString(16)}`);const line=resolveLinePointer(word);if(!Number.isInteger(line)||line<0||line>65529)throw new Error('Invalid resolved line number');text+=String(line);}
+      else if(b===0x0d) {
+        if(typeof resolveLinePointer==='function') { const line=resolveLinePointer(word);if(!Number.isInteger(line)||line<0||line>65529)throw new Error('Invalid resolved line number');text+=String(line); }
+        else if(typeof formatLinePointer==='function') { const rendered=formatLinePointer(word);if(typeof rendered!=='string')throw new TypeError('Expected line pointer display string');text+=rendered; }
+        else throw new Error(`Unresolved line pointer $${word.toString(16)}`);
+      }
       else if(b===0x1c)text+=String((word<<16)>>16);
       else text+=String(word);
       continue;

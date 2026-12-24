@@ -99,9 +99,11 @@ Static analysis and recorded execution provide different evidence. Static analys
 - Double-click a module or use its zoom button to fit it to the panel. **Esc** returns to the previous graph view. The ten most referenced unknown blocks are highlighted as analysis candidates and replaced as blocks become documented.
 - Module AI analysis produces a short overview, numbered algorithm steps with procedure references, and a brief list of important data. Review and save the description to display it above the module's graph.
 
+**Псевдокод** (pseudocode), next to module recognition, opens the saved JavaScript function or generates it from the module’s code and relationships. The function has at most 120 lines including comments, high-level calls to existing procedures, and local variables for module data. Unclear actions remain comments. Edit, copy, save separately from the description, or regenerate it; generation shares the three-request queue and can be minimized to tasks. Save proposed groups as modules first.
+
 Use **Распознать всё** (recognize all) on a module to analyze its unknown code and data blocks and save accepted results automatically. The queue follows dependencies: for A → B → C, it studies C, then B, then A. Within a level, blocks with more references from that module go first; up to three independent requests run in parallel. Cyclic dependencies share one level.
 
-The task list shows active addresses, progress, saved results, errors, and the number of remaining unknown blocks. Finishing the initial queue does not mean every block is recognized: errors and newly discovered targets may remain for another run. Overlapping ranges are processed sequentially, and malformed procedure replies get one corrective attempt. Local diagnostics retain rejection reasons and batch summaries; see the [AI journal guide](docs/ai-diagnostics.md).
+The task list shows active addresses, progress, saved results, errors, and the number of remaining unknown blocks. After each batch, the graph is rebuilt and newly discovered unknown blocks are added to the same run. The total grows as new targets appear; a run finishes when no unattempted blocks remain. Failed blocks remain visible with their errors and can be retried in a later run. Overlapping ranges are processed sequentially, and malformed procedure replies get one corrective attempt. Local diagnostics retain rejection reasons and batch summaries; see the [AI journal guide](docs/ai-diagnostics.md).
 
 ### Graphics, sound, and game resources
 

@@ -280,7 +280,10 @@ export function createExpressionFunctions(ctx) {
     try{return kind==='MKS$'?msxMks(number):msxMkd(number);}catch(error){if(error instanceof RangeError)err(E.OV);throw error;}
   }
   function evalStringRadix(token,value) {
-    if(!Number.isFinite(value))err(E.OV);const n=Math.trunc(value);if(n< -32768||n>65535)err(E.OV);
+    if(!Number.isFinite(value))err(E.OV);let n=Math.trunc(value);if(n< -32768||n>65535)err(E.OV);
+    // MSX BASIC stores these values with six significant decimal digits and
+    // converts the upper unsigned half through a negative signed integer.
+    if(value>32767 && value<65536)n=Math.trunc(Number(value.toPrecision(6))-65536);
     const base=token===0xdc?16:token===0xdd?8:2;return Uint8Array.from((n&65535).toString(base).toUpperCase(),ch=>ch.charCodeAt(0));
   }
   function evalDski(drive,sector) {

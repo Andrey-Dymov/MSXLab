@@ -11,10 +11,10 @@ export function parseUsingFormat(format) {
   for(let i=0;i<format.length;){
     const stringField=parseUsingStringField(format,i);
     if(stringField){flush();parts.push(stringField);i=stringField.next;continue;}
-    const leadingPlus=format[i]==='+'&&(format[i+1]==='#'||(format[i+1]==='.'&&format[i+2]==='#')||format.slice(i+1,i+3)==='$$');
-    const starFill=format[i]==='*'&&format[i+1]==='*';
+    const leadingPlus=format[i]==='+'&&(format[i+1]==='#'||(format[i+1]==='.'&&format[i+2]==='#')||format.slice(i+1,i+3)==='$$'||format.slice(i+1,i+3)==='**');
+    const starFill=format[i+(leadingPlus?1:0)]==='*'&&format[i+(leadingPlus?2:1)]==='*';
     const currencyPair=format.slice(i+(leadingPlus?1:0),i+(leadingPlus?3:2))==='$$';
-    const starCurrency=starFill&&format[i+2]==='$';
+    const starCurrency=starFill&&format[i+(leadingPlus?3:2)]==='$';
     if(leadingPlus||starFill||currencyPair||format[i]==='#'||(format[i]==='.'&&format[i+1]==='#')){
       const start=i;if(leadingPlus)i++;if(starFill)i+=2;
       if(currencyPair)i+=2;else if(starCurrency)i++;
@@ -29,15 +29,16 @@ export function parseUsingFormat(format) {
       let exponential=false;
       if(format.slice(i,i+4)==='^^^^'){
         exponential=true;i+=4;
-        if(format[i]==='^'||integerDigits===0||starFill||currency)return null;
+        if(format[i]==='^'||integerDigits===0)return null;
       }
-      let trailingSign='';if(format[i]==='+'||format[i]==='-')trailingSign=format[i++];
-      if((leadingPlus&&trailingSign)||(trailingSign&&(format[i]==='#'||(format[i]==='.'&&format[i+1]==='#'))))return null;
+      let trailingSign='',literalSign='';if(format[i]==='+'||format[i]==='-'){if(leadingPlus)literalSign=format[i++];else trailingSign=format[i++];}
       if(exponential && integerDigits-(leadingPlus||trailingSign?0:1)+decimalDigits<1)return null;
       if(integerDigits+decimalDigits>24)throw new UsingDigitLimitError('PRINT USING: больше 24 цифровых позиций');
-      flush();parts.push({kind:'number',width:i-start,integerDigits,decimalDigits,decimal,leadingPlus,trailingSign,starFill,grouping,exponential,currency});continue;
+      flush();parts.push({kind:'number',width:i-start-(literalSign?1:0),integerDigits,decimalDigits,decimal,leadingPlus,trailingSign,starFill,grouping,exponential,currency});if(literalSign)literal+=literalSign;continue;
     }
-    if('_\\*+$-^'.includes(format[i]))return null;
+    // On the checked MSX1 format, underscore is literal even before '#'.
+    if(format[i]==='_'){literal+='_';i++;continue;}
+    if('\\*+$-^'.includes(format[i]))return null;
     literal+=format[i++];
   }
   flush();return parts.some(part=>part.kind!=='literal')?parts:null;

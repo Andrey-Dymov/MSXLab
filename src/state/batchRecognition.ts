@@ -15,7 +15,7 @@ import {aiTasks,createAiTask,updateAiTask,queuedAi,reportAiError} from './aiTask
 
 const mapping=(snapshot:Snapshot)=>JSON.stringify([snapshot.pages,snapshot.memorySlots]);
 const addressName=(address:number)=>'$'+address.toString(16).toUpperCase().padStart(4,'0');
-/** Freeze the plan once; recognition must not recursively add newly discovered targets. */
+/** Collect every unknown block in a module, ordered from callees to callers. */
 export function batchCandidates(graph:GeneralGraph,group:number){
  const internal={...graph,edges:graph.edges.filter(edge=>graph.nodes[edge.from].group===group&&graph.nodes[edge.to].group===group)};
  const counts=new Map(graphPriorities(internal,Infinity).map(item=>[item.id,item.count])),levels=moduleDependencyLevels(graph,group),seen=new Set<string>();
@@ -33,12 +33,30 @@ export function activeBatchForGroup(graph:GeneralGraph,group:number){
  return aiTasks.get().find(task=>task.batch&&!task.cancelled&&task.project===state.project?.id&&task.session===state.session&&['waiting','running'].includes(task.status)&&(task.batchKey===key||task.items?.some(item=>addresses.has(item.address))));
 }
 export function startBatchRecognition(graph:GeneralGraph,group:number){
+ graph=structuredClone(graph);
  const initial=store.get();if(!initial.project||!initial.snapshot)throw Error('Нет открытого проекта или снимка памяти.');
  const projectId=initial.project.id,session=initial.session,map=mapping(initial.snapshot),nodes=batchCandidates(graph,group);
  const batchKey=batchRecognitionKey(graph,group);
  const existing=activeBatchForGroup(graph,group);if(existing)return existing.id;
+ const moduleIds=new Set(graph.nodes.filter(node=>node.group===group).map(node=>node.moduleId).filter((value):value is string=>!!value&&!!initial.project!.modules?.some(module=>module.id===value)));
+ const scopedAddress=(node:Pick<typeof nodes[number],'address'|'memoryScope'>)=>JSON.stringify([node.address,node.memoryScope]);
+ const targetKey=scopedAddress;
+ const anchors=new Set(graph.nodes.filter(node=>node.group===group).map(scopedAddress)),seen=new Set(nodes.map(targetKey));
+ const relevantGroups=(updated:GeneralGraph)=>{
+  if(moduleIds.size)return [...new Set(updated.nodes.filter(node=>!!node.moduleId&&moduleIds.has(node.moduleId)).map(node=>node.group))];
+  // Proposed groups have no persistent ID: follow the group with the strongest overlap with its original members.
+  const overlaps=new Map<number,number>();for(const node of updated.nodes)if(!node.moduleId&&anchors.has(scopedAddress(node)))overlaps.set(node.group,(overlaps.get(node.group)||0)+1);
+  const best=[...overlaps].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0];return best?[best[0]]:[];
+ };
+ const makeItem=(node:typeof nodes[number])=>({address:node.address,kind:node.kind==='data'?'data' as const:'code' as const,name:node.named?node.name:addressName(node.address),references:node.references,status:'waiting' as 'waiting'|'running'|'saved'|'failed'|'skipped',error:undefined as string|undefined});
+ const items=nodes.map(makeItem);
+ const discover=(updated:GeneralGraph)=>{
+  const additions=relevantGroups(updated).flatMap(group=>batchCandidates(updated,group)).filter(node=>{const key=targetKey(node);if(seen.has(key))return false;seen.add(key);anchors.add(scopedAddress(node));return true;});
+  for(const node of additions){nodes.push(node);items.push(makeItem(node));}
+  return additions.length;
+ };
+ discover(generalCallGraph(initial.snapshot,initial.project.labels,initial.project.modules||[]));
  if(!nodes.length)throw Error('В модуле нет неизвестных блоков.');
- const items=nodes.map(node=>({address:node.address,kind:node.kind==='data'?'data' as const:'code' as const,name:node.named?node.name:addressName(node.address),references:node.references,status:'waiting' as 'waiting'|'running'|'saved'|'failed'|'skipped',error:undefined as string|undefined}));
  const id=createAiTask('Распознать блоки · '+graph.groupNames[group],{batch:true,batchKey,project:projectId,session,total:items.length,current:0,completed:0,failed:0,skipped:0,activeNames:[],items});
  let cursor=0,processed=0,completed=0,failed=0,skipped=0;
  const failures:{address:number;error:string}[]=[],active=new Map<number,string>();
@@ -55,12 +73,12 @@ export function startBatchRecognition(graph:GeneralGraph,group:number){
  }
  const cancelled=()=>!aiTasks.get().find(task=>task.id===id)||!!aiTasks.get().find(task=>task.id===id)?.cancelled;
  const currentState=()=>{const state=store.get();if(state.project?.id!==projectId||state.session!==session||!state.snapshot||mapping(state.snapshot)!==map)throw Error('Проект, сеанс или карта памяти изменились.');return state as typeof state&{project:NonNullable<typeof state.project>;snapshot:Snapshot};};
- const progress=()=>{if(!cancelled())updateAiTask(id,{status:'running',progress:processed+' / '+items.length,current:processed,completed,failed,skipped,failures:[...failures],activeNames:[...active.values()],items:items.map(item=>({...item})),error:undefined});};
+ const progress=()=>{if(!cancelled())updateAiTask(id,{status:'running',progress:processed+' / '+items.length,total:items.length,current:processed,completed,failed,skipped,failures:[...failures],activeNames:[...active.values()],items:items.map(item=>({...item})),error:undefined});};
  const known=(address:number,kind:'code'|'data',labels:Label[],snapshot:Snapshot)=>visibleLabels(labels,snapshot).some(label=>label.space==='cpu'&&(kind==='data'?isData(label):['PROC','LABEL'].includes(label.type))&&labelDocumented(label)&&(label.address===address||(!label.extentUnknown&&label.address<=address&&label.end>=address&&(kind==='data'?isData(label):label.type==='PROC'))));
  const footprint=(labels:Label[],snapshot:Snapshot,start:number,end:number)=>JSON.stringify(visibleLabels(labels,snapshot).filter(label=>label.space==='cpu'&&label.address<=end&&label.end>=start));
- async function worker(){
+ async function worker(waveEnd:number){
   while(!cancelled()){
-   const index=cursor++;if(index>=nodes.length)return;
+   if(cursor>=waveEnd)return;const index=cursor++;
    const node=nodes[index],item=items[index];
    try{
     // Complete lower dependency levels before studying callers, keeping independent peers parallel.
@@ -113,13 +131,23 @@ export function startBatchRecognition(graph:GeneralGraph,group:number){
    finally{releaseRange(index);active.delete(index);processed++;progress();}
   }
  }
- void Promise.all(Array.from({length:Math.min(3,nodes.length)},()=>worker())).then(()=>{
+ async function run(){
+  while(!cancelled()){
+   // Sort the remaining queue after discovery, without changing indices held by active workers.
+   const pending=nodes.slice(cursor).map((node,offset)=>({node,item:items[cursor+offset]})).sort((a,b)=>a.node.dependencyLevel-b.node.dependencyLevel||b.node.references-a.node.references||a.node.address-b.node.address);
+   pending.forEach(({node,item},offset)=>{nodes[cursor+offset]=node;items[cursor+offset]=item;});
+   const waveEnd=Math.min(nodes.length,cursor+12);
+   await Promise.all(Array.from({length:Math.min(3,waveEnd-cursor)},()=>worker(waveEnd)));
+   if(cancelled())return;
+   const state=currentState();discover(generalCallGraph(state.snapshot,state.project.labels,state.project.modules||[]));progress();
+   if(cursor>=nodes.length)break;
+  }
+ }
+ void run().then(()=>{
   if(cancelled())return;
   const state=currentState(),updated=generalCallGraph(state.snapshot,state.project.labels,state.project.modules||[]);
-  const moduleIds=new Set(graph.nodes.filter(node=>node.group===group).map(node=>node.moduleId).filter((value):value is string=>!!value&&!!state.project.modules?.some(module=>module.id===value)));
-  const scopedAddress=(node:Pick<typeof nodes[number],'address'|'memoryScope'>)=>JSON.stringify([node.address,node.memoryScope]);
-  const original=new Set(nodes.map(scopedAddress));
-  const currentUnknown=updated.nodes.filter(node=>node.documented===false&&(moduleIds.size?!!node.moduleId&&moduleIds.has(node.moduleId):original.has(scopedAddress(node))));
+  const groups=new Set(relevantGroups(updated));
+  const currentUnknown=updated.nodes.filter(node=>node.documented===false&&groups.has(node.group));
   const originalUnknown=nodes.filter(node=>!known(node.address,node.kind==='data'?'data':'code',state.project.labels,state.snapshot));
   const unresolved=[...new Map([...currentUnknown,...originalUnknown].map(node=>[scopedAddress(node),node])).values()];
   const remaining=unresolved.length,summary=(remaining||failed?'Обход завершён':'Готово')+' · '+completed+' сохранено'+(remaining?' · '+remaining+' не распознано':'')+(failed?' · '+failed+' ошибок':'')+(skipped?' · '+skipped+' уже описано':'');

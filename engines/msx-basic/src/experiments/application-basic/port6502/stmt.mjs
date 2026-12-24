@@ -92,7 +92,10 @@ export function createStatements(s, h) {
     if(h.CHRGOT()!==59)h.SNERR();h.CHRGET();
     try { parts=parseUsingFormat(format); }
     catch(error) { if(error instanceof UsingDigitLimitError)h.FCERR(); throw error; }
-    if(!parts)throw new Error('PRINT USING: неподдерживаемый формат пока не реализован');
+    if(!parts){
+      if(/^[A-Za-z _:%]+$/.test(format)){for(const ch of format)h.OUTDO(ch.charCodeAt(0));h.FCERR();}
+      throw new Error('PRINT USING: неподдерживаемый формат пока не реализован');
+    }
     fields=parts.filter(part=>part.kind!=='literal');
     };
     const values=[];
@@ -593,14 +596,14 @@ export function createStatements(s, h) {
     function transfer(){
     const offset=(record-1)*entry.recordLength,stream=entry.stream;
     if(typeof stream.seek!=='function'||typeof stream.size!=='function')throw new Error('Random I/O: файловый обработчик не поддерживает позиции');
-    if(!write && offset+entry.recordLength>stream.size())throw new Error('GET: неполная запись пока не поддерживается');
+    if(!write && offset>=stream.size()){s.msxNextErrorNumber=55;fileError();}
     if(!stream.seek(offset))throw new Error('Random I/O: позиция не поддерживается');
     if(write){
       if(typeof stream.writeBytes==='function'){if(stream.writeBytes(entry.buffer)===false){s.msxNextErrorNumber=69;fileError();}}
       else for(const byte of entry.buffer)if(stream.write(byte)===false){s.msxNextErrorNumber=69;fileError();}
     }
     else {
-      const bytes=new Uint8Array(entry.recordLength);for(let i=0;i<bytes.length;i++){const value=stream.read();if(value<0)throw new Error('GET: неполная запись');bytes[i]=value;}entry.buffer.set(bytes);
+      const bytes=new Uint8Array(entry.recordLength);for(let i=0;i<bytes.length;i++){const value=stream.read();if(value===-1)break;if(value<0)throw new Error('GET: ошибка чтения записи');bytes[i]=value;}entry.buffer.set(bytes);
       entry.bufferPosition=0;entry.pending=null;entry.inputAfterComma=false;entry.readable=true;
       s.msxFieldPreserve=true;
       try { for(const field of entry.fields??[])h.expr_store_string(field.address,entry.buffer.slice(field.offset,field.offset+field.length)); }

@@ -43,7 +43,6 @@ export function tryMsxDraw(state,services,onChange) {
     skip();if(i===input.length)break;const cmd=input[i++];
     if(cmd==='B'){blank=true;continue;}if(cmd==='N'){stay=true;continue;}
     if(cmd==='X'){
-      if(blank||stay)throw new Error('DRAW: префикс перед X пока не поддерживается');
       skip();const match=/^([A-Z][A-Z0-9]*)(\$?);/.exec(input.slice(i));
       if(!match)throw new Error('DRAW: после X ожидается строковая переменная с точкой с запятой');
       if(++expansions>64)throw new Error('DRAW: слишком глубокая вложенность X');
@@ -58,7 +57,6 @@ export function tryMsxDraw(state,services,onChange) {
       continue;
     }
     if(cmd==='A'||cmd==='C'||cmd==='S'){
-      if(blank||stay)throw new Error('DRAW: префикс перед установкой параметра не поддерживается');
       const n=number();if(n<0||n>(cmd==='A'?3:cmd==='C'?15:255))services.FCERR();steps.push({cmd,n});separator();continue;
     }
     if('UDLREFGH'.includes(cmd)){

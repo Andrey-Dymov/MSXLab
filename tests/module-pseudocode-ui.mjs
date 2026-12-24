@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {createServer} from 'vite';
+import {chromium} from 'playwright';
+
+const file='tests/.module-pseudocode-preview.tsx',html='tests/.module-pseudocode-preview.html';
+const description='Читает STATE_BYTE и вызывает HELPER. Сохранённое описание алгоритма.';
+const pseudocode='function MODULE_MAIN() {\n  // Читаем данные модуля.\n  let STATE_BYTE;\n  // Тут обработка действия HELPER.\n  HELPER();\n}';
+await fs.writeFile(file,`import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {GeneralCallGraphPanel} from '/src/components/GeneralCallGraphPanel';
+import {AiTasksPanel} from '/src/components/AiTasksPanel';
+import {store} from '/src/state/debugger';
+const cpu=Array(65536).fill(0);cpu.splice(0x8000,7,0x3a,0x00,0x81,0xcd,0x10,0x80,0xc9);cpu[0x8010]=0xc9;cpu[0x8100]=42;
+window.requests=[];window.pendingStages={};window.autoResolve=false;window.saveCount=0;
+window.desktop={saveProject:async(id,p)=>{window.savedProject=p;window.saveCount++;return true;},askAssembly:async r=>{
+ window.requests.push(r);if(!window.autoResolve)await new Promise(resolve=>window.pendingStages[r.diagnostic.stage]=resolve);
+ const text=r.diagnostic.stage==='overview'?'Проверить чтение STATE_BYTE и вызов HELPER.':r.diagnostic.stage==='code'?'REAL_PROCEDURE читает STATE_BYTE и вызывает HELPER. HELPER возвращает управление.':${JSON.stringify(pseudocode)};
+ return {text};
+}};
+store.set({project:{id:'module-pseudocode-ui',modules:[{id:'real',name:'Тестовый модуль',description:${JSON.stringify(description)},descriptionKind:'algorithm',algorithmAnalyzedAt:'2026-09-01T00:00:00.000Z',color:'#70a7cf'}],labels:[
+ {id:'main',moduleId:'real',address:0x8000,end:0x8006,name:'REAL_PROCEDURE',type:'PROC',space:'cpu',comment:'',title:'Чтение данных'},
+ {id:'helper',moduleId:'real',address:0x8010,end:0x8010,name:'HELPER',type:'PROC',space:'cpu',comment:'',title:'Возврат управления'},
+ {id:'data',moduleId:'real',address:0x8100,end:0x8100,name:'STATE_BYTE',type:'DATA',space:'cpu',comment:'',title:'Данные модуля'}
+],breakpoints:[],watches:[],patterns:[]},snapshot:{cpu,pages:[{start:0x8000,end:0xbfff,format:'RAM'}],memorySlots:{columns:[]},registers:{PC:0x8000}}});
+createRoot(document.getElementById('root')).render(<><section className="panel-body" style={{height:600}}><GeneralCallGraphPanel/></section><AiTasksPanel/></>);`);
+await fs.writeFile(html,'<html><head><link rel="stylesheet" href="/src/styles.css"></head><body><div id="root"></div><script type="module" src="/tests/.module-pseudocode-preview.tsx"></script></body></html>');
+let server,browser;
+try{
+ server=await createServer({server:{host:'127.0.0.1',port:0}});await server.listen();
+ browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(server.resolvedUrls.local[0]+html);await page.locator('[data-graph-node]').first().waitFor();
+ await page.getByRole('button',{name:'Приблизить модуль Тестовый модуль',exact:true}).click();
+ await page.getByRole('button',{name:'Увеличить граф',exact:true}).click();
+ const moduleView=await page.locator('.general-graph-svg > g').getAttribute('transform');
+ const open=()=>page.getByRole('button',{name:'Псевдокод Тестовый модуль',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Псевдокод модуля',exact:true});
+ const editor=dialog.getByRole('textbox',{name:'Псевдокод модуля',exact:true});
+ await open();await dialog.getByRole('progressbar',{name:'Прогресс анализа модуля'}).waitFor();
+ assert.equal(await dialog.getByLabel('Этапы анализа').locator('li').count(),3);
+ assert.match(await dialog.getByLabel('Этапы анализа').textContent(),/Обзор.*Изучение кода.*Псевдокод/);
+ assert.equal(await dialog.getByRole('button',{name:'Сохранить',exact:true}).isDisabled(),true);
+ await page.waitForFunction(()=>window.requests.length===1);
+ await page.evaluate(()=>window.pendingStages.overview());
+ await page.waitForFunction(()=>window.requests.length===2);
+ await dialog.getByRole('button',{name:'Свернуть в задачи',exact:true}).click();
+ assert.equal(await dialog.count(),0);
+ await page.getByRole('button',{name:/Задачи ИИ/}).click();
+ await page.getByRole('button',{name:'Открыть',exact:true}).click();
+ await dialog.getByRole('progressbar').waitFor();
+ assert.equal(await page.evaluate(()=>window.requests.length),2,'Resuming must use the existing task');
+ await dialog.getByRole('button',{name:'Свернуть в задачи',exact:true}).click();
+ await page.evaluate(()=>window.pendingStages.code());
+ await page.waitForFunction(()=>window.requests.length===3);
+ await page.evaluate(()=>window.pendingStages.pseudocode());
+ await page.getByRole('button',{name:'Проверить результат',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Проверить результат',exact:true}).click();await editor.waitFor();
+ assert.equal(await editor.inputValue(),pseudocode);
+ assert.deepEqual(await page.evaluate(()=>window.requests.map(r=>r.diagnostic.stage)),['overview','code','pseudocode']);
+ assert.ok(await page.evaluate(()=>window.requests.every(r=>r.context.length<50000)));
+ assert.equal(await page.evaluate(()=>window.savedProject),undefined,'Generation requires review before saving');
+ await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+ await page.waitForFunction(()=>window.savedProject?.modules[0].pseudocode);
+ const saved=await page.evaluate(()=>window.savedProject);
+ assert.equal(saved.modules[0].pseudocode,pseudocode);
+ assert.equal(saved.modules[0].description,description);
+ assert.equal(saved.modules[0].descriptionKind,'algorithm');
+ assert.equal(saved.modules[0].algorithmAnalyzedAt,'2026-09-01T00:00:00.000Z');
+ assert.ok(saved.modules[0].pseudocodeAnalyzedAt);
+ assert.deepEqual(saved.labels.map(l=>l.moduleId),['real','real','real']);
+ assert.equal(await page.locator('.general-graph-svg > g').getAttribute('transform'),moduleView,'Saving pseudocode preserves graph zoom and pan');
+ assert.equal(await page.locator('.general-module-description').textContent(),description);
+ await open();await editor.waitFor();
+ assert.equal(await editor.inputValue(),pseudocode);
+ assert.equal(await page.evaluate(()=>window.requests.length),3,'Opening saved pseudocode must not call AI');
+ const boundary=n=>['function MODULE_MAIN() {',...Array(n-2).fill('  // Тут обработка действия HELPER.'),'}'].join('\n');
+ await editor.fill(boundary(121));
+ assert.equal(await dialog.getByRole('button',{name:'Сохранить',exact:true}).isDisabled(),true,'121 lines must be rejected');
+ assert.match(await dialog.locator('.module-pseudocode-line-count').textContent(),/121 \/ 120/);
+ assert.equal(await page.evaluate(()=>window.saveCount),1);
+ await editor.fill(boundary(120));
+ assert.equal(await dialog.getByRole('button',{name:'Сохранить',exact:true}).isEnabled(),true,'120 lines must be accepted');
+ await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+ await page.waitForFunction(()=>window.saveCount===2);
+ assert.equal((await page.evaluate(()=>window.savedProject.modules[0].pseudocode)).split('\n').length,120);
+ await open();await editor.waitFor();
+ await page.evaluate(()=>window.autoResolve=true);
+ await dialog.getByRole('button',{name:'Повторить анализ',exact:true}).click();
+ await page.waitForFunction(()=>window.requests.length===6);await editor.waitFor();
+ assert.equal(await editor.inputValue(),pseudocode);
+ assert.deepEqual(await page.evaluate(()=>window.requests.slice(3).map(r=>r.diagnostic.stage)),['overview','code','pseudocode']);
+ assert.equal(await page.evaluate(()=>window.saveCount),2,'Repeat does not overwrite the saved result before review');
+ await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+ await page.waitForFunction(()=>window.saveCount===3);
+ assert.equal(await page.evaluate(()=>window.savedProject.modules[0].description),description);
+ assert.equal(await page.evaluate(()=>window.savedProject.modules[0].pseudocode),pseudocode);
+ assert.deepEqual(errors,[]);
+ console.log('PASS module pseudocode UI: staged task, minimize/resume, separate save, preserved graph, saved reopen, repeat and 120-line limit');
+}finally{
+ await browser?.close();await server?.close();await fs.unlink(file).catch(()=>{});await fs.unlink(html).catch(()=>{});
+}

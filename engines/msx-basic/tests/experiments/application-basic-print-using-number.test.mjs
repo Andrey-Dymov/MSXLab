@@ -5,6 +5,15 @@ import {createBrowserFiles} from '../../src/experiments/application-basic/browse
 import {createVirtualPrinter} from '../../src/experiments/application-basic/virtual-printer.mjs';
 import {parseUsingFormat} from '../../src/experiments/application-basic/port6502/msx-using-format.mjs';
 
+test('literal-only PRINT USING prints literal before error 5',()=>{
+ for(const literal of ['ABC','A B','A:B','A%','A_B'])
+  assert.equal(runApplicationBasic(`10 ON ERROR GOTO 100\n20 PRINT USING "${literal}";1\n30 END\n100 PRINT ERR;ERL:END`),`${literal} 5  20 \n`);
+});
+
+test('PRINT USING treats underscore before a numeric field as literal',()=>{
+ assert.equal(runApplicationBasic('10 PRINT USING "_#";1:END'),'_1\n');
+});
+
 test('PRINT USING reports illegal function call for over 24 digit positions',()=>{
  assert.ok(parseUsingFormat('#'.repeat(24)));
  const source='10 ON ERROR GOTO 100\n20 PRINT USING "#########################";1\n30 END\n100 PRINT ERR;ERL:END';
@@ -109,8 +118,8 @@ test('LPRINT USING routes scientific notation to the printer',()=>{
  assert.equal(printer.download().content,' 1.23E-02\r\n');
 });
 
-test('unsupported combinations of exponent and asterisk fill fail explicitly',()=>{
- assert.throws(()=>runApplicationBasic('10 PRINT USING "**##.##^^^^";1:END'),/не реализован/);
+test('PRINT USING combines exponent and asterisk fill',()=>{
+ assert.equal(runApplicationBasic('10 PRINT USING "**##.##^^^^";12.34;-12.34:END'),'*123.40E-01-123.40E-01\n');
 });
 
 test('PRINT USING accepts a grouping comma immediately before the decimal point',()=>{
@@ -160,8 +169,8 @@ test('LPRINT USING routes trailing-sign currency fields',()=>{
  assert.equal(printer.download().content,'  $12.35-\r\n');
 });
 
-test('currency combined with exponent is explicitly unsupported',()=>{
- assert.throws(()=>runApplicationBasic('10 PRINT USING "$$#.##^^^^";1:END'),/не реализован/);
+test('PRINT USING combines currency with exponent',()=>{
+ assert.equal(runApplicationBasic('10 PRINT USING "$$##.##^^^^";12.34;-12.34:END'),'$123.40E-01%-$123.40E-01\n');
 });
 
 
